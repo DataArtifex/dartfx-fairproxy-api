@@ -2,15 +2,15 @@
 # Temporary server knowledge base
 #
 servers:
-  api.census.gov:
-    platform: uscensus
-    name: U.S. Census Bureau
-    description: The official API endpoint for the U.S. Census Bureau, providing access to a wide range of demographic, economic, and geographic datasets to support research, policy making, and public information needs.
-    publisher:
-    - U.S. Census Bureau
-    spatial:
-    - USA
-    - http://sws.geonames.org/6252001
+#  api.census.gov:
+#    platform: uscensus
+#    name: U.S. Census Bureau
+#    description: The official API endpoint for the U.S. Census Bureau, providing access to a wide range of demographic, economic, and geographic datasets to support research, policy making, and public information needs.
+#    publisher:
+#    - U.S. Census Bureau
+#    spatial:
+#    - USA
+#    - http://sws.geonames.org/6252001
 #  auditor-ca.demo.socrata.com:
 #    platform: socrata
 #  austin-metro.demo.socrata.com:
@@ -428,16 +428,16 @@ servers:
     - http://sws.geonames.org/5549030
 #  opennassau.nassaucountyny.gov:
 #    platform: socrata
-  public.richdataservices.com:
-    platform: mtnards
-    name: MTNA RDS Public Data Center
-    description: The public data center operated by Metadata Technology North America, providing access to a wide range of high-value datasets and services to support research, analysis, and data-driven decision making.
-    publisher:
-    - Metadata Technology North America
-    - https://www.mtna.us
-    spatial:
-    - Earth
-    - http://sws.geonames.org/6295630
+#  public.richdataservices.com:
+#    platform: mtnards
+#    name: MTNA RDS Public Data Center
+#    description: The public data center operated by Metadata Technology North America, providing access to a wide range of high-value datasets and services to support research, analysis, and data-driven decision making.
+#    publisher:
+#    - Metadata Technology North America
+#    - https://www.mtna.us
+#    spatial:
+#    - Earth
+#    - http://sws.geonames.org/6295630
 #  performance-archive.cookcountyil.gov:
 #    platform: socrata
 #  performance.ci.janesville.wi.us:
@@ -474,18 +474,18 @@ servers:
 #    platform: socrata
 #  ptsd-va.data.socrata.com:
 #    platform: socrata
-  rds.highvaluedata.net:
-    platform: mtnards
-    name: HVDNet Rich Data Services
-    description: The official data portal for the High-Value Data Network, providing access to a curated collection of high-value datasets and services to support research, analysis, and data-driven decision making.
-    publisher:
-    - High-Value Data Network
-    - https://www.hvdnet.org
-    spatial:
-    - Earth
-    - http://sws.geonames.org/6295630
-    postman:
-      workspace: 8fffad25-8c83-4f7e-a5ea-691cd4f81277
+#  rds.highvaluedata.net:
+#    platform: mtnards
+#    name: HVDNet Rich Data Services
+#    description: The official data portal for the High-Value Data Network, providing access to a curated collection of high-value datasets and services to support research, analysis, and data-driven decision making.
+#    publisher:
+#    - High-Value Data Network
+#    - https://www.hvdnet.org
+#    spatial:
+#    - Earth
+#    - http://sws.geonames.org/6295630
+#    postman:
+#      workspace: 8fffad25-8c83-4f7e-a5ea-691cd4f81277
 #  sharefulton.fultoncountyga.gov:
 #    platform: socrata
 #  shawneesheriff.data.socrata.com:

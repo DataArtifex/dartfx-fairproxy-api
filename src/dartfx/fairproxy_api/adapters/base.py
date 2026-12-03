@@ -15,7 +15,7 @@ class CatalogProvider(ABC):
         pass
 
     @abstractmethod
-    async def get_dcat_graph(self) -> Graph:
+    async def get_dcat_graph(self, profile: str = "us") -> Graph:
         """Return the W3C DCAT catalog metadata as an rdflib Graph."""
         pass
 
@@ -23,7 +23,7 @@ class CatalogProvider(ABC):
 class DatasetProvider(ABC):
     """
     Abstract base class enforcing a contract for heterogeneous datastores
-    (Socrata, MTNA RDS, US Census) exposed via the FAIRification API.
+    exposed via the FAIRification API.
     """
 
     @abstractmethod
@@ -31,36 +31,65 @@ class DatasetProvider(ABC):
         pass
 
     @abstractmethod
-    async def get_croissant(self) -> dict[str, Any]:
+    async def get_cdif(
+        self,
+        profiles: list[str] | None = None,
+        format: str = "json-ld",
+        include_variables: bool = True,
+        include_computed: bool = False,
+        include_stats: bool = True,
+        include_codes: bool = False,
+        max_codes: int = 20,
+    ) -> str:
+        """Return native CDIF 2.0 metadata for one, multiple, or all applicable profiles."""
+        pass
+
+    @abstractmethod
+    async def get_croissant(
+        self,
+        include_computed: bool = False,
+        include_codes: bool = True,
+        max_codes: int = 100,
+    ) -> dict[str, Any]:
         """Return the MLCommons Croissant metadata as a dictionary."""
         pass
 
     @abstractmethod
-    async def get_dcat_graph(self) -> Graph:
-        """Return the W3C DCAT metadata as an rdflib Graph."""
+    async def get_dcat_graph(self, profile: str = "us") -> Graph:
+        """Return the W3C DCAT metadata as an rdflib Graph for the requested DCAT profile."""
         pass
 
     @abstractmethod
     async def get_ddi_cdif_graph(self, use_skos: bool = True) -> Graph:
-        """Return the DDI-CDI metadata based on the CDIF Profile as an rdflib Graph."""
+        """Return DDI-CDI metadata following the DDI profile recommended by CDIF as an rdflib Graph."""
         pass
 
     @abstractmethod
-    async def get_ddi_codebook_xml(self, pretty: bool = False) -> str:
+    async def get_ddi_codebook_xml(
+        self,
+        pretty: bool = False,
+        category_count_threshold: int = 500,
+        codebook_version: str = "2.5",
+    ) -> str:
         """Return the DDI Codebook metadata as raw XML."""
         pass
 
     @abstractmethod
-    async def get_markdown(self) -> str:
-        """Return a markdown-formatted description of this dataset."""
+    async def get_fair_metadata(self) -> dict[str, list[dict[str, Any]]]:
+        """Return resolved FAIR custom metadata fields for this dataset."""
         pass
 
     @abstractmethod
-    async def get_postman_collection(self) -> dict[str, Any]:
-        """Return a generated data-centric Postman collection for this dataset."""
+    async def get_markdown(self, sections: list[str] | None = None) -> str:
+        """Return a markdown-formatted description of this dataset."""
         pass
 
     @abstractmethod
     async def get_native_data(self) -> dict[str, Any]:
         """Return platform-native metadata/payload for this dataset."""
+        pass
+
+    @abstractmethod
+    async def get_code_snippet(self, environment: str, options: dict[str, Any] | None = None) -> str:
+        """Return a generated client code snippet for this dataset."""
         pass

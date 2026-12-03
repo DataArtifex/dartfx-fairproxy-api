@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
+from fairproxy_api.__about__ import __version__
 from fairproxy_api.cache import setup_cache
 from fairproxy_api.landing import get_landing_page
 from fairproxy_api.routers import get_router
@@ -13,8 +14,11 @@ setup_cache()
 
 app = FastAPI(
     title="FAIRification API",
-    description="A FAIRification proxy API over heterogeneous datastores (Socrata, MTNA RDS, US Census).",
-    version="0.1.0",
+    description=(
+        "A FAIRification proxy API exposing CDIF 2.0, DCAT, Croissant, DDI Codebook, "
+        "and DDI-CDI metadata over heterogeneous datastores (currently Socrata)."
+    ),
+    version=__version__,
 )
 
 app.add_middleware(
@@ -47,7 +51,7 @@ async def status() -> dict[str, str]:
 
     return {
         "status": "pass",
-        "version": "0.1.0",
+        "version": __version__,
         "releaseId": release_id,
     }
 

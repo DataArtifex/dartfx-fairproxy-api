@@ -1,5 +1,7 @@
+ARG BASE_IMAGE="dartfx/api-base:latest"
+
 # --- Builder Stage ---
-FROM dartfx/docker-api-base:latest AS builder
+FROM ${BASE_IMAGE} AS builder
 
 USER root
 
@@ -18,8 +20,10 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 COPY pyproject.toml ./
 
 # Install project dependencies into the virtual environment /opt/venv
+ARG TOOLKIT_REFS_HASH=""
 ENV PATH="/opt/venv/bin:$PATH"
-RUN uv pip install --no-cache -r pyproject.toml
+RUN echo "Installing Python packages (toolkit refs: ${TOOLKIT_REFS_HASH:-unpinned})..." && \
+    uv pip install --no-cache --refresh -r pyproject.toml
 
 # Copy project source code
 COPY . /app
@@ -28,7 +32,7 @@ COPY . /app
 RUN uv pip install --no-cache --no-deps .
 
 # --- Runtime Stage ---
-FROM dartfx/docker-api-base:latest
+FROM ${BASE_IMAGE}
 WORKDIR /app
 
 USER root
@@ -42,6 +46,7 @@ COPY --chown=appuser:appgroup . /app
 # Add virtual environment to PATH and set PYTHONPATH so fairproxy_api imports resolve correctly
 ENV PATH="/opt/venv/bin:$PATH"
 ENV PYTHONPATH=/app/src/dartfx
+ENV FORWARDED_ALLOW_IPS="*"
 
 # Generate build timestamp inside the application source folder at image build time
 RUN date -u +"%Y-%m-%dT%H:%M:%SZ" > /app/src/dartfx/fairproxy_api/build_time.txt && \
@@ -53,5 +58,9 @@ USER appuser
 # Expose default FastAPI/uvicorn port
 EXPOSE 8000
 
+# Container healthcheck against the status endpoint
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -fsS http://localhost:8000/status || exit 1
+
 # Start the service entrypoint
-CMD ["uvicorn", "fairproxy_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "fairproxy_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

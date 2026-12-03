@@ -1,17 +1,37 @@
 import os
+from importlib import import_module
+from typing import Any
 
 import yaml
 from fairproxy_api.models import Platform, ServerInfo
 from fairproxy_api.repositories.server import ServerRepository
 
 
+def _load_socrata_known_servers() -> dict[str, dict[str, Any]]:
+    """Load known Socrata portals bundled in dartfx-socrata, if installed."""
+    try:
+        module = import_module("dartfx.socrata")
+        known = module.get_known_servers()
+        if isinstance(known, dict):
+            return known
+    except Exception:
+        pass
+    return {}
+
+
 class YamlServerRepository(ServerRepository):
     """
-    Local implementation of ServerRepository parsing the local YAML file.
-    Legacy behavior ported from the hvdnet_api prototype.
+    Local implementation of ServerRepository parsing a YAML configuration file.
+
+    When using the embedded default configuration, Socrata portals from
+    ``dartfx-socrata``'s bundled registry are seeded first and overlaid by
+    ``servers.yaml`` (preserving custom overrides such as Postman workspaces).
+    When an explicit ``file_path``, ``FAIRPROXY_SERVERS_CONFIG``, or container/system
+    config file is used, only that file is loaded.
     """
 
     def __init__(self, file_path: str | None = None):
+        self._using_embedded_default = False
         if file_path is None:
             # 1. Check for environment variable configuration override
             env_path = os.environ.get("FAIRPROXY_SERVERS_CONFIG")
@@ -27,6 +47,7 @@ class YamlServerRepository(ServerRepository):
             else:
                 module_dir = os.path.dirname(__file__)
                 self.file_path = os.path.join(module_dir, "servers.yaml")
+                self._using_embedded_default = True
         else:
             self.file_path = file_path
 
@@ -37,13 +58,36 @@ class YamlServerRepository(ServerRepository):
         if self._loaded:
             return
 
-        with open(self.file_path) as file:
-            data = yaml.safe_load(file)
+        merged: dict[str, dict[str, Any]] = {}
 
-        servers_data = data.get("servers", {})
+        if self._using_embedded_default:
+            for host, entry in _load_socrata_known_servers().items():
+                merged[host] = {
+                    "platform": "socrata",
+                    "name": entry.get("name"),
+                    "description": entry.get("description"),
+                    "host": host,
+                    "home": entry.get("url") or f"https://{host}",
+                    "country_code": entry.get("country_code"),
+                    "custodian": entry.get("custodian"),
+                    "domains": list(entry.get("domains") or []),
+                    "publisher": list(entry.get("publisher") or []),
+                    "spatial": list(entry.get("spatial") or []),
+                }
+
+        with open(self.file_path) as file:
+            data = yaml.safe_load(file) or {}
+
+        servers_data = data.get("servers", {}) or {}
         for key, value in servers_data.items():
-            server = ServerInfo(id=key, **value)
-            self._cache.append(server)
+            if key in merged and isinstance(value, dict):
+                overlay = {k: v for k, v in value.items() if v is not None}
+                merged[key] = {**merged[key], **overlay}
+            else:
+                merged[key] = dict(value or {})
+
+        for key, value in merged.items():
+            self._cache.append(ServerInfo(id=key, **value))
 
         self._loaded = True
 

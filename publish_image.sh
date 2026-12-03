@@ -16,6 +16,7 @@ usage() {
   echo "  -t, --tag <tag>          Additional custom tag to push"
   echo "  -r, --registry <url>     Target container registry (default: $DEFAULT_REGISTRY)"
   echo "  -p, --platform <plat>    Target platform (e.g. linux/amd64, linux/arm64) (default: $DEFAULT_PLATFORM)"
+  echo "  -b, --base-image <img>   Override BASE_IMAGE build arg"
   echo "  -s, --skip-verification  Skip running verify_images.sh before pushing"
   echo "  -f, --rebuild, --force   Force a clean rebuild with --no-cache"
   echo "  -h, --help               Show this help message"
@@ -28,12 +29,17 @@ CUSTOM_TAG=""
 REGISTRY="$DEFAULT_REGISTRY"
 SKIP_VERIFICATION=false
 REBUILD=false
+BASE_IMAGE=""
 PLATFORM="$DEFAULT_PLATFORM"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -n|--namespace)
       NAMESPACE="$2"
+      shift 2
+      ;;
+    -b|--base-image)
+      BASE_IMAGE="$2"
       shift 2
       ;;
     -t|--tag)
@@ -66,22 +72,27 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+BUILD_ARGS=()
+if [ -n "$BASE_IMAGE" ]; then
+  BUILD_ARGS+=("--build-arg" "BASE_IMAGE=${BASE_IMAGE}")
+fi
+
 # 1. Build/rebuild the local native image for verification
 if [ "$SKIP_VERIFICATION" = false ]; then
   if [ "$REBUILD" = true ]; then
     echo "=== Rebuilding the local image for verification (native host platform) ==="
-    docker build --pull --no-cache -t "${LOCAL_IMAGE}" .
+    docker build --pull --no-cache "${BUILD_ARGS[@]}" -t "${LOCAL_IMAGE}" .
   else
     echo "=== Ensuring the local image is built for verification (native host platform) ==="
-    docker build --pull -t "${LOCAL_IMAGE}" .
+    docker build --pull "${BUILD_ARGS[@]}" -t "${LOCAL_IMAGE}" .
   fi
 
   # 2. Verify image first
   echo "=== Step 1: Verifying the image locally ==="
   if [ -f "./verify_images.sh" ]; then
-    ./verify_images.sh
+    ./verify_images.sh "${LOCAL_IMAGE}"
   elif [ -f "./verify_image.sh" ]; then
-    ./verify_image.sh
+    ./verify_image.sh "${LOCAL_IMAGE}"
   else
     echo "Warning: verify_images.sh not found. Skipping verification."
   fi
@@ -99,7 +110,7 @@ fi
 
 if [ -z "$VERSION" ]; then
   echo "Warning: Could not extract version from src/dartfx/fairproxy_api/__about__.py"
-  VERSION="0.1.0"  # Fallback
+  VERSION="0.2.0"  # Fallback
 fi
 
 # Determine tags to push
@@ -142,9 +153,9 @@ if [[ "$PLATFORM" == *","* ]]; then
 fi
 
 if [ "$REBUILD" = true ]; then
-  docker buildx build --platform "${PLATFORM}" --pull --no-cache "${BUILDX_TAGS[@]}" --push .
+  docker buildx build --platform "${PLATFORM}" --pull --no-cache "${BUILD_ARGS[@]}" "${BUILDX_TAGS[@]}" --push .
 else
-  docker buildx build --platform "${PLATFORM}" --pull "${BUILDX_TAGS[@]}" --push .
+  docker buildx build --platform "${PLATFORM}" --pull "${BUILD_ARGS[@]}" "${BUILDX_TAGS[@]}" --push .
 fi
 
 echo "=== Successfully published all tags! ==="

@@ -72,8 +72,10 @@ def resolve_resource(uri: str) -> ResourceInfo:
             if tokens[0].casefold() == "urn":
                 tokens.pop(0)
 
+            if not tokens:
+                raise ValueError(f"Malformed URN: {uri}")
+            platform_id = tokens.pop(0)
             try:
-                platform_id = tokens.pop(0)
                 platform = Platform[platform_id.upper()]
                 resource_info.platform = platform
             except KeyError:

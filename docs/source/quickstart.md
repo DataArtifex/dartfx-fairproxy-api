@@ -7,12 +7,15 @@ through a unified FastAPI interface.
 
 Current Socrata support includes:
 
-- Croissant metadata
-- DCAT metadata
-- DDI Codebook XML
-- DDI-CDIF graphs
-- Markdown summaries
-- Postman collection generation
+- **CDIF 2.0** profiles (`discovery`, `data_description`, and combined) via `/cdif` and `/cdif/{profile}`
+- **DCAT** metadata (`us` [DCAT-US 3.0 default], `w3c`, `ap`, `ap-hvd`) via `/dcat?profile=...`
+- **MLCommons Croissant** metadata via `/croissant`
+- **DDI Codebook 2.5** XML via `/ddi/codebook`
+- **DDI-CDI** graphs (DDI profile recommended by CDIF) via `/ddi/cdif`
+- **SKOS FAIR** custom metadata via `/fair-metadata` and portal profiles via `/socrata/{host}/profile`
+- **Catalog Search** (native or CDIF 2.0 Discovery) via `/socrata/{host}/search`
+- **Client Code Snippets** (13 environments) via `/syntax/{environment}`
+- **Markdown** summaries
 - Native dataset payloads through `/native`
 
 ## Run Locally
@@ -67,8 +70,13 @@ Example URI:
 ### Unified dataset routes
 
 ```bash
+curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/cdif"
+curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/cdif/discovery"
+curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/cdif/data_description?include_stats=true"
+curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/dcat?profile=us"
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/ddi/codebook"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/postman/collection"
+curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/ddi/cdif"
+curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/fair-metadata"
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/markdown"
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/native"
 ```
@@ -76,6 +84,9 @@ curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/native"
 ### Socrata-specific routes
 
 ```bash
+curl "http://127.0.0.1:8000/socrata/data.sfgov.org/search?q=311&output=cdif"
+curl "http://127.0.0.1:8000/socrata/data.sfgov.org/profile"
+curl "http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/cdif"
 curl "http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/ddi/codebook"
 curl "http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/native"
 ```

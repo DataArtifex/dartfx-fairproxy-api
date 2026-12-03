@@ -8,9 +8,22 @@ from lxml import etree
 from rdflib import Graph
 
 SOCRATA_MODULE = "dartfx.socrata"
+SOCRATA_CDIF_MODULE = "dartfx.socrata.cdif"
+CDIF_COMMON_MODULE = "dartfx.cdif.models.common"
 DDI_MODULE = "dartfx.ddi.ddicodebook"
 DDI_UTILS_MODULE = "dartfx.ddi.ddicodebook.utils"
-POSTMAN_SOCRATA_MODULE = "dartfx.postman.socrata"
+
+_CDIF_PROFILE_ALIASES: dict[str, str] = {
+    "discovery": "discovery",
+    "cdif_discovery": "discovery",
+    "cdif-discovery": "discovery",
+    "data_description": "data_description",
+    "data-description": "data_description",
+    "datadescription": "data_description",
+    "cdif_data_description": "data_description",
+    "cdif-data-description": "data_description",
+    "all": "all",
+}
 
 
 def _missing_dartfx_dependency_error(err: Exception) -> HTTPException:
@@ -18,8 +31,7 @@ def _missing_dartfx_dependency_error(err: Exception) -> HTTPException:
         status_code=501,
         detail=(
             "Socrata adapter dependencies are unavailable in this environment. "
-            "Required modules include 'dartfx.socrata', 'dartfx.ddi.ddicodebook', "
-            "and 'dartfx.postman.socrata'. "
+            "Required modules include 'dartfx.socrata', 'dartfx.cdif', and 'dartfx.ddi.ddicodebook'. "
             f"Original import error: {err}"
         ),
     )
@@ -49,6 +61,29 @@ def _import_socrata_dcat_generator() -> Any:
         raise _missing_dartfx_dependency_error(err) from err
 
 
+def _import_socrata_cdif_module() -> Any:
+    try:
+        return import_module(SOCRATA_CDIF_MODULE)
+    except (ModuleNotFoundError, AttributeError) as err:
+        raise _missing_dartfx_dependency_error(err) from err
+
+
+def _import_cdif_object_reference() -> Any:
+    try:
+        module = import_module(CDIF_COMMON_MODULE)
+        return module.ObjectReference
+    except (ModuleNotFoundError, AttributeError) as err:
+        raise _missing_dartfx_dependency_error(err) from err
+
+
+def _import_load_server_profile() -> Any:
+    try:
+        module = import_module(SOCRATA_MODULE)
+        return module.load_server_profile
+    except (ModuleNotFoundError, AttributeError) as err:
+        raise _missing_dartfx_dependency_error(err) from err
+
+
 def _import_loadxmlstring() -> Any:
     try:
         module = import_module(DDI_MODULE)
@@ -65,17 +100,110 @@ def _import_codebook_to_cdif_graph() -> Any:
         raise _missing_dartfx_dependency_error(err) from err
 
 
-def _import_socrata_postman_collection_generator() -> Any:
-    try:
-        module = import_module(POSTMAN_SOCRATA_MODULE)
-        return module.SocrataPostmanCollectionGenerator
-    except (ModuleNotFoundError, AttributeError) as err:
-        raise _missing_dartfx_dependency_error(err) from err
+def _is_non_tabular_error(err: ValueError) -> bool:
+    return "requires a tabular dataset" in str(err)
+
+
+def _normalize_cdif_profiles(profiles: list[str] | None) -> tuple[bool, list[str]]:
+    """Parse requested CDIF profile names into ``(is_all, normalized_profiles)``."""
+    if not profiles:
+        return True, []
+
+    normalized: list[str] = []
+    for raw in profiles:
+        for token in raw.split(","):
+            key = token.strip().lower()
+            if not key:
+                continue
+            resolved = _CDIF_PROFILE_ALIASES.get(key)
+            if resolved is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        f"Unsupported CDIF profile '{token.strip()}'. "
+                        "Supported profiles: discovery, data_description, all."
+                    ),
+                )
+            if resolved == "all":
+                return True, []
+            if resolved not in normalized:
+                normalized.append(resolved)
+
+    if not normalized:
+        return True, []
+    return False, normalized
+
+
+def _serialize_cdif_models(generator: Any, models: Any, rdf_format: str) -> str:
+    """Serialize CDIF model(s) preserving JSON-LD framing and supporting all RDF formats."""
+    fmt = rdf_format.strip().lower()
+    if fmt in ("json", "json-ld", "jsonld"):
+        return cast(str, generator.to_jsonld(models, indent=2))
+    if fmt == "ntriples":
+        return cast(str, generator.serialize(models, flavor="nt"))
+    if fmt == "trig":
+        graph = generator.to_rdf_graph(models)
+        raw = graph.serialize(format="trig")
+        return raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+    return cast(str, generator.serialize(models, flavor=fmt))
 
 
 def create_socrata_server(host: str) -> Any:
     socrata_server_class = _import_socrata_server_class()
     return socrata_server_class(host=host)
+
+
+def get_socrata_server_profile(host: str) -> dict[str, Any]:
+    load_server_profile = _import_load_server_profile()
+    profile = load_server_profile(host)
+    if profile is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No custom-fields profile found for Socrata host '{host}'.",
+        )
+    if hasattr(profile, "model_dump"):
+        return cast(dict[str, Any], profile.model_dump(mode="json"))
+    return cast(dict[str, Any], profile)
+
+
+def search_socrata_catalog(
+    server: Any,
+    q: str | None = None,
+    limit: int | None = None,
+    offset: int | None = None,
+    order: str | None = None,
+    sort_order: str | None = None,
+    categories: str | None = None,
+    domains: str | None = None,
+    output: str = "native",
+    rdf_format: str = "json-ld",
+) -> str:
+    """Search a Socrata catalog via the Discovery API, returning native JSON or CDIF Discovery metadata."""
+    try:
+        results = server.search_datasets(
+            q=q,
+            limit=limit,
+            offset=offset,
+            order=order,
+            sort_order=sort_order,
+            categories=categories,
+            domains=domains,
+        )
+    except Exception as err:
+        raise HTTPException(status_code=502, detail=f"Socrata catalog search failed: {err}") from err
+
+    out_mode = output.strip().lower()
+    if out_mode == "native":
+        return json.dumps(results, default=str)
+    if out_mode == "cdif":
+        cdif_mod = _import_socrata_cdif_module()
+        generator = cdif_mod.CdifGenerator(server=server)
+        models = generator.build_from_search_results(results)
+        return _serialize_cdif_models(generator, models, rdf_format=rdf_format)
+    raise HTTPException(
+        status_code=400,
+        detail=f"Unsupported search output '{output}'. Supported values: native, cdif.",
+    )
 
 
 class SocrataAdapter(DatasetProvider):
@@ -107,25 +235,104 @@ class SocrataAdapter(DatasetProvider):
                 ) from err
         return self._dataset
 
-    async def get_croissant(self) -> dict[str, Any]:
+    async def get_cdif(
+        self,
+        profiles: list[str] | None = None,
+        format: str = "json-ld",
+        include_variables: bool = True,
+        include_computed: bool = False,
+        include_stats: bool = True,
+        include_codes: bool = False,
+        max_codes: int = 20,
+    ) -> str:
         try:
-            croissant = self.dataset.get_croissant()
+            is_all, requested = _normalize_cdif_profiles(profiles)
+            cdif_mod = _import_socrata_cdif_module()
+            generator = cdif_mod.CdifGenerator(server=self.dataset.server)
+
+            if is_all:
+                active = ["discovery", "data_description"] if self.dataset.is_tabular else ["discovery"]
+            else:
+                active = requested
+
+            if active == ["discovery"]:
+                model = generator.build_discovery(
+                    self.dataset,
+                    include_variables=include_variables,
+                    include_computed=include_computed,
+                )
+            elif active == ["data_description"]:
+                model = generator.build_data_description(
+                    self.dataset,
+                    include_computed=include_computed,
+                    include_stats=include_stats,
+                    include_codes=include_codes,
+                    max_codes=max_codes,
+                )
+            else:
+                # Combined discovery + data_description: CdifDataDescriptionDataset already
+                # carries all Core + Discovery fields plus variable/statistics descriptions.
+                model = generator.build_data_description(
+                    self.dataset,
+                    include_computed=include_computed,
+                    include_stats=include_stats,
+                    include_codes=include_codes,
+                    max_codes=max_codes,
+                )
+                object_ref_cls = _import_cdif_object_reference()
+                desired_uris = [
+                    cdif_mod.CDIF_CORE_PROFILE_URI,
+                    cdif_mod.CDIF_DISCOVERY_PROFILE_URI,
+                    cdif_mod.CDIF_DATA_DESCRIPTION_PROFILE_URI,
+                ]
+                if model.subject_of is not None:
+                    model.subject_of.conforms_to = [object_ref_cls(id=uri) for uri in desired_uris]
+                model.validate_conformance(strict=True)
+
+            return _serialize_cdif_models(generator, model, rdf_format=format)
+        except HTTPException:
+            raise
+        except ValueError as err:
+            if _is_non_tabular_error(err):
+                raise HTTPException(status_code=422, detail=str(err)) from err
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except Exception as err:
+            raise HTTPException(status_code=500, detail=f"An error occurred generating CDIF: {err}") from err
+
+    async def get_croissant(
+        self,
+        include_computed: bool = False,
+        include_codes: bool = True,
+        max_codes: int = 100,
+    ) -> dict[str, Any]:
+        try:
+            croissant = self.dataset.get_croissant(
+                include_computed=include_computed,
+                include_codes=include_codes,
+                max_codes=max_codes,
+            )
             if croissant is None:
                 raise HTTPException(status_code=500, detail="Failed to generate Croissant metadata.")
             return cast(dict[str, Any], croissant.to_json())
         except HTTPException:
             raise
+        except ValueError as err:
+            if _is_non_tabular_error(err):
+                raise HTTPException(status_code=422, detail=str(err)) from err
+            raise HTTPException(status_code=400, detail=str(err)) from err
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating Croissant: {err}") from err
 
-    async def get_dcat_graph(self) -> Graph:
+    async def get_dcat_graph(self, profile: str = "us") -> Graph:
         try:
             dcat_generator_class = _import_socrata_dcat_generator()
-            generator = dcat_generator_class(self.dataset.server)
-            generator.add_dataset(self.dataset.id)
+            generator = dcat_generator_class(self.dataset.server, profile=profile)
+            generator.add_dataset(self.dataset)
             return cast(Graph, generator.get_graph())
         except HTTPException:
             raise
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating DCAT: {err}") from err
 
@@ -147,12 +354,24 @@ class SocrataAdapter(DatasetProvider):
             return cast(Graph, codebook_to_cdif_graph(codebook, use_skos=use_skos))
         except HTTPException:
             raise
+        except ValueError as err:
+            if _is_non_tabular_error(err):
+                raise HTTPException(status_code=422, detail=str(err)) from err
+            raise HTTPException(status_code=400, detail=str(err)) from err
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating DDI-CDIF: {err}") from err
 
-    async def get_ddi_codebook_xml(self, pretty: bool = False) -> str:
+    async def get_ddi_codebook_xml(
+        self,
+        pretty: bool = False,
+        category_count_threshold: int = 500,
+        codebook_version: str = "2.5",
+    ) -> str:
         try:
-            xml_content = self.dataset.get_ddi_codebook()
+            xml_content = self.dataset.get_ddi_codebook(
+                category_count_threshold=category_count_threshold,
+                codebook_version=codebook_version,
+            )
             if not xml_content:
                 raise HTTPException(status_code=500, detail="DDI Codebook XML is empty.")
 
@@ -168,12 +387,30 @@ class SocrataAdapter(DatasetProvider):
             return cast(str, xml_content)
         except HTTPException:
             raise
+        except ValueError as err:
+            if _is_non_tabular_error(err):
+                raise HTTPException(status_code=422, detail=str(err)) from err
+            raise HTTPException(status_code=400, detail=str(err)) from err
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating DDI Codebook: {err}") from err
 
-    async def get_markdown(self) -> str:
+    async def get_fair_metadata(self) -> dict[str, list[dict[str, Any]]]:
         try:
-            md_content = self.dataset.get_markdown()
+            fair_meta = self.dataset.get_fair_metadata()
+            result: dict[str, list[dict[str, Any]]] = {}
+            for concept_id, items in fair_meta.items():
+                result[concept_id] = [
+                    item.model_dump(mode="json") if hasattr(item, "model_dump") else dict(item) for item in items
+                ]
+            return result
+        except HTTPException:
+            raise
+        except Exception as err:
+            raise HTTPException(status_code=500, detail=f"An error occurred resolving FAIR metadata: {err}") from err
+
+    async def get_markdown(self, sections: list[str] | None = None) -> str:
+        try:
+            md_content = self.dataset.get_markdown(sections=sections)
             if md_content is None:
                 raise HTTPException(status_code=500, detail="Markdown response is unexpectedly None.")
             return cast(str, md_content)
@@ -181,29 +418,6 @@ class SocrataAdapter(DatasetProvider):
             raise
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating Markdown: {err}") from err
-
-    async def get_postman_collection(self) -> dict[str, Any]:
-        try:
-            postman_generator_class = _import_socrata_postman_collection_generator()
-            generator = postman_generator_class(dataset=self.dataset)
-            collection = generator.generate()
-            if collection is None:
-                raise HTTPException(status_code=500, detail="Postman collection object is None after generation.")
-
-            if hasattr(collection, "to_dict"):
-                return cast(dict[str, Any], collection.to_dict())
-            if hasattr(collection, "model_dump"):
-                return cast(dict[str, Any], collection.model_dump(exclude_none=True))
-
-            collection_json_str = json.dumps(collection, default=str)
-            return cast(dict[str, Any], json.loads(collection_json_str))
-        except HTTPException:
-            raise
-        except Exception as err:
-            raise HTTPException(
-                status_code=500,
-                detail=f"An error occurred generating Postman collection: {err}",
-            ) from err
 
     async def get_native_socrata_data(self) -> dict[str, Any]:
         try:
@@ -217,9 +431,9 @@ class SocrataAdapter(DatasetProvider):
     async def get_native_data(self) -> dict[str, Any]:
         return await self.get_native_socrata_data()
 
-    async def get_code_snippet(self, environment: str) -> str:
+    async def get_code_snippet(self, environment: str, options: dict[str, Any] | None = None) -> str:
         try:
-            code = self.dataset.get_code(environment)
+            code = self.dataset.get_code(environment, options=options)
             if code is None:
                 raise HTTPException(
                     status_code=501,
@@ -230,6 +444,8 @@ class SocrataAdapter(DatasetProvider):
                 )
             return cast(str, code)
         except ValueError as err:
+            if _is_non_tabular_error(err):
+                raise HTTPException(status_code=422, detail=str(err)) from err
             raise HTTPException(status_code=501, detail=str(err)) from err
         except HTTPException:
             raise
@@ -247,12 +463,14 @@ class SocrataCatalogAdapter(CatalogProvider):
     def __init__(self, server: Any):
         self.server = server
 
-    async def get_dcat_graph(self) -> Graph:
+    async def get_dcat_graph(self, profile: str = "us") -> Graph:
         try:
             dcat_generator_class = _import_socrata_dcat_generator()
-            generator = dcat_generator_class(self.server)
+            generator = dcat_generator_class(self.server, profile=profile)
             return cast(Graph, generator.get_graph())
         except HTTPException:
             raise
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating catalog DCAT: {err}") from err

@@ -1,9 +1,14 @@
 import json
+from typing import Annotated
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 
-from fairproxy_api.adapters.socrata import SocrataAdapter
+from fairproxy_api.adapters.socrata import (
+    SocrataAdapter,
+    get_socrata_server_profile,
+    search_socrata_catalog,
+)
 from fairproxy_api.dependencies import get_socrata_server
 from fairproxy_api.utils import get_rdf_format
 
@@ -15,41 +20,282 @@ def get_socrata_adapter(host: str, dataset_id: str) -> SocrataAdapter:
     return SocrataAdapter(server, dataset_id)
 
 
-@router.get("/{host}/{dataset_id}/dcat")
-async def get_dcat(host: str, dataset_id: str, request: Request) -> Response:
-    """W3C DCAT metadata for this dataset."""
-    adapter = get_socrata_adapter(host, dataset_id)
-    graph = await adapter.get_dcat_graph()
-    format, mimetype = get_rdf_format(request)
+def _build_code_options(
+    limit: int = 5000,
+    where: str | None = None,
+    select: str | None = None,
+    app_token: str | None = None,
+) -> dict[str, object]:
+    options: dict[str, object] = {"limit": limit}
+    if where is not None:
+        options["where"] = where
+    if select is not None:
+        options["select"] = select
+    if app_token is not None:
+        options["app_token"] = app_token
+    return options
 
-    response_data = graph.serialize(format=format, indent=4)
+
+@router.get("/{host}/search")
+async def search_catalog(
+    host: str,
+    request: Request,
+    q: str | None = None,
+    limit: int | None = None,
+    offset: int | None = None,
+    order: str | None = None,
+    sort_order: str | None = None,
+    categories: str | None = None,
+    domains: str | None = None,
+    output: Annotated[
+        str,
+        Query(description="Output mode: 'native' (Socrata Discovery API JSON) or 'cdif' (CDIF 2.0 Discovery)."),
+    ] = "native",
+) -> Response:
+    """Search a Socrata portal catalog via the Discovery API, optionally formatted as CDIF 2.0 Discovery."""
+    server = get_socrata_server(host)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = search_socrata_catalog(
+        server=server,
+        q=q,
+        limit=limit,
+        offset=offset,
+        order=order,
+        sort_order=sort_order,
+        categories=categories,
+        domains=domains,
+        output=output,
+        rdf_format=rdf_format,
+    )
+    media_type = "application/json" if output.strip().lower() == "native" else mimetype
+    return Response(content=content, media_type=media_type)
+
+
+@router.get("/{host}/profile")
+async def get_server_profile(host: str) -> Response:
+    """Retrieve the bundled SKOS custom-fields profile for a Socrata portal."""
+    profile = get_socrata_server_profile(host)
+    return Response(content=json.dumps(profile, default=str), media_type="application/json")
+
+
+@router.get("/{host}/{dataset_id}/cdif/discovery")
+async def get_cdif_discovery(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    include_variables: bool = True,
+    include_computed: bool = False,
+) -> Response:
+    """CDIF 2.0 Discovery profile metadata for this dataset."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = await adapter.get_cdif(
+        profiles=["discovery"],
+        format=rdf_format,
+        include_variables=include_variables,
+        include_computed=include_computed,
+    )
+    return Response(content=content, media_type=mimetype)
+
+
+@router.get("/{host}/{dataset_id}/cdif/data_description")
+async def get_cdif_data_description(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    include_computed: bool = False,
+    include_stats: bool = True,
+    include_codes: bool = False,
+    max_codes: int = 20,
+) -> Response:
+    """CDIF 2.0 Data Description profile metadata (variables, types, keys, and statistics)."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = await adapter.get_cdif(
+        profiles=["data_description"],
+        format=rdf_format,
+        include_computed=include_computed,
+        include_stats=include_stats,
+        include_codes=include_codes,
+        max_codes=max_codes,
+    )
+    return Response(content=content, media_type=mimetype)
+
+
+@router.get("/{host}/{dataset_id}/cdif/{profile}")
+async def get_cdif_profile(
+    host: str,
+    dataset_id: str,
+    profile: str,
+    request: Request,
+    include_variables: bool = True,
+    include_computed: bool = False,
+    include_stats: bool = True,
+    include_codes: bool = False,
+    max_codes: int = 20,
+) -> Response:
+    """CDIF 2.0 metadata for a specific profile (e.g. discovery, data_description, data-description)."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = await adapter.get_cdif(
+        profiles=[profile],
+        format=rdf_format,
+        include_variables=include_variables,
+        include_computed=include_computed,
+        include_stats=include_stats,
+        include_codes=include_codes,
+        max_codes=max_codes,
+    )
+    return Response(content=content, media_type=mimetype)
+
+
+@router.get("/{host}/{dataset_id}/cdif")
+async def get_cdif(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profiles: Annotated[
+        str | None,
+        Query(
+            description=(
+                "Comma-separated CDIF profiles to combine (e.g. 'discovery,data_description', 'all'). "
+                "Defaults to all applicable profiles for the dataset."
+            )
+        ),
+    ] = None,
+    include_variables: bool = True,
+    include_computed: bool = False,
+    include_stats: bool = True,
+    include_codes: bool = False,
+    max_codes: int = 20,
+) -> Response:
+    """Unified CDIF 2.0 metadata combining one, multiple, or all applicable profiles."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    rdf_format, mimetype = get_rdf_format(request)
+    profile_list = [profiles] if profiles else None
+    content = await adapter.get_cdif(
+        profiles=profile_list,
+        format=rdf_format,
+        include_variables=include_variables,
+        include_computed=include_computed,
+        include_stats=include_stats,
+        include_codes=include_codes,
+        max_codes=max_codes,
+    )
+    return Response(content=content, media_type=mimetype)
+
+
+@router.get("/{host}/{dataset_id}/croissant")
+async def get_croissant(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    include_computed: bool = False,
+    include_codes: bool = True,
+    max_codes: int = 100,
+) -> Response:
+    """MLCommons Croissant metadata for this dataset."""
+    rdf_format, mimetype = get_rdf_format(request)
+    if rdf_format not in ["json", "json-ld"]:
+        raise HTTPException(
+            status_code=501,
+            detail=f"Serialization format '{rdf_format}' not supported for Croissant. Only JSON-LD is available.",
+        )
+    adapter = get_socrata_adapter(host, dataset_id)
+    croissant_dict = await adapter.get_croissant(
+        include_computed=include_computed,
+        include_codes=include_codes,
+        max_codes=max_codes,
+    )
+    return Response(content=json.dumps(croissant_dict, default=str), media_type=mimetype)
+
+
+@router.get("/{host}/{dataset_id}/dcat")
+async def get_dcat(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profile: Annotated[
+        str,
+        Query(description="DCAT application profile: 'us' (default, DCAT-US 3.0), 'w3c', 'ap', or 'ap-hvd'."),
+    ] = "us",
+) -> Response:
+    """W3C DCAT metadata for this dataset (supports us, w3c, ap, ap-hvd profiles)."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    graph = await adapter.get_dcat_graph(profile=profile)
+    rdf_format, mimetype = get_rdf_format(request)
+
+    response_data = graph.serialize(format=rdf_format, indent=4)
     return Response(content=response_data, media_type=mimetype)
 
 
 @router.get("/{host}/{dataset_id}/ddi/cdif")
 async def get_ddi_cdif(host: str, dataset_id: str, request: Request, use_skos: bool = True) -> Response:
-    """DDI-CDI metadata for this dataset based on the CDIF Profile."""
+    """DDI-CDI metadata following the DDI profile recommended by CDIF (generated via DDI Codebook)."""
     adapter = get_socrata_adapter(host, dataset_id)
     graph = await adapter.get_ddi_cdif_graph(use_skos=use_skos)
-    format, mimetype = get_rdf_format(request)
+    rdf_format, mimetype = get_rdf_format(request)
 
-    response_data = graph.serialize(format=format, indent=4)
+    response_data = graph.serialize(format=rdf_format, indent=4)
     return Response(content=response_data, media_type=mimetype)
 
 
 @router.get("/{host}/{dataset_id}/ddi/codebook")
-async def get_ddi_codebook(host: str, dataset_id: str, pretty: bool = False) -> Response:
-    """DDI Codebook metadata for this dataset."""
+async def get_ddi_codebook(
+    host: str,
+    dataset_id: str,
+    pretty: bool = False,
+    category_count_threshold: int = 500,
+    codebook_version: str = "2.5",
+) -> Response:
+    """DDI Codebook XML metadata for this dataset."""
     adapter = get_socrata_adapter(host, dataset_id)
-    xml_content = await adapter.get_ddi_codebook_xml(pretty=pretty)
+    xml_content = await adapter.get_ddi_codebook_xml(
+        pretty=pretty,
+        category_count_threshold=category_count_threshold,
+        codebook_version=codebook_version,
+    )
     return Response(content=xml_content, media_type="application/xml")
 
 
+@router.get("/{host}/{dataset_id}/fair-metadata")
+async def get_fair_metadata(host: str, dataset_id: str) -> Response:
+    """Resolved SKOS FAIR custom metadata fields for this dataset."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    fair_meta = await adapter.get_fair_metadata()
+    return Response(content=json.dumps(fair_meta, default=str), media_type="application/json")
+
+
+@router.get("/{host}/{dataset_id}/markdown")
+async def get_markdown(
+    host: str,
+    dataset_id: str,
+    sections: Annotated[
+        str | None,
+        Query(description="Optional comma-separated sections to include (e.g. 'links,variables')."),
+    ] = None,
+) -> Response:
+    """Markdown-formatted description of this dataset."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    section_list = [s.strip() for s in sections.split(",") if s.strip()] if sections else None
+    md_content = await adapter.get_markdown(sections=section_list)
+    return Response(content=md_content, media_type="text/markdown")
+
+
 @router.get("/{host}/{dataset_id}/syntax/{environment}")
-async def get_syntax(host: str, dataset_id: str, environment: str) -> Response:
+async def get_syntax(
+    host: str,
+    dataset_id: str,
+    environment: str,
+    limit: int = 5000,
+    where: str | None = None,
+    select: str | None = None,
+    app_token: str | None = None,
+) -> Response:
     """Code snippets to use this dataset in the specified environment's syntax."""
     adapter = get_socrata_adapter(host, dataset_id)
-    code = await adapter.get_code_snippet(environment)
+    options = _build_code_options(limit=limit, where=where, select=select, app_token=app_token)
+    code = await adapter.get_code_snippet(environment, options=options)
     return Response(content=code, media_type="text/plain")
 
 
@@ -74,8 +320,6 @@ async def view_proxy(host: str, path: str, request: Request) -> Response:
 
     async with httpx.AsyncClient() as client:
         try:
-            # FastAPI request.stream() would be ideal for streaming bodies here,
-            # but a direct proxy works for simple getters.
             proxy_res = await client.request(
                 method=request.method, url=url, headers=headers, params=params, timeout=10.0
             )
@@ -92,7 +336,6 @@ async def view_proxy(host: str, path: str, request: Request) -> Response:
                 detail=f"Failed connecting to Socrata host proxy {host}: {err}",
             ) from err
 
-    # Forward the content, passing back upstream headers directly (omitting chunking identifiers)
     excluded_headers = ["content-encoding", "content-length", "transfer-encoding", "connection"]
     res_headers = {k: v for k, v in proxy_res.headers.items() if k.lower() not in excluded_headers}
 

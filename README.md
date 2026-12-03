@@ -20,24 +20,26 @@ payloads for heterogeneous data platforms behind a single API surface.
 
 ## Supported Platform
 
-[Socrata](https://dev.socrata.com/) (a.k.a. Data Insights) is the only fully implemented platform at this time. Support for [MTNA Rich Data Services](https:/www.richdataservices.com) in under development.
+[Socrata](https://dev.socrata.com/) (a.k.a. Tyler Technologies Data & Insights) is the active platform in this build. MTNA Rich Data Services and U.S. Census integrations are currently disabled.
 
 ### Socrata
 
-Socrata (also known as Data Insights) is a cloud data publishing platform used by governments and organizations to host open data portals and dataset APIs.
+Socrata (also known as Data & Insights) is a cloud data publishing platform used by governments and organizations to host open data portals and dataset APIs.
 
-Socrata datasets through both a unified FAIR URI route (`/datasets/{uri}`) and a
+Socrata datasets are exposed through both a unified FAIR URI route (`/datasets/{uri}`) and a
 Socrata-specific route (`/socrata/{host}/{dataset_id}`).
 
 ## Supported Standards
 
+- [CDIF 2.0](https://book.cdif.org/) — native Cross-Domain Interoperability Framework profiles (`discovery`, `data_description`, and combined) via `/cdif` and `/cdif/{profile}`.
+- [DCAT](https://www.w3.org/TR/vocab-dcat-3/) — W3C vocabulary supporting DCAT-US 3.0 (`us`, default), W3C DCAT 3 (`w3c`), DCAT-AP (`ap`), and DCAT-AP HVD (`ap-hvd`) profiles via `/dcat?profile=...`.
 - [Croissant](https://mlcommons.org/working-groups/data/croissant/) — MLCommons metadata format for machine learning datasets.
-- [DCAT](https://www.w3.org/TR/vocab-dcat-3/) — W3C vocabulary for publishing data catalogs on the web.
 - [DDI Codebook](https://ddialliance.org/create-a-codebook) — XML standard for documenting survey and social science datasets.
-- [DDI-CDI](https://ddialliance.org/ddi-cdi) (via CDIF profile) — semantic model for structured data integration and interoperability.
+- [DDI-CDI](https://ddialliance.org/ddi-cdi) (CDIF DDI profile) — DDI-CDI RDF graph generated from DDI Codebook via `/ddi/cdif`.
 - [Markdown](https://www.markdownguide.org/) — lightweight plain-text format for human-readable dataset summaries.
-- [Postman Collection](https://schema.postman.com/) — machine-readable API request collection format for tooling and sharing.
-- platform-native metadata via the common `/native` endpoint
+- SKOS FAIR custom metadata (`/fair-metadata`) and server custom-field profiles (`/socrata/{host}/profile`).
+- Client code snippets (`/syntax/{environment}`) across 13 languages/tools (Python pandas/polars/requests, R, DuckDB, JavaScript, cURL, SAS, Stata, Ruby, .NET, PowerShell, jQuery).
+- Platform-native metadata via the common `/native` endpoint.
 
 ## Installation
 
@@ -148,13 +150,16 @@ curl http://127.0.0.1:8000/servers
 
 # Get San Francisco 311 Dataset (Socrata)
 curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/native
+curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/cdif
+curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/cdif/discovery
+curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/cdif/data_description?include_stats=true
 curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/ddi/codebook
-curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/ddi/cdi
-curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/dcat
+curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/ddi/cdif
+curl http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/dcat?profile=us
 
 # Get San Francisco 311 Dataset (Unified)
+curl http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/cdif
 curl http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/markdown
-curl http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/postman/collection
 
 ```
 
@@ -308,7 +313,6 @@ Unified dataset route using a FAIR URI:
 
 ```bash
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/ddi/codebook"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/postman/collection"
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/markdown"
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/native"
 ```

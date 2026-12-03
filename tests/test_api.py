@@ -1,3 +1,4 @@
+from fairproxy_api.__about__ import __version__
 from fairproxy_api.dependencies import get_server_repository
 from fairproxy_api.main import app
 from fairproxy_api.repositories.yaml_server import YamlServerRepository
@@ -11,7 +12,7 @@ def test_status_endpoint() -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "pass"
-    assert data["version"] == "0.1.0"
+    assert data["version"] == __version__
     assert "releaseId" in data
     assert data["releaseId"] == "development"
 

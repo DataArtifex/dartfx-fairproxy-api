@@ -29,6 +29,9 @@ class ServerInfo(BaseModel):
     host: str | None = Field(default=None)
     home: str | None = Field(default=None)
     platform: str | None = Field(default=None)
+    country_code: str | None = Field(default=None)
+    custodian: dict[str, Any] | None = Field(default=None)
+    domains: list[str] = Field(default_factory=list)
     publisher: list[str] = Field(default_factory=list)
     spatial: list[str] = Field(default_factory=list)
     version: str | None = Field(default=None)
@@ -46,10 +49,6 @@ class ServerInfo(BaseModel):
         if values.get("name") is None:
             values["name"] = values.get("id")
         return values
-
-
-class MtnaRsdServerInfo(ServerInfo):
-    pass
 
 
 class SocrataServerInfo(ServerInfo):

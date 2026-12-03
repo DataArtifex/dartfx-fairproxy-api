@@ -1,30 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAIRification Proxy API - Developer Portal</title>
+    <title>High-Value Data Network · FAIRification Proxy API</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0b0f19;
-            --card-bg: rgba(22, 28, 45, 0.6);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --text-primary: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #d946ef 100%);
-            --accent-blue: #3b82f6;
-            --accent-purple: #8b5cf6;
-            --success-color: #10b981;
-            --code-bg: #070a13;
-            --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            --font-title: 'Outfit', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
+            --bg: #0b1120;
+            --bg-elevated: #0f172a;
+            --surface: rgba(19, 28, 49, 0.78);
+            --surface-hover: rgba(30, 41, 68, 0.85);
+            --border: rgba(148, 163, 184, 0.16);
+            --border-strong: rgba(56, 189, 248, 0.35);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-indigo: #818cf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            --ok: #22c55e;
+            --ok-bg: rgba(34, 197, 94, 0.12);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --code-bg: #070c18;
+            --shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
+            --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --font-display: 'Outfit', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --bg-elevated: #f1f5f9;
+            --surface: rgba(255, 255, 255, 0.92);
+            --surface-hover: #f8fafc;
+            --border: rgba(15, 23, 42, 0.11);
+            --border-strong: rgba(2, 132, 199, 0.45);
+            --text: #0f172a;
+            --text-muted: #475569;
+            --accent: #0284c7;
+            --accent-indigo: #4f46e5;
+            --accent-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            --ok: #16a34a;
+            --ok-bg: rgba(22, 163, 74, 0.1);
+            --danger: #dc2626;
+            --danger-bg: rgba(220, 38, 38, 0.1);
+            --code-bg: #0f172a;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
         }
 
         * {
@@ -33,368 +60,673 @@
             padding: 0;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            background-color: var(--bg-color);
+            background-color: var(--bg);
             background-image:
-                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
-            color: var(--text-primary);
-            font-family: var(--font-main);
+                radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+                radial-gradient(ellipse 70% 45% at 85% 0%, rgba(99, 102, 241, 0.12), transparent 55%);
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 14px;
             line-height: 1.6;
-            padding-bottom: 80px;
-            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 72px;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1240px;
             margin: 0 auto;
-            padding: 20px 24px;
+            padding: 0 24px;
         }
 
-        /* Header section */
-        header {
+        /* Top Navigation Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: color-mix(in srgb, var(--bg) 82%, transparent);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 14px 24px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 24px 0 40px 0;
-            border-bottom: 1px solid var(--card-border);
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
         }
 
-        .logo-section {
+        .brand {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        .logo-icon {
+        .brand-mark {
             width: 38px;
             height: 38px;
-            background: var(--accent-gradient);
             border-radius: 10px;
+            background: var(--accent-gradient);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            font-family: var(--font-title);
-            font-size: 20px;
-            color: white;
-            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.28);
+            flex-shrink: 0;
         }
 
-        .logo-text {
-            font-family: var(--font-title);
-            font-size: 22px;
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 18px;
             font-weight: 700;
-            letter-spacing: -0.5px;
-            background: linear-gradient(to right, #ffffff, #9ca3af);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.3px;
+            line-height: 1.15;
         }
 
-        .status-badge {
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        .brand-sub:hover {
+            color: var(--accent);
+        }
+
+        .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            color: var(--success-color);
-            padding: 6px 14px;
-            border-radius: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
             font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+            background: var(--surface);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--ok-bg);
+            border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+            color: var(--ok);
+            font-size: 12px;
             font-weight: 600;
         }
 
         .status-dot {
-            width: 8px;
-            height: 8px;
-            background-color: var(--success-color);
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            display: inline-block;
-            box-shadow: 0 0 10px var(--success-color);
-            animation: pulse 2s infinite;
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+            animation: pulse 2.2s infinite;
         }
 
         @keyframes pulse {
-            0% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-            }
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.85); }
+        }
 
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
-            }
+        .theme-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
 
-            100% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-            }
+        .theme-btn:hover {
+            border-color: var(--border-strong);
+            background: var(--surface-hover);
         }
 
         /* Hero */
         .hero {
+            padding: 52px 0 36px;
             text-align: center;
-            padding: 80px 0;
-            position: relative;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 18px;
         }
 
         .hero h1 {
-            font-family: var(--font-title);
-            font-size: 54px;
+            font-family: var(--font-display);
+            font-size: clamp(34px, 5vw, 50px);
             font-weight: 800;
-            line-height: 1.15;
-            letter-spacing: -1.5px;
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            letter-spacing: -1.2px;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 span {
+            background: var(--accent-gradient);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .hero p {
-            font-size: 18px;
-            color: var(--text-secondary);
-            max-width: 680px;
-            margin: 0 auto 36px auto;
+        .hero-desc {
+            max-width: 720px;
+            margin: 0 auto 28px;
+            color: var(--text-muted);
+            font-size: 16px;
         }
 
-        .btn-group {
+        .hero-actions {
             display: flex;
-            gap: 16px;
+            gap: 12px;
             justify-content: center;
             flex-wrap: wrap;
+            margin-bottom: 32px;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 12px 24px;
+            padding: 10px 20px;
             border-radius: 10px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
+            font-family: inherit;
             text-decoration: none;
-            transition: all 0.2s ease;
             cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
         }
 
         .btn-primary {
             background: var(--accent-gradient);
-            color: white;
-            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
+            color: #ffffff;
             border: none;
+            box-shadow: 0 4px 18px rgba(56, 189, 248, 0.25);
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 24px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(56, 189, 248, 0.38);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--card-border);
-            color: var(--text-primary);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
         }
 
         .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
+            border-color: var(--border-strong);
+            background: var(--surface-hover);
+            transform: translateY(-1px);
         }
 
-        /* Features & Info Section */
-        .info-grid {
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 7px;
+        }
+
+        /* Metric Strip */
+        .metrics-strip {
             display: grid;
-            grid-template-columns: 1fr 1.2fr;
-            gap: 32px;
-            margin-top: 40px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            max-width: 860px;
+            margin: 0 auto;
         }
 
-        @media (max-width: 900px) {
-            .info-grid {
-                grid-template-columns: 1fr;
+        @media (max-width: 720px) {
+            .metrics-strip {
+                grid-template-columns: repeat(2, 1fr);
             }
+        }
+
+        .metric-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: left;
+        }
+
+        .metric-value {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Section Containers */
+        .section {
+            margin-top: 36px;
         }
 
         .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 32px;
+            padding: 28px;
+            box-shadow: var(--shadow);
             backdrop-filter: blur(12px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
 
-        .card h2 {
-            font-family: var(--font-title);
-            font-size: 24px;
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 22px;
             font-weight: 700;
-            margin-bottom: 24px;
+            letter-spacing: -0.3px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
-        /* Endpoints / Standards list */
-        .standards-list {
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Standards Grid */
+        .standards-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 1040px) {
+            .standards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         @media (max-width: 600px) {
-            .standards-list {
+            .standards-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        .standard-item {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.04);
+        .standard-card {
+            background: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 16px;
-            transition: all 0.2s ease;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.15s, background 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+            color: inherit;
+            font-family: inherit;
         }
 
-        .standard-item:hover {
-            border-color: rgba(139, 92, 246, 0.3);
-            background: rgba(139, 92, 246, 0.02);
+        .standard-card:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+            background: var(--surface-hover);
         }
 
-        .standard-title {
-            font-weight: 600;
-            font-size: 15px;
-            margin-bottom: 4px;
-            color: white;
+        .standard-card.featured {
+            border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+            background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--bg-elevated) 70%, transparent));
+        }
+
+        .standard-head {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
         }
 
-        .standard-badge {
-            background: rgba(139, 92, 246, 0.15);
-            color: #c084fc;
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 4px;
+        .standard-name {
             font-weight: 700;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .pill {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 5px;
             text-transform: uppercase;
+            letter-spacing: 0.3px;
+            background: color-mix(in srgb, var(--accent) 16%, transparent);
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .pill-indigo {
+            background: color-mix(in srgb, var(--accent-indigo) 16%, transparent);
+            color: var(--accent-indigo);
         }
 
         .standard-desc {
             font-size: 12px;
-            color: var(--text-secondary);
+            color: var(--text-muted);
+            line-height: 1.5;
+            flex: 1;
         }
 
-        /* Sandbox / Playground */
-        .sandbox-title {
-            color: var(--accent-blue);
+        .standard-route {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent);
+            opacity: 0.9;
         }
 
-        .sandbox-description {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-bottom: 20px;
+        /* Tabs */
+        .tabs {
+            display: inline-flex;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
         }
 
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-label {
-            display: block;
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
             font-size: 13px;
             font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
+            padding: 7px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
         }
 
-        .form-select,
-        .form-input {
-            width: 100%;
-            background-color: var(--code-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            padding: 12px;
-            color: var(--text-primary);
-            font-family: var(--font-main);
-            font-size: 14px;
-            transition: border-color 0.2s ease;
+        .tab-btn.active {
+            background: var(--accent-gradient);
+            color: #ffffff;
         }
 
-        .form-select:focus,
-        .form-input:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        .playground-run {
-            width: 100%;
-            justify-content: center;
-            margin-top: 10px;
-        }
-
-        /* Sandbox flex controls */
-        .sandbox-controls {
-            display: flex;
-            gap: 16px;
-            align-items: flex-end;
-            margin-bottom: 24px;
-        }
-
-        .sandbox-controls .form-group {
-            flex: 1;
-            margin-bottom: 0;
-        }
-
-        .sandbox-controls .playground-run {
-            flex-shrink: 0;
-            width: auto;
-            height: 45px;
-            margin-top: 0;
-        }
-
-        @media (max-width: 768px) {
-            .sandbox-controls {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 12px;
-            }
-
-            .sandbox-controls .form-group {
-                margin-bottom: 12px;
-            }
-
-            .sandbox-controls .playground-run {
-                width: 100%;
-                height: auto;
-            }
-        }
-
-        /* Results pane */
-        .results-container {
-            margin-top: 24px;
+        .tab-panel {
             display: none;
         }
 
-        .results-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
+        .tab-panel.active {
+            display: block;
         }
 
-        .results-title {
-            font-size: 13px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-secondary);
+        /* Form Controls */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            gap: 14px;
+            align-items: end;
         }
+
+        .form-grid-search {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 0.8fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        @media (max-width: 860px) {
+            .form-grid, .form-grid-search {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13px;
+            transition: border-color 0.15s;
+        }
+
+        .form-input.mono {
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .preset-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border-color 0.15s, color 0.15s;
+        }
+
+        .chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Contextual Options Bar */
+        .options-bar {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
+            border: 1px dashed var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .options-bar.hidden {
+            display: none;
+        }
+
+        .opt-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .opt-inline select, .opt-inline input[type="number"], .opt-inline input[type="text"] {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-family: var(--font-mono);
+        }
+
+        .opt-inline input[type="checkbox"] {
+            accent-color: var(--accent);
+            width: 14px;
+            height: 14px;
+        }
+
+        /* URL Preview Bar */
+        .url-bar {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            flex-wrap: wrap;
+        }
+
+        .url-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .method-badge {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .url-text {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #e2e8f0;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .url-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .code-action-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .code-action-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        /* Results Pane */
+        .results-container {
+            margin-top: 18px;
+            display: none;
+        }
+
+        .results-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .results-badges {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .status-ok { color: var(--ok); font-weight: 700; }
+        .status-err { color: var(--danger); font-weight: 700; }
+        .meta-muted { color: var(--text-muted); }
 
         .pre-wrapper {
             position: relative;
-            background-color: var(--code-bg);
-            border: 1px solid var(--card-border);
+            background: var(--code-bg);
+            border: 1px solid var(--border);
             border-radius: 10px;
             overflow: hidden;
         }
@@ -402,398 +734,951 @@
         pre {
             padding: 16px;
             overflow: auto;
-            max-height: 380px;
+            max-height: 440px;
             font-family: var(--font-mono);
-            font-size: 13px;
-            color: #e5e7eb;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #e2e8f0;
         }
 
-        .copy-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-primary);
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 11px;
-            cursor: pointer;
-            transition: all 0.2s;
+        /* Endpoint Directory Table */
+        .table-wrap {
+            overflow-x: auto;
         }
 
-        .copy-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.3);
-        }
-
-        /* Quick reference URLs */
         .endpoints-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px;
-            margin-top: 16px;
+            font-size: 13px;
         }
 
         .endpoints-table th {
             text-align: left;
-            padding: 12px 16px;
-            color: var(--text-secondary);
-            border-bottom: 2px solid var(--card-border);
-            font-weight: 600;
+            padding: 10px 14px;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
         }
 
         .endpoints-table td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--card-border);
-            vertical-align: middle;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
         }
 
-        .method-badge {
-            background-color: rgba(59, 130, 246, 0.15);
-            color: var(--accent-blue);
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 11px;
+        .endpoints-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .path-mono {
             font-family: var(--font-mono);
-            display: inline-block;
+            font-size: 12px;
+            color: var(--accent);
+            word-break: break-word;
         }
 
-        .path-text {
-            font-family: var(--font-mono);
-            color: #e5e7eb;
-            word-break: break-all;
-        }
-
-        .path-link {
-            color: #a5b4fc;
+        .path-mono a {
+            color: inherit;
             text-decoration: none;
         }
 
-        .path-link:hover {
+        .path-mono a:hover {
             text-decoration: underline;
         }
 
-        .footer {
-            margin-top: 80px;
-            text-align: center;
-            font-size: 13px;
-            color: var(--text-secondary);
-            border-top: 1px solid var(--card-border);
-            padding-top: 24px;
+        .callout {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: color-mix(in srgb, var(--accent-indigo) 10%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent-indigo) 28%, transparent);
+            font-size: 12.5px;
+            color: var(--text);
         }
 
-        .footer a {
-            color: var(--accent-blue);
+        .callout code {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 56px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        footer a {
+            color: var(--accent);
             text-decoration: none;
         }
 
-        .footer a:hover {
+        footer a:hover {
             text-decoration: underline;
         }
     </style>
 </head>
 
 <body>
-
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <div class="logo-section">
-                <div class="logo-icon">F</div>
-                <div class="logo-text">FAIRification Proxy</div>
+    <!-- Sticky Top Bar -->
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">FAIRification Proxy</div>
+                    <a href="https://highvaluedata.net/" target="_blank" class="brand-sub">High-Value Data Network</a>
+                </div>
             </div>
-            <div class="status-badge" id="system-status-badge">
-                <span class="status-dot"></span>
-                <span id="system-status-text">SYSTEM ONLINE</span>
-            </div>
-        </header>
 
+            <div class="topbar-actions">
+                <a href="#standards" class="nav-link">Standards</a>
+                <a href="#sandbox" class="nav-link">Playground</a>
+                <a href="#endpoints" class="nav-link">Endpoints</a>
+                <a href="docs" class="nav-link" id="nav-swagger">Swagger UI</a>
+                <div class="status-pill" id="system-status-badge">
+                    <span class="status-dot"></span>
+                    <span id="system-status-text">ONLINE</span>
+                </div>
+                <button class="theme-btn" id="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme">
+                    <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" style="display:none">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
         <!-- Hero Section -->
         <section class="hero">
-            <h1>FAIRification Proxy API</h1>
-            <p>
-                Exposing unified metadata profiles and dataset structures across heterogeneous data catalogs via
-                semantically enriched, structured schema standards.
+            <div class="hero-eyebrow">
+                <span>CDIF 2.0</span> · <span>DCAT-US 3.0</span> · <span>Croissant</span> · <span>DDI</span> · <span>SKOS FAIR</span>
+            </div>
+            <h1><span>FAIRification Proxy API</span></h1>
+            <p class="hero-desc">
+                Transform open data catalogs into standards-compliant, machine-actionable FAIR metadata on the fly —
+                bridging Socrata portals with CDIF 2.0 profiles, DCAT-3, MLCommons Croissant, DDI Codebook, and DDI-CDI.
             </p>
-            <div class="btn-group">
-                <a href="docs" class="btn btn-primary" id="link-swagger">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
-                        </path>
+            <div class="hero-actions">
+                <a href="#sandbox" class="btn btn-primary">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
-                    Interactive Swagger UI
+                    Try Interactive Playground
                 </a>
-                <a href="redoc" class="btn btn-secondary" id="link-redoc">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                        </path>
-                    </svg>
-                    ReDoc Reference
-                </a>
-                <a href="status" class="btn btn-secondary" target="_blank" id="link-status">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path
-                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z">
-                        </path>
-                    </svg>
-                    API Health Status
-                </a>
+                <a href="docs" class="btn btn-secondary" id="link-swagger">Swagger UI</a>
+                <a href="redoc" class="btn btn-secondary" id="link-redoc">ReDoc</a>
+                <a href="status" class="btn btn-secondary" target="_blank" id="link-status">Health Status</a>
+            </div>
+
+            <div class="metrics-strip">
+                <div class="metric-card">
+                    <div class="metric-value">CDIF 2.0</div>
+                    <div class="metric-label">Discovery, Data Desc &amp; Combined</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">4 Profiles</div>
+                    <div class="metric-label">DCAT-US, W3C, AP &amp; AP-HVD</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="metric-portals">60+</div>
+                    <div class="metric-label">Verified Socrata Portals</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">13 Languages</div>
+                    <div class="metric-label">Client Code Snippet Generators</div>
+                </div>
             </div>
         </section>
 
-        <!-- Information Grid -->
-        <div class="info-grid">
-            <!-- Supported Standards -->
+        <!-- Supported Standards Section -->
+        <section class="section" id="standards">
             <div class="card">
-                <h2>
-                    <svg width="24" height="24" fill="none" stroke="url(#gradient)" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <defs>
-                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#3b82f6" />
-                                <stop offset="100%" stop-color="#8b5cf6" />
-                            </linearGradient>
-                        </defs>
-                        <path
-                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
-                        </path>
-                    </svg>
-                    Supported Metadata Profiles
-                </h2>
-                <div class="standards-list">
-                    <div class="standard-item">
-                        <div class="standard-title">DCAT-3 <span class="standard-badge">RDF</span></div>
-                        <div class="standard-desc">W3C vocabulary for cataloging datasets, enabling federated metadata
-                            harvesting.</div>
-                    </div>
-                    <div class="standard-item">
-                        <div class="standard-title">ML Croissant <span class="standard-badge">JSON-LD</span></div>
-                        <div class="standard-desc">MLCommons format optimizing metadata exchange for machine learning
-                            applications.</div>
-                    </div>
-                    <div class="standard-item">
-                        <div class="standard-title">DDI Codebook <span class="standard-badge">XML</span></div>
-                        <div class="standard-desc">XML profile standard for documenting social science surveys, study
-                            structures, and codebooks.</div>
-                    </div>
-                    <div class="standard-item">
-                        <div class="standard-title">DDI-CDI <span class="standard-badge">RDF</span></div>
-                        <div class="standard-desc">Cross-Domain Integration model for detailing granular column
-                            variables and integration mappings.</div>
-                    </div>
-                    <div class="standard-item">
-                        <div class="standard-title">Postman <span class="standard-badge">JSON</span></div>
-                        <div class="standard-desc">Instantly importable collections enabling rapid local API exploration
-                            and testing.</div>
-                    </div>
-                    <div class="standard-item">
-                        <div class="standard-title">Markdown <span class="standard-badge">TEXT</span></div>
-                        <div class="standard-desc">A human-readable data summary document detailing columns,
-                            descriptions, and servers.</div>
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Supported Metadata Standards &amp; Profiles</h2>
+                        <p class="section-subtitle">Click any standard to load it directly in the Interactive Playground below.</p>
                     </div>
                 </div>
-            </div>
 
-            <!-- Endpoint List / Table -->
-            <div class="card">
-                <h2>API Endpoint Directory</h2>
-                <table class="endpoints-table">
-                    <thead>
-                        <tr>
-                            <th>Method</th>
-                            <th>Endpoint Path</th>
-                            <th>Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><span class="method-badge">GET</span></td>
-                            <td class="path-text"><a class="path-link" href="status" target="_blank">/status</a></td>
-                            <td>Returns the overall operational status and version of the API.</td>
-                        </tr>
-                        <tr>
-                            <td><span class="method-badge">GET</span></td>
-                            <td class="path-text"><a class="path-link" href="servers" target="_blank">/servers</a></td>
-                            <td>Retrieves all data host servers registered in the configuration registry.</td>
-                        </tr>
-                        <tr>
-                            <td><span class="method-badge">GET</span></td>
-                            <td class="path-text">/datasets/{uri}/{format}</td>
-                            <td>Unified endpoint to fetch metadata for a dataset URI in a specified format (dcat,
-                                croissant, ddi/codebook, ddi/cdi, markdown, postman/collection, native).</td>
-                        </tr>
-                        <tr>
-                            <td><span class="method-badge">GET</span></td>
-                            <td class="path-text">/socrata/{host}/{dataset_id}/{format}</td>
-                            <td>Socrata platform-specific proxy endpoint to bypass URI decoding and query raw hosts.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                <div class="standards-grid">
+                    <button type="button" class="standard-card featured" data-try-format="cdif">
+                        <div class="standard-head">
+                            <span class="standard-name">CDIF 2.0 Profiles</span>
+                            <span class="pill">JSON-LD · RDF</span>
+                        </div>
+                        <div class="standard-desc">
+                            Native Cross-Domain Interoperability Framework metadata via <code>dartfx-cdif</code>:
+                            <code>discovery</code>, <code>data_description</code>, or combined.
+                        </div>
+                        <div class="standard-route">/cdif · /cdif/{profile}</div>
+                    </button>
 
-        <!-- API Sandbox Playground (Full Width) -->
-        <div style="margin-top: 32px;">
-            <div class="card">
-                <h2 class="sandbox-title">
-                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path
-                            d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
-                        </path>
-                        <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    Interactive API Sandbox
-                </h2>
-                <div class="sandbox-description">Test proxy queries in real-time. Choose a dataset and target format to
-                    execute a local API query.</div>
+                    <button type="button" class="standard-card" data-try-format="dcat">
+                        <div class="standard-head">
+                            <span class="standard-name">DCAT-3 Profiles</span>
+                            <span class="pill">RDF</span>
+                        </div>
+                        <div class="standard-desc">
+                            W3C Data Catalog Vocabulary supporting DCAT-US 3.0 (default), W3C DCAT 3, DCAT-AP, and
+                            DCAT-AP HVD.
+                        </div>
+                        <div class="standard-route">/dcat?profile=us|w3c|ap|ap-hvd</div>
+                    </button>
 
-                <div class="sandbox-controls">
-                    <div class="form-group">
-                        <label class="form-label" for="dataset-select">Select Target Dataset (FAIR URI)</label>
-                        <select class="form-select" id="dataset-select">
-                            <option value="socrata:data.sfgov.org:wg3w-h783">socrata:data.sfgov.org:wg3w-h783 (SF 311
-                                Cases)</option>
-                            <option value="socrata:data.cityofnewyork.us:erm2-nwe9">
-                                socrata:data.cityofnewyork.us:erm2-nwe9 (NYC 311 Inquiry)</option>
-                            <option value="socrata:data.seattle.gov:kzjm-xkqj">socrata:data.seattle.gov:kzjm-xkqj
-                                (Seattle Real Time Fire 911 Calls)</option>
-                        </select>
-                    </div>
+                    <button type="button" class="standard-card" data-try-format="croissant">
+                        <div class="standard-head">
+                            <span class="standard-name">ML Croissant</span>
+                            <span class="pill">JSON-LD</span>
+                        </div>
+                        <div class="standard-desc">
+                            MLCommons dataset format with RecordSets, column typing, and optional top-value code lists.
+                        </div>
+                        <div class="standard-route">/croissant</div>
+                    </button>
 
-                    <div class="form-group">
-                        <label class="form-label" for="format-select">Metadata Output Profile</label>
-                        <select class="form-select" id="format-select">
-                            <option value="dcat">DCAT-3 RDF Graph</option>
-                            <option value="croissant">MLCommons Croissant JSON-LD</option>
-                            <option value="ddi/codebook">DDI Codebook XML (DDI-C)</option>
-                            <option value="ddi/cdi">DDI-CDI Graph (CDIF Profile)</option>
-                            <option value="markdown">Markdown Documentation Summary</option>
-                            <option value="postman/collection">Postman Collection JSON</option>
-                            <option value="native">Native Platform Payload</option>
-                        </select>
-                    </div>
+                    <button type="button" class="standard-card" data-try-format="ddi/codebook">
+                        <div class="standard-head">
+                            <span class="standard-name">DDI Codebook 2.5</span>
+                            <span class="pill pill-indigo">XML</span>
+                        </div>
+                        <div class="standard-desc">
+                            Social science &amp; survey metadata codebook enriched with SKOS FAIR custom-field mappings.
+                        </div>
+                        <div class="standard-route">/ddi/codebook</div>
+                    </button>
 
-                    <button class="btn btn-primary playground-run" id="run-sandbox-btn">Run Query</button>
+                    <button type="button" class="standard-card" data-try-format="ddi/cdif">
+                        <div class="standard-head">
+                            <span class="standard-name">DDI-CDI (CDIF DDI)</span>
+                            <span class="pill pill-indigo">RDF</span>
+                        </div>
+                        <div class="standard-desc">
+                            DDI-CDI graph following the DDI profile recommended by CDIF, generated from DDI Codebook.
+                        </div>
+                        <div class="standard-route">/ddi/cdif</div>
+                    </button>
+
+                    <button type="button" class="standard-card" data-try-format="fair-metadata">
+                        <div class="standard-head">
+                            <span class="standard-name">SKOS FAIR Fields</span>
+                            <span class="pill">JSON</span>
+                        </div>
+                        <div class="standard-desc">
+                            Portal-specific custom fields normalized to a shared SKOS ConceptScheme across 62 portals.
+                        </div>
+                        <div class="standard-route">/fair-metadata</div>
+                    </button>
+
+                    <button type="button" class="standard-card" data-try-format="syntax">
+                        <div class="standard-head">
+                            <span class="standard-name">Code Snippets</span>
+                            <span class="pill">13 ENVS</span>
+                        </div>
+                        <div class="standard-desc">
+                            Ready-to-run data access scripts for Polars, Pandas, R, DuckDB, cURL, JS, SAS, Stata, and more.
+                        </div>
+                        <div class="standard-route">/syntax/{environment}</div>
+                    </button>
+
+                    <button type="button" class="standard-card" data-try-format="markdown">
+                        <div class="standard-head">
+                            <span class="standard-name">Markdown &amp; Native</span>
+                            <span class="pill">MD · JSON</span>
+                        </div>
+                        <div class="standard-desc">
+                            Clean Markdown dataset documentation summaries and raw platform-native JSON payloads.
+                        </div>
+                        <div class="standard-route">/markdown · /native</div>
+                    </button>
                 </div>
 
-                <!-- Sandbox Results -->
+                <div class="callout">
+                    <strong>CDIF 2.0 vs DDI-CDI:</strong> Use <code>/cdif</code> and <code>/cdif/{profile}</code> for
+                    native CDIF 2.0 profiles (<code>discovery</code>, <code>data_description</code>, or combined). Use
+                    <code>/ddi/cdif</code> for the DDI-CDI RDF profile recommended by CDIF (converted from DDI Codebook).
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Playground -->
+        <section class="section" id="sandbox">
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Interactive API Playground</h2>
+                        <p class="section-subtitle">Build, preview, and execute live queries against datasets or Socrata portals.</p>
+                    </div>
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab-btn active" data-tab="dataset">Dataset Metadata</button>
+                        <button type="button" class="tab-btn" data-tab="catalog">Catalog Search &amp; Profiles</button>
+                    </div>
+                </div>
+
+                <!-- Tab 1: Dataset Metadata -->
+                <div class="tab-panel active" id="tab-dataset">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="dataset-uri-input">Dataset FAIR URI (<code>socrata:&lt;host&gt;:&lt;id&gt;</code>)</label>
+                            <input type="text" class="form-input mono" id="dataset-uri-input"
+                                value="socrata:data.sfgov.org:wg3w-h783"
+                                placeholder="socrata:data.sfgov.org:wg3w-h783">
+                            <div class="preset-chips">
+                                <button type="button" class="chip" data-uri="socrata:data.sfgov.org:wg3w-h783">SF Police Incidents</button>
+                                <button type="button" class="chip" data-uri="socrata:data.cityofnewyork.us:erm2-nwe9">NYC 311</button>
+                                <button type="button" class="chip" data-uri="socrata:data.seattle.gov:kzjm-xkqj">Seattle Fire 911</button>
+                                <button type="button" class="chip" data-uri="socrata:data.cityofchicago.org:ijzp-q8t2">Chicago Crimes</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="format-select">Metadata Endpoint</label>
+                            <select class="form-select" id="format-select">
+                                <optgroup label="CDIF 2.0 Profiles (dartfx-cdif)">
+                                    <option value="cdif">CDIF 2.0 — Combined Profiles (/cdif)</option>
+                                    <option value="cdif/discovery">CDIF 2.0 — Discovery (/cdif/discovery)</option>
+                                    <option value="cdif/data_description">CDIF 2.0 — Data Description (/cdif/data_description)</option>
+                                </optgroup>
+                                <optgroup label="DCAT &amp; Semantic Standards">
+                                    <option value="dcat">DCAT-3 RDF Graph (/dcat)</option>
+                                    <option value="croissant">MLCommons Croissant (/croissant)</option>
+                                    <option value="ddi/codebook">DDI Codebook XML (/ddi/codebook)</option>
+                                    <option value="ddi/cdif">DDI-CDI — CDIF DDI Profile (/ddi/cdif)</option>
+                                    <option value="fair-metadata">SKOS FAIR Custom Metadata (/fair-metadata)</option>
+                                </optgroup>
+                                <optgroup label="Developer Utilities">
+                                    <option value="syntax">Client Code Snippet (/syntax/{env})</option>
+                                    <option value="markdown">Markdown Summary (/markdown)</option>
+                                    <option value="native">Native Socrata JSON (/native)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" id="run-sandbox-btn" style="height:41px;">
+                            Run Query
+                        </button>
+                    </div>
+
+                    <!-- Contextual Options -->
+                    <div class="options-bar" id="dataset-options-bar"></div>
+                </div>
+
+                <!-- Tab 2: Catalog Search & Profiles -->
+                <div class="tab-panel" id="tab-catalog">
+                    <div class="form-grid-search">
+                        <div class="form-group">
+                            <label class="form-label" for="catalog-host-select">Socrata Portal</label>
+                            <select class="form-select" id="catalog-host-select">
+                                <option value="data.sfgov.org">San Francisco (data.sfgov.org)</option>
+                                <option value="data.cityofnewyork.us">New York City (data.cityofnewyork.us)</option>
+                                <option value="data.cityofchicago.org">Chicago (data.cityofchicago.org)</option>
+                                <option value="data.seattle.gov">Seattle (data.seattle.gov)</option>
+                                <option value="data.cdc.gov">CDC (data.cdc.gov)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="catalog-action-select">Operation</label>
+                            <select class="form-select" id="catalog-action-select">
+                                <option value="search-cdif">Catalog Search → CDIF 2.0 Discovery</option>
+                                <option value="search-native">Catalog Search → Native JSON</option>
+                                <option value="profile">Portal SKOS Custom-Fields Profile</option>
+                                <option value="servers">List All Registered Servers</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="catalog-query-group">
+                            <label class="form-label" for="catalog-q-input">Search Query (<code>q</code>)</label>
+                            <input type="text" class="form-input" id="catalog-q-input" value="housing" placeholder="e.g. housing, 311, health">
+                        </div>
+
+                        <button type="button" class="btn btn-primary" id="run-catalog-btn" style="height:41px;">
+                            Run Query
+                        </button>
+                    </div>
+
+                    <div class="options-bar" id="catalog-options-bar">
+                        <label class="opt-inline">
+                            Limit
+                            <input type="number" id="catalog-limit" value="5" min="1" max="50" style="width:68px;">
+                        </label>
+                        <label class="opt-inline" id="catalog-rdf-wrap">
+                            Format
+                            <select id="catalog-rdf-format">
+                                <option value="json-ld">json-ld</option>
+                                <option value="ttl">ttl (Turtle)</option>
+                                <option value="xml">xml (RDF/XML)</option>
+                                <option value="n3">n3</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Live URL Preview Bar -->
+                <div class="url-bar">
+                    <div class="url-preview">
+                        <span class="method-badge">GET</span>
+                        <span class="url-text" id="live-url-preview"></span>
+                    </div>
+                    <div class="url-actions">
+                        <button type="button" class="code-action-btn" id="copy-curl-btn">Copy cURL</button>
+                        <a href="#" target="_blank" class="code-action-btn" id="open-raw-btn">Open Raw ↗</a>
+                    </div>
+                </div>
+
+                <!-- Results Pane -->
                 <div class="results-container" id="sandbox-results-panel">
-                    <div class="results-header">
-                        <span class="results-title" id="results-path-badge">RESPONSE</span>
-                        <span style="color: var(--success-color); font-size: 12px; font-weight: bold;"
-                            id="response-status-badge">HTTP 200 OK</span>
+                    <div class="results-meta">
+                        <div class="results-badges">
+                            <span id="response-status-badge" class="status-ok">HTTP 200 OK</span>
+                            <span id="response-type-badge" class="meta-muted"></span>
+                            <span id="response-size-badge" class="meta-muted"></span>
+                            <span id="response-time-badge" class="meta-muted"></span>
+                        </div>
+                        <div class="url-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="copy-response-btn">Copy</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="download-response-btn">Download</button>
+                        </div>
                     </div>
                     <div class="pre-wrapper">
-                        <button class="copy-btn" id="copy-response-btn">Copy</button>
-                        <pre><code id="sandbox-response-code">Fetching query...</code></pre>
+                        <pre><code id="sandbox-response-code"></code></pre>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Footer -->
-        <div class="footer">
-            <p>Powered by <a href="https://github.com/DataArtifex/dartfx-fairproxy-api" target="_blank">DataArtifex
-                    dartfx</a>. Open source under the MIT License.</p>
-        </div>
-    </div>
+        <!-- Endpoint Reference Directory -->
+        <section class="section" id="endpoints">
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">API Endpoint Directory</h2>
+                        <p class="section-subtitle">Unified FAIR URI routes (<code>/datasets/{uri}/...</code>) and Socrata-native routes (<code>/socrata/{host}/...</code>).</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="endpoints-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Endpoint Path</th>
+                                <th>Description &amp; Key Query Parameters</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono"><a href="status" target="_blank" id="table-status">/status</a></td>
+                                <td>Service health status, API version, and build timestamp.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono"><a href="servers/" target="_blank" id="table-servers">/servers/</a></td>
+                                <td>Registered Socrata portals (seeded from <code>dartfx-socrata</code> + local overrides).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/cdif</td>
+                                <td>Unified CDIF 2.0 metadata combining profiles (<code>?profiles=discovery,data_description|all</code>, <code>?format=json-ld|ttl|xml|n3</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/cdif/{profile}</td>
+                                <td>Single CDIF 2.0 profile: <code>discovery</code> (<code>include_variables</code>, <code>include_computed</code>) or <code>data_description</code> (<code>include_stats</code>, <code>include_codes</code>, <code>max_codes</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/dcat</td>
+                                <td>DCAT RDF graph with profile selection (<code>?profile=us|w3c|ap|ap-hvd</code>, default <code>us</code>) and RDF content negotiation.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/croissant</td>
+                                <td>MLCommons Croissant JSON-LD (<code>include_computed</code>, <code>include_codes</code>, <code>max_codes</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/ddi/codebook</td>
+                                <td>DDI Codebook 2.5 XML (<code>pretty</code>, <code>category_count_threshold</code>, <code>codebook_version</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/ddi/cdif</td>
+                                <td>DDI-CDI RDF graph following the DDI profile recommended by CDIF (<code>use_skos</code>, RDF <code>format</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/fair-metadata</td>
+                                <td>Resolved SKOS FAIR custom metadata fields mapped from portal custom fields.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/syntax/{environment}</td>
+                                <td>Client access code in 13 languages (<code>limit</code>, <code>where</code>, <code>select</code>, <code>app_token</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/socrata/{host}/search</td>
+                                <td>Search a Socrata portal catalog (<code>q</code>, <code>limit</code>, <code>output=native|cdif</code>, RDF <code>format</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/socrata/{host}/profile</td>
+                                <td>Bundled SKOS custom-fields profile and coverage statistics for a Socrata portal.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div>
+                Hosted by <a href="https://highvaluedata.net/" target="_blank">High-Value Data Network</a> ·
+                Powered by <a href="https://github.com/DataArtifex/dartfx-fairproxy-api" target="_blank">Data Artifex · dartfx-fairproxy-api</a>.
+            </div>
+            <div>Open source under the MIT License.</div>
+        </footer>
+    </main>
 
     <script>
-        // Determine the base path dynamically (handles trailing and non-trailing slashes)
+        // Resolve basePath safely for root or reverse-proxy subpath deployments
         let basePath = window.location.pathname;
         if (!basePath.endsWith('/')) {
             basePath += '/';
         }
 
-        // Update documentation / status link destinations dynamically based on the active prefix
-        document.getElementById('link-swagger').href = basePath + 'docs';
+        // Update navigation & table links
+        ['link-swagger', 'nav-swagger'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.href = basePath + 'docs';
+        });
         document.getElementById('link-redoc').href = basePath + 'redoc';
         document.getElementById('link-status').href = basePath + 'status';
+        document.getElementById('table-status').href = basePath + 'status';
+        document.getElementById('table-servers').href = basePath + 'servers/';
 
-        // Check real health status dynamically
+        // Theme persistence
+        const rootEl = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const moonIcon = document.getElementById('theme-icon-moon');
+
+        function applyTheme(theme) {
+            rootEl.setAttribute('data-theme', theme);
+            localStorage.setItem('fairproxy-theme', theme);
+            sunIcon.style.display = theme === 'dark' ? 'block' : 'none';
+            moonIcon.style.display = theme === 'light' ? 'block' : 'none';
+        }
+        applyTheme(localStorage.getItem('fairproxy-theme') || 'dark');
+        themeBtn.addEventListener('click', () => {
+            applyTheme(rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+
+        // Health status fetch
         fetch(basePath + 'status')
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'pass') {
-                    let statusText = 'SYSTEM ONLINE (v' + data.version;
+                    let label = 'ONLINE · v' + data.version;
                     if (data.releaseId && data.releaseId !== 'development') {
-                        statusText += ' - ' + data.releaseId;
+                        label += ' (' + data.releaseId + ')';
                     }
-                    statusText += ')';
-                    document.getElementById('system-status-text').innerText = statusText;
+                    document.getElementById('system-status-text').innerText = label;
                 }
             })
-            .catch(err => {
+            .catch(() => {
                 const badge = document.getElementById('system-status-badge');
-                badge.style.background = 'rgba(239, 68, 68, 0.1)';
-                badge.style.borderColor = 'rgba(239, 68, 68, 0.2)';
-                badge.style.color = '#ef4444';
-                document.getElementById('system-status-text').innerText = 'STATUS UNKNOWN';
-                document.querySelector('.status-dot').style.backgroundColor = '#ef4444';
-                document.querySelector('.status-dot').style.boxShadow = '0 0 10px #ef4444';
+                badge.style.background = 'var(--danger-bg)';
+                badge.style.color = 'var(--danger)';
+                document.getElementById('system-status-text').innerText = 'OFFLINE';
             });
 
-        // Setup Sandbox execution
-        const runBtn = document.getElementById('run-sandbox-btn');
-        const resultsPanel = document.getElementById('sandbox-results-panel');
-        const codeBlock = document.getElementById('sandbox-response-code');
-        const pathBadge = document.getElementById('results-path-badge');
-        const statusBadge = document.getElementById('response-status-badge');
-
-        runBtn.addEventListener('click', () => {
-            const dataset = document.getElementById('dataset-select').value;
-            const format = document.getElementById('format-select').value;
-            const targetPath = 'datasets/' + encodeURIComponent(dataset) + '/' + format;
-
-            resultsPanel.style.display = 'block';
-            codeBlock.innerText = 'Loading request: GET ' + basePath + targetPath + '...';
-            pathBadge.innerText = 'GET ' + basePath + targetPath;
-
-            fetch(basePath + targetPath)
-                .then(async response => {
-                    const contentType = response.headers.get("content-type");
-                    let text = "";
-                    if (contentType && contentType.includes("application/json")) {
-                        const json = await response.json();
-                        text = JSON.stringify(json, null, 2);
-                    } else {
-                        text = await response.text();
-                    }
-
-                    statusBadge.innerText = 'HTTP ' + response.status + ' ' + response.statusText;
-                    if (response.ok) {
-                        statusBadge.style.color = 'var(--success-color)';
-                    } else {
-                        statusBadge.style.color = '#ef4444';
-                    }
-
-                    if (text.length > 25000) {
-                        codeBlock.innerText = text.substring(0, 25000) + '\n\n... [Output truncated for performance, size: ' + text.length + ' bytes]';
-                    } else {
-                        codeBlock.innerText = text;
-                    }
-                })
-                .catch(err => {
-                    statusBadge.innerText = 'FETCH ERROR';
-                    statusBadge.style.color = '#ef4444';
-                    codeBlock.innerText = 'Network error contacting the backend API:\n' + err.toString();
+        // Populate portals from /servers/
+        fetch(basePath + 'servers/')
+            .then(res => res.json())
+            .then(servers => {
+                if (!Array.isArray(servers) || !servers.length) return;
+                document.getElementById('metric-portals').innerText = String(servers.length);
+                const select = document.getElementById('catalog-host-select');
+                const current = select.value;
+                select.innerHTML = '';
+                servers.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.host || s.id;
+                    opt.textContent = (s.name && s.name !== opt.value) ? `${s.name} (${opt.value})` : opt.value;
+                    select.appendChild(opt);
                 });
+                if ([...select.options].some(o => o.value === current)) {
+                    select.value = current;
+                }
+                updateUrlPreview();
+            })
+            .catch(() => {});
+
+        // Tabs
+        let activeTab = 'dataset';
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTab = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + activeTab));
+                updateUrlPreview();
+            });
         });
 
-        // Copy button setup
-        const copyBtn = document.getElementById('copy-response-btn');
-        copyBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(codeBlock.innerText).then(() => {
-                copyBtn.innerText = 'Copied!';
-                setTimeout(() => {
-                    copyBtn.innerText = 'Copy';
-                }, 2000);
+        // Dataset preset chips
+        const uriInput = document.getElementById('dataset-uri-input');
+        const formatSelect = document.getElementById('format-select');
+        const optionsBar = document.getElementById('dataset-options-bar');
+
+        document.querySelectorAll('.chip[data-uri]').forEach(chip => {
+            chip.addEventListener('click', () => {
+                uriInput.value = chip.dataset.uri;
+                updateUrlPreview();
             });
+        });
+
+        // Click standard card to jump to playground
+        document.querySelectorAll('.standard-card[data-try-format]').forEach(card => {
+            card.addEventListener('click', () => {
+                activeTab = 'dataset';
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'dataset'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-dataset'));
+                formatSelect.value = card.dataset.tryFormat;
+                renderDatasetOptions();
+                updateUrlPreview();
+                document.getElementById('sandbox').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Dynamic contextual options per endpoint
+        function renderDatasetOptions() {
+            const fmt = formatSelect.value;
+            let html = '';
+
+            if (fmt === 'cdif' || fmt === 'cdif/discovery' || fmt === 'cdif/data_description') {
+                html += `
+                    <label class="opt-inline">Format
+                        <select id="opt-rdf-format">
+                            <option value="json-ld">json-ld</option>
+                            <option value="ttl">ttl (Turtle)</option>
+                            <option value="xml">xml (RDF/XML)</option>
+                            <option value="n3">n3</option>
+                            <option value="nt">nt</option>
+                        </select>
+                    </label>`;
+                if (fmt === 'cdif') {
+                    html += `<label class="opt-inline">Profiles
+                        <select id="opt-cdif-profiles">
+                            <option value="">all applicable (default)</option>
+                            <option value="discovery,data_description">discovery,data_description</option>
+                            <option value="discovery">discovery</option>
+                            <option value="data_description">data_description</option>
+                        </select>
+                    </label>`;
+                }
+                if (fmt === 'cdif' || fmt === 'cdif/data_description') {
+                    html += `
+                        <label class="opt-inline"><input type="checkbox" id="opt-include-stats" checked> include_stats</label>
+                        <label class="opt-inline"><input type="checkbox" id="opt-include-codes"> include_codes</label>`;
+                }
+                if (fmt === 'cdif/discovery') {
+                    html += `<label class="opt-inline"><input type="checkbox" id="opt-include-vars" checked> include_variables</label>`;
+                }
+                html += `<label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
+            } else if (fmt === 'dcat') {
+                html += `
+                    <label class="opt-inline">DCAT Profile
+                        <select id="opt-dcat-profile">
+                            <option value="us">us (DCAT-US 3.0)</option>
+                            <option value="w3c">w3c (DCAT 3)</option>
+                            <option value="ap">ap (DCAT-AP 3.0.1)</option>
+                            <option value="ap-hvd">ap-hvd (DCAT-AP HVD)</option>
+                        </select>
+                    </label>
+                    <label class="opt-inline">Format
+                        <select id="opt-rdf-format">
+                            <option value="json-ld">json-ld</option>
+                            <option value="ttl">ttl (Turtle)</option>
+                            <option value="xml">xml (RDF/XML)</option>
+                            <option value="n3">n3</option>
+                        </select>
+                    </label>`;
+            } else if (fmt === 'ddi/cdif') {
+                html += `
+                    <label class="opt-inline">Format
+                        <select id="opt-rdf-format">
+                            <option value="json-ld">json-ld</option>
+                            <option value="ttl">ttl (Turtle)</option>
+                            <option value="xml">xml (RDF/XML)</option>
+                        </select>
+                    </label>
+                    <label class="opt-inline"><input type="checkbox" id="opt-use-skos" checked> use_skos</label>`;
+            } else if (fmt === 'ddi/codebook') {
+                html += `<label class="opt-inline"><input type="checkbox" id="opt-pretty" checked> pretty XML</label>`;
+            } else if (fmt === 'croissant') {
+                html += `
+                    <label class="opt-inline"><input type="checkbox" id="opt-include-codes" checked> include_codes</label>
+                    <label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
+            } else if (fmt === 'syntax') {
+                html += `
+                    <label class="opt-inline">Environment
+                        <select id="opt-syntax-env">
+                            <option value="python-polars">python-polars</option>
+                            <option value="python-pandas">python-pandas</option>
+                            <option value="python-requests">python-requests</option>
+                            <option value="r-socrata">r-socrata</option>
+                            <option value="duckdb">duckdb</option>
+                            <option value="curl">curl</option>
+                            <option value="javascript">javascript</option>
+                            <option value="stata">stata</option>
+                            <option value="sas">sas</option>
+                            <option value="powershell">powershell</option>
+                            <option value="soda-ruby">soda-ruby</option>
+                            <option value="soda-dotnet">soda-dotnet</option>
+                            <option value="jquery">jquery</option>
+                        </select>
+                    </label>
+                    <label class="opt-inline">Limit
+                        <input type="number" id="opt-syntax-limit" value="1000" min="1" max="50000" style="width:82px;">
+                    </label>`;
+            }
+
+            if (html) {
+                optionsBar.innerHTML = html;
+                optionsBar.classList.remove('hidden');
+                optionsBar.querySelectorAll('select, input').forEach(el => {
+                    el.addEventListener('change', updateUrlPreview);
+                    el.addEventListener('input', updateUrlPreview);
+                });
+            } else {
+                optionsBar.innerHTML = '';
+                optionsBar.classList.add('hidden');
+            }
+        }
+
+        function buildCurrentTargetPath() {
+            if (activeTab === 'dataset') {
+                const uri = (uriInput.value || '').trim();
+                const fmt = formatSelect.value;
+                const params = new URLSearchParams();
+                let suffix = fmt;
+
+                if (fmt === 'syntax') {
+                    const env = document.getElementById('opt-syntax-env')?.value || 'python-polars';
+                    suffix = 'syntax/' + encodeURIComponent(env);
+                    const lim = document.getElementById('opt-syntax-limit')?.value;
+                    if (lim) params.set('limit', lim);
+                }
+
+                const rdfFmt = document.getElementById('opt-rdf-format')?.value;
+                if (rdfFmt && rdfFmt !== 'json-ld') params.set('format', rdfFmt);
+
+                const cdifProfiles = document.getElementById('opt-cdif-profiles')?.value;
+                if (cdifProfiles) params.set('profiles', cdifProfiles);
+
+                const dcatProfile = document.getElementById('opt-dcat-profile')?.value;
+                if (dcatProfile && dcatProfile !== 'us') params.set('profile', dcatProfile);
+
+                const incStats = document.getElementById('opt-include-stats');
+                if (incStats && !incStats.checked) params.set('include_stats', 'false');
+
+                const incCodes = document.getElementById('opt-include-codes');
+                if (incCodes) {
+                    if (fmt === 'croissant' && !incCodes.checked) params.set('include_codes', 'false');
+                    if (fmt !== 'croissant' && incCodes.checked) params.set('include_codes', 'true');
+                }
+
+                const incVars = document.getElementById('opt-include-vars');
+                if (incVars && !incVars.checked) params.set('include_variables', 'false');
+
+                const incComp = document.getElementById('opt-include-computed');
+                if (incComp && incComp.checked) params.set('include_computed', 'true');
+
+                const useSkos = document.getElementById('opt-use-skos');
+                if (useSkos && !useSkos.checked) params.set('use_skos', 'false');
+
+                const pretty = document.getElementById('opt-pretty');
+                if (pretty && pretty.checked) params.set('pretty', 'true');
+
+                const qs = params.toString();
+                return 'datasets/' + encodeURIComponent(uri) + '/' + suffix + (qs ? '?' + qs : '');
+            } else {
+                const host = document.getElementById('catalog-host-select').value;
+                const action = document.getElementById('catalog-action-select').value;
+                if (action === 'servers') return 'servers/';
+                if (action === 'profile') return 'socrata/' + encodeURIComponent(host) + '/profile';
+
+                const params = new URLSearchParams();
+                const q = document.getElementById('catalog-q-input').value.trim();
+                const lim = document.getElementById('catalog-limit').value;
+                if (q) params.set('q', q);
+                if (lim) params.set('limit', lim);
+                params.set('output', action === 'search-cdif' ? 'cdif' : 'native');
+                if (action === 'search-cdif') {
+                    const fmt = document.getElementById('catalog-rdf-format').value;
+                    if (fmt !== 'json-ld') params.set('format', fmt);
+                }
+                return 'socrata/' + encodeURIComponent(host) + '/search?' + params.toString();
+            }
+        }
+
+        function updateCatalogControlsVisibility() {
+            const action = document.getElementById('catalog-action-select').value;
+            const isSearch = action === 'search-cdif' || action === 'search-native';
+            document.getElementById('catalog-query-group').style.display = isSearch ? 'flex' : 'none';
+            document.getElementById('catalog-options-bar').classList.toggle('hidden', !isSearch);
+            document.getElementById('catalog-rdf-wrap').style.display = action === 'search-cdif' ? 'inline-flex' : 'none';
+        }
+
+        function updateUrlPreview() {
+            const rel = buildCurrentTargetPath();
+            const fullPath = basePath + rel;
+            document.getElementById('live-url-preview').textContent = fullPath;
+            document.getElementById('open-raw-btn').href = fullPath;
+        }
+
+        formatSelect.addEventListener('change', () => {
+            renderDatasetOptions();
+            updateUrlPreview();
+        });
+        uriInput.addEventListener('input', updateUrlPreview);
+        ['catalog-host-select', 'catalog-action-select', 'catalog-q-input', 'catalog-limit', 'catalog-rdf-format'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('change', () => { updateCatalogControlsVisibility(); updateUrlPreview(); });
+            el.addEventListener('input', updateUrlPreview);
+        });
+
+        // Initial render
+        renderDatasetOptions();
+        updateCatalogControlsVisibility();
+        updateUrlPreview();
+
+        // Execute Query
+        let lastRawText = '';
+        let lastContentType = 'text/plain';
+
+        async function executeQuery() {
+            const fullPath = basePath + buildCurrentTargetPath();
+            const resultsPanel = document.getElementById('sandbox-results-panel');
+            const codeBlock = document.getElementById('sandbox-response-code');
+            const statusBadge = document.getElementById('response-status-badge');
+            const typeBadge = document.getElementById('response-type-badge');
+            const sizeBadge = document.getElementById('response-size-badge');
+            const timeBadge = document.getElementById('response-time-badge');
+
+            resultsPanel.style.display = 'block';
+            statusBadge.textContent = 'LOADING...';
+            statusBadge.className = 'meta-muted';
+            typeBadge.textContent = '';
+            sizeBadge.textContent = '';
+            timeBadge.textContent = '';
+            codeBlock.textContent = 'Fetching GET ' + fullPath + ' ...';
+
+            const t0 = performance.now();
+            try {
+                const response = await fetch(fullPath);
+                const elapsed = Math.round(performance.now() - t0);
+                const contentType = response.headers.get('content-type') || 'text/plain';
+                lastContentType = contentType;
+                let text = await response.text();
+
+                if (contentType.includes('json')) {
+                    try {
+                        text = JSON.stringify(JSON.parse(text), null, 2);
+                    } catch (_) {}
+                }
+                lastRawText = text;
+
+                statusBadge.textContent = `HTTP ${response.status} ${response.statusText}`;
+                statusBadge.className = response.ok ? 'status-ok' : 'status-err';
+                typeBadge.textContent = contentType.split(';')[0];
+                sizeBadge.textContent = `${(new Blob([text]).size / 1024).toFixed(1)} KB`;
+                timeBadge.textContent = `${elapsed} ms`;
+
+                if (text.length > 35000) {
+                    codeBlock.textContent = text.substring(0, 35000) + `\n\n... [Preview truncated — ${text.length.toLocaleString()} chars total. Use Download or Open Raw for full payload.]`;
+                } else {
+                    codeBlock.textContent = text;
+                }
+            } catch (err) {
+                statusBadge.textContent = 'NETWORK ERROR';
+                statusBadge.className = 'status-err';
+                codeBlock.textContent = 'Failed to reach API:\n' + String(err);
+            }
+        }
+
+        document.getElementById('run-sandbox-btn').addEventListener('click', executeQuery);
+        document.getElementById('run-catalog-btn').addEventListener('click', executeQuery);
+
+        // Copy cURL
+        const copyCurlBtn = document.getElementById('copy-curl-btn');
+        copyCurlBtn.addEventListener('click', () => {
+            const absUrl = window.location.origin + basePath + buildCurrentTargetPath();
+            navigator.clipboard.writeText(`curl -s "${absUrl}"`).then(() => {
+                copyCurlBtn.textContent = 'Copied!';
+                setTimeout(() => copyCurlBtn.textContent = 'Copy cURL', 1800);
+            });
+        });
+
+        // Copy Response
+        const copyRespBtn = document.getElementById('copy-response-btn');
+        copyRespBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(lastRawText || document.getElementById('sandbox-response-code').textContent).then(() => {
+                copyRespBtn.textContent = 'Copied!';
+                setTimeout(() => copyRespBtn.textContent = 'Copy', 1800);
+            });
+        });
+
+        // Download Response
+        document.getElementById('download-response-btn').addEventListener('click', () => {
+            if (!lastRawText) return;
+            let ext = 'txt';
+            if (lastContentType.includes('ld+json')) ext = 'jsonld';
+            else if (lastContentType.includes('json')) ext = 'json';
+            else if (lastContentType.includes('turtle')) ext = 'ttl';
+            else if (lastContentType.includes('xml')) ext = 'xml';
+            else if (lastContentType.includes('markdown')) ext = 'md';
+            const blob = new Blob([lastRawText], { type: lastContentType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fairproxy-output.${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
         });
     </script>
 </body>
