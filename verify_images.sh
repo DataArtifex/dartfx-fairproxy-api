@@ -78,7 +78,7 @@ fi
 
 echo -n "Checking landing page (GET /)... "
 HOME_HTML=$(curl -s --fail "http://localhost:${TEST_PORT}/")
-if echo "$HOME_HTML" | grep -q "FAIRification Proxy API"; then
+if [[ "$HOME_HTML" == *"FAIRification Proxy API"* ]]; then
   echo "OK"
 else
   echo "FAILED"
