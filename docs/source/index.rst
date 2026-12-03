@@ -10,6 +10,10 @@ payload access.
    :caption: Contents:
 
    quickstart
+   platforms
+   api-guide
+   client-examples
+   deployment
    modules
 
 
