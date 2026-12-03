@@ -81,10 +81,10 @@ fi
 if [ "$SKIP_VERIFICATION" = false ]; then
   if [ "$REBUILD" = true ]; then
     echo "=== Rebuilding the local image for verification (native host platform) ==="
-    docker build --pull --no-cache "${BUILD_ARGS[@]}" -t "${LOCAL_IMAGE}" .
+    docker build --pull --no-cache ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"} -t "${LOCAL_IMAGE}" .
   else
     echo "=== Ensuring the local image is built for verification (native host platform) ==="
-    docker build --pull "${BUILD_ARGS[@]}" -t "${LOCAL_IMAGE}" .
+    docker build --pull ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"} -t "${LOCAL_IMAGE}" .
   fi
 
   # 2. Verify image first
@@ -153,9 +153,9 @@ if [[ "$PLATFORM" == *","* ]]; then
 fi
 
 if [ "$REBUILD" = true ]; then
-  docker buildx build --platform "${PLATFORM}" --pull --no-cache "${BUILD_ARGS[@]}" "${BUILDX_TAGS[@]}" --push .
+  docker buildx build --platform "${PLATFORM}" --pull --no-cache ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"} "${BUILDX_TAGS[@]}" --push .
 else
-  docker buildx build --platform "${PLATFORM}" --pull "${BUILD_ARGS[@]}" "${BUILDX_TAGS[@]}" --push .
+  docker buildx build --platform "${PLATFORM}" --pull ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"} "${BUILDX_TAGS[@]}" --push .
 fi
 
 echo "=== Successfully published all tags! ==="
