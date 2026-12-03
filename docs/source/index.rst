@@ -10,6 +10,7 @@ payload access.
    :caption: Contents:
 
    quickstart
+   standards
    platforms
    api-guide
    client-examples
