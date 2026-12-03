@@ -56,6 +56,12 @@ async def status() -> dict[str, str]:
     }
 
 
+@app.get("/healthz")
+async def healthz() -> dict[str, str]:
+    """Liveness/readiness endpoint probed by Docker, Kubernetes, and reverse proxies."""
+    return await status()
+
+
 if __name__ == "__main__":
     import uvicorn
 

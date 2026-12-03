@@ -17,6 +17,14 @@ def test_status_endpoint() -> None:
     assert data["releaseId"] == "development"
 
 
+def test_healthz_endpoint() -> None:
+    response = client.get("/healthz")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "pass"
+    assert data["version"] == __version__
+
+
 def test_root_endpoint_landing_page() -> None:
     response = client.get("/")
     assert response.status_code == 200

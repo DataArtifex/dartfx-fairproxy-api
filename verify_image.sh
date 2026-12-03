@@ -155,6 +155,15 @@ if [ -f "src/dartfx/fairproxy_api/__about__.py" ]; then
   echo "  - /status version matches ${EXPECTED_VER}: OK"
 fi
 
+echo -n "Checking liveness probe (GET /healthz)... "
+HEALTHZ_JSON=$(curl -s --fail "http://localhost:${TEST_PORT}/healthz")
+if echo "$HEALTHZ_JSON" | grep -q '"pass"'; then
+  echo "OK"
+else
+  echo "FAILED"
+  exit 1
+fi
+
 echo -n "Checking landing page (GET /)... "
 HOME_HTML=$(curl -s --fail "http://localhost:${TEST_PORT}/")
 if [[ "$HOME_HTML" == *"FAIRification Proxy API"* ]]; then
