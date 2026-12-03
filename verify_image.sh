@@ -1,7 +1,86 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE_NAME="${1:-dartfx/fairproxy-api:latest}"
+IMAGE_NAME="dartfx/fairproxy-api:latest"
+DO_BUILD=false
+NO_CACHE=false
+
+usage() {
+  echo "Usage: $0 [options] [image_name]"
+  echo "Options:"
+  echo "  -b, --build    Build the image locally before verifying"
+  echo "  --no-cache     Disable Docker layer cache when building (use with --build)"
+  echo "  -h, --help     Show this help message"
+  exit "${1:-1}"
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -b|--build)
+      DO_BUILD=true
+      shift
+      ;;
+    --no-cache)
+      NO_CACHE=true
+      shift
+      ;;
+    -h|--help)
+      usage 0
+      ;;
+    -*)
+      echo "Unknown option: $1"
+      usage 1
+      ;;
+    *)
+      IMAGE_NAME="$1"
+      shift
+      ;;
+  esac
+done
+
+calc_sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{print $1}'
+  else
+    shasum -a 256 | awk '{print $1}'
+  fi
+}
+
+resolve_toolkit_refs_hash() {
+  local refs_str=""
+  local failed=false
+  while IFS= read -r spec; do
+    [ -z "$spec" ] && continue
+    local url="${spec#git+}"
+    local repo="${url%@*}"
+    local ref="${url#*@}"
+    [ "$ref" = "$url" ] && ref="HEAD"
+    local sha
+    sha=$(git ls-remote "$repo" "$ref" 2>/dev/null | awk '{print $1}' | head -n1 || true)
+    if [ -z "$sha" ]; then
+      failed=true
+      break
+    fi
+    refs_str+="${repo}@${ref}=${sha}"$'\n'
+  done < <(grep -oE 'git\+https://[^" ]+' pyproject.toml 2>/dev/null || true)
+
+  if [ "$failed" = true ] || [ -z "$refs_str" ]; then
+    echo "uncached-$(date +%s)"
+  else
+    printf "%s" "$refs_str" | calc_sha256
+  fi
+}
+
+if [ "$DO_BUILD" = true ]; then
+  echo "=== Building Docker Image: ${IMAGE_NAME} ==="
+  TOOLKIT_REFS_HASH=$(resolve_toolkit_refs_hash)
+  echo "Toolkit Refs Hash: ${TOOLKIT_REFS_HASH:0:16}"
+  if [ "$NO_CACHE" = true ]; then
+    docker build --pull --no-cache --build-arg "TOOLKIT_REFS_HASH=${TOOLKIT_REFS_HASH}" -t "${IMAGE_NAME}" .
+  else
+    docker build --pull --build-arg "TOOLKIT_REFS_HASH=${TOOLKIT_REFS_HASH}" -t "${IMAGE_NAME}" .
+  fi
+fi
 
 echo "=== Verifying Docker Image: ${IMAGE_NAME} ==="
 

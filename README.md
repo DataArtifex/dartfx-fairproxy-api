@@ -249,7 +249,7 @@ We provide helper scripts to verify and publish the Docker image:
 1. **Verify**: Validate the built image locally to ensure the container starts up and responds to status checks:
 
    ```bash
-   ./verify_images.sh
+   ./verify_image.sh
    ```
 
 2. **Publish**: Build (if not present locally), verify, tag (with `latest` and the dynamic project version from `__about__.py`), and push the image to a container registry:

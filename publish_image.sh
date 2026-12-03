@@ -17,7 +17,7 @@ usage() {
   echo "  -r, --registry <url>     Target container registry (default: $DEFAULT_REGISTRY)"
   echo "  -p, --platform <plat>    Target platform (e.g. linux/amd64, linux/arm64) (default: $DEFAULT_PLATFORM)"
   echo "  -b, --base-image <img>   Override BASE_IMAGE build arg"
-  echo "  -s, --skip-verification  Skip running verify_images.sh before pushing"
+  echo "  -s, --skip-verification  Skip running verify_image.sh before pushing"
   echo "  -f, --rebuild, --force   Force a clean rebuild with --no-cache"
   echo "  -h, --help               Show this help message"
   exit "${1:-1}"
@@ -72,7 +72,44 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-BUILD_ARGS=()
+calc_sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{print $1}'
+  else
+    shasum -a 256 | awk '{print $1}'
+  fi
+}
+
+resolve_toolkit_refs_hash() {
+  local refs_str=""
+  local failed=false
+  while IFS= read -r spec; do
+    [ -z "$spec" ] && continue
+    local url="${spec#git+}"
+    local repo="${url%@*}"
+    local ref="${url#*@}"
+    [ "$ref" = "$url" ] && ref="HEAD"
+    local sha
+    sha=$(git ls-remote "$repo" "$ref" 2>/dev/null | awk '{print $1}' | head -n1 || true)
+    if [ -z "$sha" ]; then
+      failed=true
+      break
+    fi
+    refs_str+="${repo}@${ref}=${sha}"$'\n'
+  done < <(grep -oE 'git\+https://[^" ]+' pyproject.toml 2>/dev/null || true)
+
+  if [ "$failed" = true ] || [ -z "$refs_str" ]; then
+    echo "uncached-$(date +%s)"
+  else
+    printf "%s" "$refs_str" | calc_sha256
+  fi
+}
+
+echo "Resolving live upstream Data Artifex toolkit commits..."
+TOOLKIT_REFS_HASH=$(resolve_toolkit_refs_hash)
+echo "Toolkit Refs Hash: ${TOOLKIT_REFS_HASH:0:16}"
+
+BUILD_ARGS=(--build-arg "TOOLKIT_REFS_HASH=${TOOLKIT_REFS_HASH}")
 if [ -n "$BASE_IMAGE" ]; then
   BUILD_ARGS+=("--build-arg" "BASE_IMAGE=${BASE_IMAGE}")
 fi
@@ -89,12 +126,10 @@ if [ "$SKIP_VERIFICATION" = false ]; then
 
   # 2. Verify image first
   echo "=== Step 1: Verifying the image locally ==="
-  if [ -f "./verify_images.sh" ]; then
-    ./verify_images.sh "${LOCAL_IMAGE}"
-  elif [ -f "./verify_image.sh" ]; then
+  if [ -f "./verify_image.sh" ]; then
     ./verify_image.sh "${LOCAL_IMAGE}"
   else
-    echo "Warning: verify_images.sh not found. Skipping verification."
+    echo "Warning: verify_image.sh not found. Skipping verification."
   fi
   echo ""
 else
