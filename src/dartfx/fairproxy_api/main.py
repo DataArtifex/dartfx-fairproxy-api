@@ -16,7 +16,7 @@ app = FastAPI(
     title="FAIRification API",
     description=(
         "A FAIRification proxy API exposing CDIF 2.0, DCAT, Croissant, DDI Codebook, "
-        "and DDI-CDI metadata over heterogeneous datastores (currently Socrata)."
+        "and DDI-CDI metadata over heterogeneous datastores (Socrata, IHSN NADA)."
     ),
     version=__version__,
 )

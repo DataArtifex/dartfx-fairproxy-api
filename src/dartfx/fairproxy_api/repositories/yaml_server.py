@@ -19,6 +19,43 @@ def _load_socrata_known_servers() -> dict[str, dict[str, Any]]:
     return {}
 
 
+def _load_nada_known_servers() -> dict[str, dict[str, Any]]:
+    """Load known NADA portals bundled in dartfx-nada, if installed."""
+    try:
+        module = import_module("dartfx.nada")
+        known = module.get_known_servers()
+        if isinstance(known, dict):
+            out: dict[str, dict[str, Any]] = {}
+            for host, inst in known.items():
+                cust = None
+                if inst.custodian:
+                    cust = {
+                        "name": inst.custodian.name,
+                        "url": inst.custodian.url,
+                        "ror": inst.custodian.ror,
+                    }
+                spatial: list[str] = []
+                if inst.country:
+                    spatial.append(inst.country)
+                if inst.geocoverage:
+                    spatial.extend(inst.geocoverage.geonames or [])
+                out[host] = {
+                    "platform": "nada",
+                    "name": inst.name or host,
+                    "description": inst.description,
+                    "host": inst.clean_hostname or host,
+                    "home": inst.url or f"https://{host}",
+                    "country_code": inst.country_code,
+                    "custodian": cust,
+                    "domains": list(inst.domains or []),
+                    "spatial": spatial,
+                }
+            return out
+    except Exception:
+        pass
+    return {}
+
+
 class YamlServerRepository(ServerRepository):
     """
     Local implementation of ServerRepository parsing a YAML configuration file.
@@ -74,6 +111,9 @@ class YamlServerRepository(ServerRepository):
                     "publisher": list(entry.get("publisher") or []),
                     "spatial": list(entry.get("spatial") or []),
                 }
+            for host, entry in _load_nada_known_servers().items():
+                if host not in merged:
+                    merged[host] = entry
 
         with open(self.file_path) as file:
             data = yaml.safe_load(file) or {}

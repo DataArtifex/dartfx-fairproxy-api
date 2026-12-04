@@ -33,7 +33,7 @@ services:
 1. `FAIRPROXY_SERVERS_CONFIG` environment variable (if set).
 2. `/app/config/servers.yaml` (container mount path).
 3. `/etc/fairproxy/servers.yaml` (system path).
-4. Embedded default `servers.yaml` — automatically seeded with all **62 Socrata portals** from `dartfx-socrata` and overlaid with `servers.yaml` entries.
+4. Embedded default `servers.yaml` — automatically seeded with **62 Socrata portals** (`dartfx-socrata`) and **66 IHSN NADA repositories** (`dartfx-nada`), overlaid with `servers.yaml` entries.
 
 When mounting a custom file in Docker:
 

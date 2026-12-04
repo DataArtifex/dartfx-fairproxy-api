@@ -1,9 +1,10 @@
 import json
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from fairproxy_api.adapters.base import DatasetProvider
+from fairproxy_api.adapters.nada import build_truncation_headers
 from fairproxy_api.dependencies import get_dataset_adapter
 from fairproxy_api.utils import get_rdf_format
 
@@ -26,6 +27,11 @@ def _build_code_options(
     return options
 
 
+def _truncation_headers(adapter: DatasetProvider) -> dict[str, str]:
+    stats = getattr(adapter, "last_allocation_stats", None)
+    return build_truncation_headers(stats) if isinstance(stats, dict) else {}
+
+
 # NOTE: /{uri:path}/ddi/cdif MUST be declared before /{uri:path}/cdif so that
 # Starlette does not match ".../ddi/cdif" against "/{uri:path}/cdif".
 @router.get("/{uri:path}/ddi/cdif")
@@ -33,13 +39,23 @@ async def get_ddi_cdif(
     request: Request,
     adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
     use_skos: bool = True,
+    files: str | None = None,
+    max_variables: int | None = None,
+    strict_limit: bool = False,
 ) -> Response:
     """DDI-CDI metadata following the DDI profile recommended by CDIF (generated via DDI Codebook)."""
-    graph = await adapter.get_ddi_cdif_graph(use_skos=use_skos)
+    kwargs: dict[str, Any] = {"use_skos": use_skos}
+    if files is not None:
+        kwargs["files"] = files
+    if max_variables is not None:
+        kwargs["max_variables"] = max_variables
+    if strict_limit:
+        kwargs["strict_limit"] = strict_limit
+    graph = await adapter.get_ddi_cdif_graph(**kwargs)
     rdf_format, mimetype = get_rdf_format(request)
 
     response_data = graph.serialize(format=rdf_format, indent=4)
-    return Response(content=response_data, media_type=mimetype)
+    return Response(content=response_data, media_type=mimetype, headers=_truncation_headers(adapter))
 
 
 @router.get("/{uri:path}/ddi/codebook")
@@ -64,16 +80,23 @@ async def get_cdif_discovery(
     adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
     include_variables: bool = True,
     include_computed: bool = False,
+    files: str | None = None,
+    max_variables: int | None = None,
 ) -> Response:
     """CDIF 2.0 Discovery profile metadata for this dataset."""
     rdf_format, mimetype = get_rdf_format(request)
-    content = await adapter.get_cdif(
-        profiles=["discovery"],
-        format=rdf_format,
-        include_variables=include_variables,
-        include_computed=include_computed,
-    )
-    return Response(content=content, media_type=mimetype)
+    kwargs: dict[str, Any] = {
+        "profiles": ["discovery"],
+        "format": rdf_format,
+        "include_variables": include_variables,
+        "include_computed": include_computed,
+    }
+    if files is not None:
+        kwargs["files"] = files
+    if max_variables is not None:
+        kwargs["max_variables"] = max_variables
+    content = await adapter.get_cdif(**kwargs)
+    return Response(content=content, media_type=mimetype, headers=_truncation_headers(adapter))
 
 
 @router.get("/{uri:path}/cdif/data_description")
@@ -84,18 +107,25 @@ async def get_cdif_data_description(
     include_stats: bool = True,
     include_codes: bool = False,
     max_codes: int = 20,
+    files: str | None = None,
+    max_variables: int | None = None,
 ) -> Response:
     """CDIF 2.0 Data Description profile metadata (variables, types, keys, and statistics)."""
     rdf_format, mimetype = get_rdf_format(request)
-    content = await adapter.get_cdif(
-        profiles=["data_description"],
-        format=rdf_format,
-        include_computed=include_computed,
-        include_stats=include_stats,
-        include_codes=include_codes,
-        max_codes=max_codes,
-    )
-    return Response(content=content, media_type=mimetype)
+    kwargs: dict[str, Any] = {
+        "profiles": ["data_description"],
+        "format": rdf_format,
+        "include_computed": include_computed,
+        "include_stats": include_stats,
+        "include_codes": include_codes,
+        "max_codes": max_codes,
+    }
+    if files is not None:
+        kwargs["files"] = files
+    if max_variables is not None:
+        kwargs["max_variables"] = max_variables
+    content = await adapter.get_cdif(**kwargs)
+    return Response(content=content, media_type=mimetype, headers=_truncation_headers(adapter))
 
 
 @router.get("/{uri:path}/cdif/{profile}")
@@ -108,19 +138,26 @@ async def get_cdif_profile(
     include_stats: bool = True,
     include_codes: bool = False,
     max_codes: int = 20,
+    files: str | None = None,
+    max_variables: int | None = None,
 ) -> Response:
     """CDIF 2.0 metadata for a specific profile (e.g. discovery, data_description, data-description)."""
     rdf_format, mimetype = get_rdf_format(request)
-    content = await adapter.get_cdif(
-        profiles=[profile],
-        format=rdf_format,
-        include_variables=include_variables,
-        include_computed=include_computed,
-        include_stats=include_stats,
-        include_codes=include_codes,
-        max_codes=max_codes,
-    )
-    return Response(content=content, media_type=mimetype)
+    kwargs: dict[str, Any] = {
+        "profiles": [profile],
+        "format": rdf_format,
+        "include_variables": include_variables,
+        "include_computed": include_computed,
+        "include_stats": include_stats,
+        "include_codes": include_codes,
+        "max_codes": max_codes,
+    }
+    if files is not None:
+        kwargs["files"] = files
+    if max_variables is not None:
+        kwargs["max_variables"] = max_variables
+    content = await adapter.get_cdif(**kwargs)
+    return Response(content=content, media_type=mimetype, headers=_truncation_headers(adapter))
 
 
 @router.get("/{uri:path}/cdif")
@@ -141,20 +178,27 @@ async def get_cdif(
     include_stats: bool = True,
     include_codes: bool = False,
     max_codes: int = 20,
+    files: str | None = None,
+    max_variables: int | None = None,
 ) -> Response:
     """Unified CDIF 2.0 metadata combining one, multiple, or all applicable profiles."""
     rdf_format, mimetype = get_rdf_format(request)
     profile_list = [profiles] if profiles else None
-    content = await adapter.get_cdif(
-        profiles=profile_list,
-        format=rdf_format,
-        include_variables=include_variables,
-        include_computed=include_computed,
-        include_stats=include_stats,
-        include_codes=include_codes,
-        max_codes=max_codes,
-    )
-    return Response(content=content, media_type=mimetype)
+    kwargs: dict[str, Any] = {
+        "profiles": profile_list,
+        "format": rdf_format,
+        "include_variables": include_variables,
+        "include_computed": include_computed,
+        "include_stats": include_stats,
+        "include_codes": include_codes,
+        "max_codes": max_codes,
+    }
+    if files is not None:
+        kwargs["files"] = files
+    if max_variables is not None:
+        kwargs["max_variables"] = max_variables
+    content = await adapter.get_cdif(**kwargs)
+    return Response(content=content, media_type=mimetype, headers=_truncation_headers(adapter))
 
 
 @router.get("/{uri:path}/croissant")
@@ -164,6 +208,9 @@ async def get_croissant(
     include_computed: bool = False,
     include_codes: bool = True,
     max_codes: int = 100,
+    source: str | None = None,
+    files: str | None = None,
+    max_variables: int | None = None,
 ) -> Response:
     """MLCommons Croissant metadata for this dataset."""
     rdf_format, mimetype = get_rdf_format(request)
@@ -174,11 +221,18 @@ async def get_croissant(
             detail=f"Serialization format '{rdf_format}' not supported for Croissant. Only JSON-LD is available.",
         )
 
-    croissant_dict = await adapter.get_croissant(
-        include_computed=include_computed,
-        include_codes=include_codes,
-        max_codes=max_codes,
-    )
+    kwargs: dict[str, Any] = {
+        "include_computed": include_computed,
+        "include_codes": include_codes,
+        "max_codes": max_codes,
+    }
+    if source is not None:
+        kwargs["source"] = source
+    if files is not None:
+        kwargs["files"] = files
+    if max_variables is not None:
+        kwargs["max_variables"] = max_variables
+    croissant_dict = await adapter.get_croissant(**kwargs)
     response_data = json.dumps(croissant_dict, default=str)
 
     return Response(content=response_data, media_type=mimetype)

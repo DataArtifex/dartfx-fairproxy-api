@@ -1,0 +1,352 @@
+"""Native IHSN NADA endpoints."""
+
+from __future__ import annotations
+
+import json
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+
+from fairproxy_api.adapters.nada import (
+    NadaAdapter,
+    NadaCatalogAdapter,
+    build_truncation_headers,
+    search_nada_catalog,
+)
+from fairproxy_api.dependencies import get_nada_server
+from fairproxy_api.utils import get_rdf_format
+
+router = APIRouter(prefix="/nada", tags=["IHSN NADA Native"])
+
+
+def get_nada_adapter(host: str, idno: str) -> NadaAdapter:
+    server = get_nada_server(host)
+    return NadaAdapter(server, idno)
+
+
+@router.get("/{host}/search")
+async def search_catalog(
+    host: str,
+    request: Request,
+    q: str | None = None,
+    country: str | None = None,
+    from_year: int | None = None,
+    to_year: int | None = None,
+    collection: str | None = None,
+    dtype: str | None = None,
+    type: str | None = None,
+    ps: int = 15,
+    page: int = 1,
+    sort_by: str | None = None,
+    sort_order: str | None = None,
+    output: Annotated[
+        str,
+        Query(description="Output mode: 'native' (NADA Search JSON) or 'cdif' (CDIF 2.0 Discovery)."),
+    ] = "native",
+) -> Response:
+    """Search an IHSN NADA catalog, optionally formatted as CDIF 2.0 Discovery."""
+    server = get_nada_server(host)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = search_nada_catalog(
+        server=server,
+        q=q,
+        country=country,
+        from_year=from_year,
+        to_year=to_year,
+        collection=collection,
+        dtype=dtype,
+        resource_type=type,
+        ps=ps,
+        page=page,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        output=output,
+        rdf_format=rdf_format,
+    )
+    media_type = "application/json" if output.strip().lower() == "native" else mimetype
+    return Response(content=content, media_type=media_type)
+
+
+@router.get("/{host}/collections")
+async def list_collections(host: str) -> Response:
+    """List collections configured on a NADA repository."""
+    server = get_nada_server(host)
+    try:
+        collections = server.get_collections()
+    except Exception as err:
+        raise HTTPException(status_code=502, detail=f"Failed retrieving NADA collections: {err}") from err
+    return Response(content=json.dumps(collections, default=str), media_type="application/json")
+
+
+@router.get("/{host}/dcat")
+async def get_catalog_dcat(
+    host: str,
+    request: Request,
+    profile: Annotated[
+        str,
+        Query(description="DCAT application profile: 'us' (default, DCAT-US 3.0), 'w3c', 'ap', or 'ap-hvd'."),
+    ] = "us",
+) -> Response:
+    """W3C DCAT catalog-level metadata for a NADA repository."""
+    server = get_nada_server(host)
+    catalog_adapter = NadaCatalogAdapter(server)
+    graph = await catalog_adapter.get_dcat_graph(profile=profile)
+    rdf_format, mimetype = get_rdf_format(request)
+    return Response(content=graph.serialize(format=rdf_format, indent=4), media_type=mimetype)
+
+
+# NOTE: /{host}/{idno:path}/ddi/cdif MUST be declared before /{host}/{idno:path}/cdif
+@router.get("/{host}/{idno:path}/ddi/cdif")
+async def get_ddi_cdif(
+    host: str,
+    idno: str,
+    request: Request,
+    use_skos: bool = True,
+    files: str | None = None,
+    max_variables: int | None = None,
+    strict_limit: bool = False,
+) -> Response:
+    """DDI-CDI metadata following the DDI profile recommended by CDIF (converted from DDI-Codebook)."""
+    adapter = get_nada_adapter(host, idno)
+    graph = await adapter.get_ddi_cdif_graph(
+        use_skos=use_skos,
+        files=files,
+        max_variables=max_variables,
+        strict_limit=strict_limit,
+    )
+    rdf_format, mimetype = get_rdf_format(request)
+    headers = build_truncation_headers(adapter.last_allocation_stats)
+    return Response(content=graph.serialize(format=rdf_format, indent=4), media_type=mimetype, headers=headers)
+
+
+@router.get("/{host}/{idno:path}/ddi/codebook")
+async def get_ddi_codebook(host: str, idno: str, pretty: bool = False) -> Response:
+    """DDI-Codebook XML metadata for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    xml_content = await adapter.get_ddi_codebook_xml(pretty=pretty)
+    return Response(content=xml_content, media_type="application/xml")
+
+
+@router.get("/{host}/{idno:path}/cdif/discovery")
+async def get_cdif_discovery(
+    host: str,
+    idno: str,
+    request: Request,
+    include_variables: bool = True,
+    files: str | None = None,
+    max_variables: int | None = None,
+) -> Response:
+    """CDIF 2.0 Discovery profile metadata for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = await adapter.get_cdif(
+        profiles=["discovery"],
+        format=rdf_format,
+        include_variables=include_variables,
+        files=files,
+        max_variables=max_variables,
+    )
+    headers = build_truncation_headers(adapter.last_allocation_stats)
+    return Response(content=content, media_type=mimetype, headers=headers)
+
+
+@router.get("/{host}/{idno:path}/cdif/data_description")
+async def get_cdif_data_description(
+    host: str,
+    idno: str,
+    request: Request,
+    include_stats: bool = True,
+    include_codes: bool = False,
+    max_codes: int = 20,
+    files: str | None = None,
+    max_variables: int | None = None,
+) -> Response:
+    """CDIF 2.0 Data Description profile metadata for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = await adapter.get_cdif(
+        profiles=["data_description"],
+        format=rdf_format,
+        include_stats=include_stats,
+        include_codes=include_codes,
+        max_codes=max_codes,
+        files=files,
+        max_variables=max_variables,
+    )
+    headers = build_truncation_headers(adapter.last_allocation_stats)
+    return Response(content=content, media_type=mimetype, headers=headers)
+
+
+@router.get("/{host}/{idno:path}/cdif/{profile}")
+async def get_cdif_profile(
+    host: str,
+    idno: str,
+    profile: str,
+    request: Request,
+    include_variables: bool = True,
+    include_stats: bool = True,
+    include_codes: bool = False,
+    max_codes: int = 20,
+    files: str | None = None,
+    max_variables: int | None = None,
+) -> Response:
+    """CDIF 2.0 metadata for a specific profile."""
+    adapter = get_nada_adapter(host, idno)
+    rdf_format, mimetype = get_rdf_format(request)
+    content = await adapter.get_cdif(
+        profiles=[profile],
+        format=rdf_format,
+        include_variables=include_variables,
+        include_stats=include_stats,
+        include_codes=include_codes,
+        max_codes=max_codes,
+        files=files,
+        max_variables=max_variables,
+    )
+    headers = build_truncation_headers(adapter.last_allocation_stats)
+    return Response(content=content, media_type=mimetype, headers=headers)
+
+
+@router.get("/{host}/{idno:path}/cdif")
+async def get_cdif(
+    host: str,
+    idno: str,
+    request: Request,
+    profiles: str | None = None,
+    include_variables: bool = True,
+    include_stats: bool = True,
+    include_codes: bool = False,
+    max_codes: int = 20,
+    files: str | None = None,
+    max_variables: int | None = None,
+) -> Response:
+    """Unified CDIF 2.0 metadata combining one, multiple, or all applicable profiles."""
+    adapter = get_nada_adapter(host, idno)
+    rdf_format, mimetype = get_rdf_format(request)
+    profile_list = [profiles] if profiles else None
+    content = await adapter.get_cdif(
+        profiles=profile_list,
+        format=rdf_format,
+        include_variables=include_variables,
+        include_stats=include_stats,
+        include_codes=include_codes,
+        max_codes=max_codes,
+        files=files,
+        max_variables=max_variables,
+    )
+    headers = build_truncation_headers(adapter.last_allocation_stats)
+    return Response(content=content, media_type=mimetype, headers=headers)
+
+
+@router.get("/{host}/{idno:path}/croissant")
+async def get_croissant(
+    host: str,
+    idno: str,
+    request: Request,
+    source: Annotated[
+        str,
+        Query(description="Metadata source: 'ddi' (default, via croissant-toolkit), 'native', or 'auto'."),
+    ] = "ddi",
+    include_codes: bool = True,
+    max_codes: int = 100,
+    files: str | None = None,
+    max_variables: int | None = None,
+) -> Response:
+    """MLCommons Croissant metadata for this NADA study."""
+    rdf_format, mimetype = get_rdf_format(request)
+    if rdf_format not in ["json", "json-ld"]:
+        raise HTTPException(
+            status_code=501,
+            detail=f"Serialization format '{rdf_format}' not supported for Croissant. Only JSON-LD is available.",
+        )
+    adapter = get_nada_adapter(host, idno)
+    croissant_dict = await adapter.get_croissant(
+        source=source,
+        include_codes=include_codes,
+        max_codes=max_codes,
+        files=files,
+        max_variables=max_variables,
+    )
+    return Response(content=json.dumps(croissant_dict, default=str), media_type=mimetype)
+
+
+@router.get("/{host}/{idno:path}/dcat")
+async def get_dcat(
+    host: str,
+    idno: str,
+    request: Request,
+    profile: Annotated[
+        str,
+        Query(description="DCAT application profile: 'us' (default, DCAT-US 3.0), 'w3c', 'ap', or 'ap-hvd'."),
+    ] = "us",
+) -> Response:
+    """W3C DCAT metadata for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    graph = await adapter.get_dcat_graph(profile=profile)
+    rdf_format, mimetype = get_rdf_format(request)
+    return Response(content=graph.serialize(format=rdf_format, indent=4), media_type=mimetype)
+
+
+@router.get("/{host}/{idno:path}/fair-metadata")
+async def get_fair_metadata(host: str, idno: str) -> Response:
+    """Resolved FAIR metadata concepts for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    fair_meta = await adapter.get_fair_metadata()
+    return Response(content=json.dumps(fair_meta, default=str), media_type="application/json")
+
+
+@router.get("/{host}/{idno:path}/markdown")
+async def get_markdown(host: str, idno: str, sections: str | None = None) -> Response:
+    """Markdown-formatted description of this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    section_list = [s.strip() for s in sections.split(",") if s.strip()] if sections else None
+    md_content = await adapter.get_markdown(sections=section_list)
+    return Response(content=md_content, media_type="text/markdown")
+
+
+@router.get("/{host}/{idno:path}/syntax/{environment}")
+async def get_syntax(host: str, idno: str, environment: str) -> Response:
+    """Client code snippet to access this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    code = await adapter.get_code_snippet(environment)
+    return Response(content=code, media_type="text/plain")
+
+
+@router.get("/{host}/{idno:path}/native")
+async def get_native(host: str, idno: str) -> Response:
+    """NADA-native study JSON metadata."""
+    adapter = get_nada_adapter(host, idno)
+    native_data = await adapter.get_native_data()
+    return Response(content=json.dumps(native_data, default=str), media_type="application/json")
+
+
+@router.get("/{host}/{idno:path}/resources")
+async def get_resources(host: str, idno: str) -> Response:
+    """External resources (questionnaires, reports, documentation) for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    resources = await adapter.get_resources()
+    return Response(content=json.dumps(resources, default=str), media_type="application/json")
+
+
+@router.get("/{host}/{idno:path}/schema")
+async def get_schema_org(host: str, idno: str) -> Response:
+    """Schema.org JSON-LD extracted from the NADA study landing page."""
+    adapter = get_nada_adapter(host, idno)
+    schema = await adapter.get_schema_org()
+    return Response(content=json.dumps(schema, default=str), media_type="application/ld+json")
+
+
+@router.get("/{host}/{idno:path}/files")
+async def get_data_files(host: str, idno: str) -> Response:
+    """Data files documented for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    files_list = await adapter.get_data_files()
+    return Response(content=json.dumps(files_list, default=str), media_type="application/json")
+
+
+@router.get("/{host}/{idno:path}/variables")
+async def get_variables(host: str, idno: str, file_id: str | None = None) -> Response:
+    """Variables documented for this NADA study (optionally filtered by ``file_id``)."""
+    adapter = get_nada_adapter(host, idno)
+    vars_list = await adapter.get_variables(file_id=file_id)
+    return Response(content=json.dumps(vars_list, default=str), media_type="application/json")

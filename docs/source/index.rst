@@ -1,9 +1,9 @@
 fairproxy-api Documentation
 ===========================
 
-``fairproxy-api`` is a FastAPI FAIRification proxy over heterogeneous data platforms.
-The current implementation focuses on Socrata-backed dataset metadata and native
-payload access.
+``fairproxy-api`` is a FastAPI FAIRification proxy over heterogeneous data platforms,
+exposing standardized **CDIF 2.0**, **W3C DCAT**, **MLCommons Croissant**, **DDI Codebook**,
+and **DDI-CDI** metadata alongside human-readable Markdown, client code snippets, and native payloads.
 
 .. toctree::
    :maxdepth: 2
@@ -11,7 +11,7 @@ payload access.
 
    quickstart
    standards
-   platforms
+   platforms/index
    api-guide
    client-examples
    deployment

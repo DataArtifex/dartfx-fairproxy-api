@@ -90,6 +90,12 @@ def resolve_resource(uri: str) -> ResourceInfo:
                     resource_info.host_resource_id = tokens[0]
                 else:
                     raise ValueError(f"Malformed Socrata URI {uri}")
+            elif resource_info.platform == Platform.NADA:
+                if len(tokens) == 0:
+                    resource_info.type = ResourceInfo.Type.CATALOG
+                else:
+                    resource_info.type = ResourceInfo.Type.DATASET
+                    resource_info.host_resource_id = ":".join(tokens)
             elif resource_info.platform == Platform.MTNARDS:
                 if len(tokens) == 0:
                     resource_info.type = ResourceInfo.Type.SERVER

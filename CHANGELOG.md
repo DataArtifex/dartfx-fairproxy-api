@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-04
+
+### Added
+- **IHSN NADA Platform Support (`nada`, alias `ihsnnada`)**:
+  - `NadaAdapter` and `NadaCatalogAdapter` in `adapters/nada.py` backed by `dartfx-nada` (`NadaStudy`, `NadaDcatGenerator`, `NadaCdifGenerator`), `dartfx-ddi`, `dartfx-cdif`, `dartfx-dcat`, and `dartfx-croissant`.
+  - Dedicated `/nada/{host}/...` router (`search`, `collections`, `dcat`, plus study routes `/cdif*`, `/dcat`, `/croissant`, `/ddi/codebook`, `/ddi/cdif`, `/fair-metadata`, `/markdown`, `/syntax/{env}`, `/native`, `/resources`, `/schema`, `/files`, `/variables`).
+  - Unified `/datasets/nada:<host>:<idno>/...` (and legacy `ihsnnada:`) resolution, plus 66 bundled NADA repositories seeded in `YamlServerRepository`.
+  - Multi-file `?files=` filtering and water-filling per-file variable budgeting on `/ddi/cdif` (default `200`, ceiling `FAIRPROXY_DDI_CDI_MAX_VARIABLES=1000`) with `X-Fairproxy-*` transparency headers and `?strict_limit=true` for HTTP `413`.
+  - DDI-Codebook core metadata enriched with NADA study JSON, external resources, and portal registry metadata, plus graceful NADA JSON fallback for non-microdata resources.
+- **Platform-Generic Documentation**: Restructured Sphinx docs under `docs/source/platforms/` (`index.md`, `socrata.md`, `nada.md`) and updated the Developer Portal UI (`templates/index.html`) for both Socrata and IHSN NADA.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

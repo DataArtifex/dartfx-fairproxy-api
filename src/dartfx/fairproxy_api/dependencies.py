@@ -22,6 +22,13 @@ def get_socrata_server(host: str) -> Any:
     return create_socrata_server(host)
 
 
+@lru_cache(maxsize=128)
+def get_nada_server(host: str) -> Any:
+    from fairproxy_api.adapters.nada import create_nada_server
+
+    return create_nada_server(host)
+
+
 def get_dataset_adapter(uri: str) -> DatasetProvider:
     """
     FastAPI Dependency to parse a URI string and return the corresponding initialized DatasetProvider.
@@ -41,10 +48,22 @@ def get_dataset_adapter(uri: str) -> DatasetProvider:
         from fairproxy_api.adapters.socrata import SocrataAdapter
 
         # Leverage our SocrataServer lru cache
+        if not resource_info.host:
+            raise HTTPException(status_code=400, detail=f"No host found in URI '{uri}'.")
         server = get_socrata_server(resource_info.host)
         if resource_info.host_resource_id is None:
             raise HTTPException(status_code=400, detail=f"No dataset ID found in URI '{uri}'.")
         return SocrataAdapter(server, resource_info.host_resource_id)
+
+    elif resource_info.platform == Platform.NADA:
+        from fairproxy_api.adapters.nada import NadaAdapter
+
+        if not resource_info.host:
+            raise HTTPException(status_code=400, detail=f"No host found in URI '{uri}'.")
+        server = get_nada_server(resource_info.host)
+        if not resource_info.host_resource_id:
+            raise HTTPException(status_code=400, detail=f"No study IDNO found in URI '{uri}'.")
+        return NadaAdapter(server, resource_info.host_resource_id)
 
     elif resource_info.platform == Platform.MTNARDS:
         raise HTTPException(status_code=501, detail="MTNA RDS integration is experimental and currently disabled.")
@@ -74,8 +93,18 @@ def get_catalog_adapter(uri: str) -> CatalogProvider:
     if resource_info.platform == Platform.SOCRATA:
         from fairproxy_api.adapters.socrata import SocrataCatalogAdapter
 
+        if not resource_info.host:
+            raise HTTPException(status_code=400, detail=f"No host found in URI '{uri}'.")
         server = get_socrata_server(resource_info.host)
         return SocrataCatalogAdapter(server)
+
+    elif resource_info.platform == Platform.NADA:
+        from fairproxy_api.adapters.nada import NadaCatalogAdapter
+
+        if not resource_info.host:
+            raise HTTPException(status_code=400, detail=f"No host found in URI '{uri}'.")
+        server = get_nada_server(resource_info.host)
+        return NadaCatalogAdapter(server)
 
     elif resource_info.platform == Platform.MTNARDS:
         raise HTTPException(

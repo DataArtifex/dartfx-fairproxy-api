@@ -48,7 +48,7 @@ Generated via `dartfx-cdif` and validated with `validate_conformance(strict=True
 
 Generated via `dartfx-dcat` with profile selection via `?profile=`:
 
-- **`us`** *(default)* — **[DCAT-US 3.0](https://resources.data.gov/resources/dcat-us/)**, including `accessRestriction` mapped from Socrata dataset grants.
+- **`us`** *(default)* — **[DCAT-US 3.0](https://resources.data.gov/resources/dcat-us/)**, including `accessRestriction` mapped from platform access grants/types (e.g. Socrata grants or NADA `data_access_type`) and `GeographicBoundingBox` when available.
 - **`w3c`** — **[W3C DCAT 3](https://www.w3.org/TR/vocab-dcat-3/)** base vocabulary.
 - **`ap`** — **[DCAT-AP 3.0.1](https://semiceu.github.io/DCAT-AP/releases/3.0.1/)** (European Application Profile).
 - **`ap-hvd`** — **[DCAT-AP HVD 3.0.0](https://semiceu.github.io/DCAT-AP/releases/3.0.0-hvd/)** (High-Value Datasets implementing regulation, adding `applicableLegislation` and HVD compliance metadata).
@@ -59,7 +59,7 @@ Generated via `dartfx-dcat` with profile selection via `?profile=`:
 
 **Domain & When to Use:** **[MLCommons Croissant](https://mlcommons.org/working-groups/data/croissant/)** ([GitHub specification](https://github.com/mlcommons/croissant)) is a metadata format designed specifically for **machine learning and AI workflows** (supported by Hugging Face, Kaggle, TensorFlow Datasets, and PyTorch ecosystems). It describes how to locate, parse, and map tabular files into ML-ready `RecordSet`s and typed features. Use **`/croissant`** when feeding open data into **ML training pipelines, feature stores, AutoML tools, or AI dataset registries**.
 
-Generated via `mlcroissant` for tabular datasets (`422` otherwise), describing CSV `FileObject` distributions, `RecordSet` schemas, column datatypes, and optional top-value code lists (`include_codes`, `max_codes`).
+Generated via `dartfx-croissant` (`mlcroissant`) for tabular/microdata datasets (`422` otherwise), describing `FileObject` distributions, `RecordSet` schemas, column datatypes, and optional value-label/frequency code lists (`include_codes`, `max_codes`). For IHSN NADA, `?source=ddi` (default), `native`, and `auto` are supported.
 
 ---
 
@@ -68,15 +68,15 @@ Generated via `mlcroissant` for tabular datasets (`422` otherwise), describing C
 **Domain & When to Use:** Maintained by the **[DDI Alliance](https://ddialliance.org/)**, DDI is the gold standard in **social sciences, official statistics, public health, and survey/census research**:
 
 - **[DDI Codebook 2.5](https://ddialliance.org/create-a-codebook) (`/ddi/codebook`)**: An XML standard long used by data archives (such as ICPSR, CESSDA, and NADA catalogs) to document studies, methodology, file dimensions, and variable codebooks. Use it when integrating with **social-science archives, statistical repositories, or XML-based metadata pipelines**.
-- **[DDI-CDI](https://ddialliance.org/ddi-cdi) (`/ddi/cdif`)**: DDI's newer RDF-based **Cross-Domain Integration** specification, designed for fine-grained variable lineage and cross-dataset integration. Here, `/ddi/cdif` produces a DDI-CDI RDF graph following the DDI profile recommended by CDIF (converted from DDI Codebook XML via `dartfx-ddi`, capped at 100 variables by default). Use it when tooling specifically expects **DDI-CDI RDF**, and use **`/cdif`** when you want **native CDIF 2.0 JSON-LD/RDF**.
+- **[DDI-CDI](https://ddialliance.org/ddi-cdi) (`/ddi/cdif`)**: DDI's newer RDF-based **Cross-Domain Integration** specification, designed for fine-grained variable lineage and cross-dataset integration. Here, `/ddi/cdif` produces a DDI-CDI RDF graph following the DDI profile recommended by CDIF (converted from DDI Codebook XML via `dartfx-ddi`, with per-file `?files=` filtering and water-filling variable budgeting). Use it when tooling specifically expects **DDI-CDI RDF**, and use **`/cdif`** when you want **native CDIF 2.0 JSON-LD/RDF**.
 
-Both endpoints enrich output with SKOS FAIR custom fields (producer, distribution date, temporal/spatial coverage, update frequency, license/rights) and apply to tabular datasets only.
+For Socrata, both endpoints enrich output with SKOS FAIR custom fields; for IHSN NADA, DDI-Codebook is the primary source enriched with NADA study JSON, external resources, and server registry metadata.
 
 ---
 
-## SKOS FAIR Custom Metadata
+## FAIR Metadata Crosswalks (`/fair-metadata`)
 
-**Domain & When to Use:** **[W3C SKOS](https://www.w3.org/TR/skos-reference/)** (Simple Knowledge Organization System) is the W3C standard for **controlled vocabularies, taxonomies, and concept crosswalks**. Because open data portals store key governance attributes (agency, update frequency, license, spatial coverage) under inconsistent custom field names, `dartfx-socrata` maps each portal's custom fields to a shared SKOS ConceptScheme (`exactMatch`, `closeMatch`, `broadMatch`, `narrowMatch`, `relatedMatch`) across 62 verified Socrata portals. Use **`/fair-metadata`** or **`/socrata/{host}/profile`** when **auditing portal metadata quality**, **building governance dashboards**, or **inspecting how portal-specific fields map to FAIR standards**.
+**Domain & When to Use:** **[W3C SKOS](https://www.w3.org/TR/skos-reference/)** and normalized FAIR concept dictionaries bridge heterogeneous repository schemas. For Socrata, `dartfx-socrata` maps portal custom fields to a shared SKOS ConceptScheme (`/fair-metadata` and `/socrata/{host}/profile`). For IHSN NADA, `dartfx-nada` resolves normalized FAIR concepts from DDI-Codebook, NADA study JSON, and portal registry metadata. Use **`/fair-metadata`** when **auditing metadata completeness** or **inspecting how platform-specific fields map to FAIR standards**.
 
 ---
 

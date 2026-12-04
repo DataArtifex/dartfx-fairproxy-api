@@ -5,18 +5,18 @@
 `fairproxy-api` exposes FAIR-oriented metadata and platform-native payloads
 through a unified FastAPI interface.
 
-Current Socrata support includes:
+Current platform support (**Socrata** and **IHSN NADA**) includes:
 
 - **CDIF 2.0** profiles (`discovery`, `data_description`, and combined) via `/cdif` and `/cdif/{profile}`
 - **DCAT** metadata (`us` [DCAT-US 3.0 default], `w3c`, `ap`, `ap-hvd`) via `/dcat?profile=...`
 - **MLCommons Croissant** metadata via `/croissant`
 - **DDI Codebook 2.5** XML via `/ddi/codebook`
 - **DDI-CDI** graphs (DDI profile recommended by CDIF) via `/ddi/cdif`
-- **SKOS FAIR** custom metadata via `/fair-metadata` and portal profiles via `/socrata/{host}/profile`
-- **Catalog Search** (native or CDIF 2.0 Discovery) via `/socrata/{host}/search`
-- **Client Code Snippets** (13 environments) via `/syntax/{environment}`
-- **Markdown** summaries
-- Native dataset payloads through `/native`
+- **FAIR Metadata Crosswalks** via `/fair-metadata`
+- **Catalog Search** (native or CDIF 2.0 Discovery) via `/socrata/{host}/search` and `/nada/{host}/search`
+- **Client Code Snippets** via `/syntax/{environment}`
+- **Markdown** summaries via `/markdown`
+- **Native dataset payloads** through `/native`
 
 ## Run Locally
 
@@ -45,54 +45,49 @@ curl http://127.0.0.1:8000/status
 ### Current Top-Level Routes
 
 - `/status` for health status
-- `/servers` for configured data server discovery
+- `/servers` for configured data server discovery (`?platform=socrata|nada`)
 - `/datasets/{uri}` for unified dataset metadata and native payloads
-- `/socrata/{host}/{dataset_id}` for Socrata-specific dataset access
+- `/socrata/{host}/...` for Socrata-specific dataset & catalog access
+- `/nada/{host}/...` for IHSN NADA-specific study & catalog access
 
 Generic routes like `/catalog`, `/resources`, and `/vocab` are intentionally not exposed in the current build.
 
-### Socrata URI Format
+### Canonical URI Format
 
-The unified datasets endpoint expects Socrata URIs in this format:
+The unified `/datasets/{uri}/...` endpoints expect URIs in this format:
 
-`socrata:<server>:<dataset-id>`
+`[urn:]<platform>:<host>:<resource-id>`
 
-Where:
-
-- `socrata` is the platform identifier.
-- `<server>` is the Socrata host (for example, `data.sfgov.org`).
-- `<dataset-id>` is the Socrata dataset identifier (for example, `wg3w-h783`).
-
-Example URI:
-
-`socrata:data.sfgov.org:wg3w-h783`
+- **Socrata**: `socrata:data.sfgov.org:wg3w-h783` (or `urn:socrata:...`)
+- **IHSN NADA**: `nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M` (or `urn:nada:...`, alias `ihsnnada:...`)
 
 ### Unified dataset routes
 
 ```bash
+# Socrata
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/cdif"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/cdif/discovery"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/cdif/data_description?include_stats=true"
 curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/dcat?profile=us"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/ddi/codebook"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/ddi/cdif"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/fair-metadata"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/markdown"
-curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/native"
+
+# IHSN NADA
+curl "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/cdif"
+curl "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/croissant"
+curl "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/ddi/cdif?max_variables=100"
 ```
 
-### Socrata-specific routes
+### Platform-specific routes
 
 ```bash
+# Socrata
 curl "http://127.0.0.1:8000/socrata/data.sfgov.org/search?q=311&output=cdif"
 curl "http://127.0.0.1:8000/socrata/data.sfgov.org/profile"
-curl "http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/cdif"
-curl "http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/ddi/codebook"
-curl "http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/native"
+
+# IHSN NADA
+curl "http://127.0.0.1:8000/nada/microdata.worldbank.org/search?q=afghanistan&output=cdif"
+curl "http://127.0.0.1:8000/nada/microdata.worldbank.org/collections"
+curl "http://127.0.0.1:8000/nada/microdata.worldbank.org/AFG_2021_WBCS_v01_M/resources"
 ```
 
 ## Native Endpoint Convention
 
 - `/datasets/{uri}/native` is the platform-agnostic native payload route.
-- `/socrata/{host}/{dataset_id}/native` is the Socrata-specific native payload route.
-- The previous `/socrata` native suffix is obsolete and has been replaced by `/native`.
+- `/socrata/{host}/{dataset_id}/native` and `/nada/{host}/{idno}/native` are the platform-specific native payload routes.

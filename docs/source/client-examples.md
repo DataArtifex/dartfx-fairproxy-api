@@ -24,6 +24,13 @@ curl -s "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/dcat?pr
 
 # Search a Socrata portal and return CDIF 2.0 Discovery JSON-LD
 curl -s "http://127.0.0.1:8000/socrata/data.sfgov.org/search?q=housing&limit=5&output=cdif"
+
+# Search an IHSN NADA repository and return CDIF 2.0 Discovery JSON-LD
+curl -s "http://127.0.0.1:8000/nada/microdata.worldbank.org/search?q=afghanistan&ps=5&output=cdif"
+
+# NADA study Croissant (DDI-Codebook default) and DDI-CDI with per-file water-filling
+curl -s "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/croissant"
+curl -s -D - "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/ddi/cdif?max_variables=100"
 ```
 
 ---

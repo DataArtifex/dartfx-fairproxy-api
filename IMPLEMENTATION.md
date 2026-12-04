@@ -4,7 +4,7 @@ This document describes the technical architecture and implementation details of
 
 ## Architecture Overview
 
-`fairproxy-api` acts as a FAIRification proxy over heterogeneous datastores (currently **Socrata**; MTNA RDS and US Census are disabled). It exposes standardized dataset metadata (**CDIF 2.0**, **DCAT**, **Croissant**, **DDI Codebook**, **DDI-CDI**) and native payloads through a single unified API surface.
+`fairproxy-api` acts as a FAIRification proxy over heterogeneous datastores (**Socrata** and **IHSN NADA**; MTNA RDS and US Census are disabled). It exposes standardized dataset metadata (**CDIF 2.0**, **DCAT**, **Croissant**, **DDI Codebook**, **DDI-CDI**) and native payloads through a single unified API surface.
 
 The architecture relies on the **Adapter Pattern** to dynamically resolve dataset URIs and instantiate the correct data provider (Adapter) to process requests.
 
@@ -16,6 +16,7 @@ graph TD
     Deps --> Repo[ServerRepository]
     Deps --> Adapter[Dataset/Catalog Adapter]
     Adapter --> Socrata[SocrataAdapter]
+    Adapter --> NADA[NadaAdapter]
 ```
 
 ## CDIF 2.0 vs DDI-CDI (`/cdif` vs `/ddi/cdif`)

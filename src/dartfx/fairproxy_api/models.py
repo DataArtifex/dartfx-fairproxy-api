@@ -14,7 +14,8 @@ class Platform(Enum):
     OPENDATASOFT = PlatformInfo(id="opendatasoft", name="Opendatasoft")
     DKAN = PlatformInfo(id="dkan", name="DKAN")
     DATAVERSE = PlatformInfo(id="dataverse", name="Dataverse")
-    IHSNNADA = PlatformInfo(id="ihsnnada", name="IHSN NADA")
+    NADA = PlatformInfo(id="nada", name="IHSN NADA")
+    IHSNNADA = NADA
     KAGGLE = PlatformInfo(id="kaggle", name="Kaggle")
     MTNARDS = PlatformInfo(id="mtnards", name="MTNA Rich Data Services")
     POSTMAN = PlatformInfo(id="postman", name="Postman")
@@ -40,6 +41,8 @@ class ServerInfo(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def init_default_values(cls, values: Any) -> Any:
+        if values.get("platform") == "ihsnnada":
+            values["platform"] = "nada"
         if values.get("host") is None:
             values["host"] = values.get("id")
         if values.get("home") is None:

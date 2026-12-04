@@ -12,10 +12,19 @@ router = APIRouter(prefix="/servers", tags=["Servers"])
 @router.get("/")
 def search_servers(
     repository: Annotated[ServerRepository, Depends(get_server_repository)],
-    platform: Annotated[Platform | None, Query(description="Filter servers by platform type")] = None,
+    platform: Annotated[
+        str | None,
+        Query(description="Filter servers by platform type (e.g. 'socrata', 'nada', 'ihsnnada')"),
+    ] = None,
 ) -> list[ServerInfo]:
     """Retrieve backend servers."""
-    servers = repository.get_all(platform=platform)
+    resolved_platform: Platform | None = None
+    if platform:
+        try:
+            resolved_platform = Platform[platform.strip().upper()]
+        except KeyError as err:
+            raise HTTPException(status_code=400, detail=f"Unknown platform '{platform}'.") from err
+    servers = repository.get_all(platform=resolved_platform)
     return sorted(servers, key=lambda server: (server.name or "").lower())
 
 

@@ -189,8 +189,17 @@
         }
 
         @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.55; transform: scale(0.85); }
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.55;
+                transform: scale(0.85);
+            }
         }
 
         .theme-btn {
@@ -512,20 +521,22 @@
         /* Form Controls */
         .form-grid {
             display: grid;
-            grid-template-columns: 1.4fr 1fr auto;
+            grid-template-columns: 0.7fr 1.5fr 1fr auto;
             gap: 14px;
             align-items: end;
         }
 
         .form-grid-search {
             display: grid;
-            grid-template-columns: 1.2fr 1.2fr 0.8fr auto;
+            grid-template-columns: 0.75fr 1.25fr 1.15fr 0.85fr auto;
             gap: 14px;
             align-items: end;
         }
 
         @media (max-width: 860px) {
-            .form-grid, .form-grid-search {
+
+            .form-grid,
+            .form-grid-search {
                 grid-template-columns: 1fr;
             }
         }
@@ -534,6 +545,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            min-width: 0;
         }
 
         .form-label {
@@ -542,7 +554,8 @@
             color: var(--text-muted);
         }
 
-        .form-input, .form-select {
+        .form-input,
+        .form-select {
             width: 100%;
             background: var(--bg-elevated);
             border: 1px solid var(--border);
@@ -559,7 +572,8 @@
             font-size: 12px;
         }
 
-        .form-input:focus, .form-select:focus {
+        .form-input:focus,
+        .form-select:focus {
             outline: none;
             border-color: var(--accent);
         }
@@ -567,8 +581,9 @@
         .preset-chips {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 6px;
-            margin-top: 8px;
+            margin-top: 10px;
         }
 
         .chip {
@@ -614,7 +629,9 @@
             font-weight: 500;
         }
 
-        .opt-inline select, .opt-inline input[type="number"], .opt-inline input[type="text"] {
+        .opt-inline select,
+        .opt-inline input[type="number"],
+        .opt-inline input[type="text"] {
             background: var(--bg);
             border: 1px solid var(--border);
             color: var(--text);
@@ -719,9 +736,19 @@
             font-size: 12px;
         }
 
-        .status-ok { color: var(--ok); font-weight: 700; }
-        .status-err { color: var(--danger); font-weight: 700; }
-        .meta-muted { color: var(--text-muted); }
+        .status-ok {
+            color: var(--ok);
+            font-weight: 700;
+        }
+
+        .status-err {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .meta-muted {
+            color: var(--text-muted);
+        }
 
         .pre-wrapper {
             position: relative;
@@ -884,23 +911,27 @@
         <!-- Hero Section -->
         <section class="hero">
             <div class="hero-eyebrow">
-                <span>CDIF 2.0</span> · <span>DCAT-US 3.0</span> · <span>Croissant</span> · <span>DDI</span> · <span>SKOS FAIR</span>
+                <span>CDIF 2.0</span> · <span>DCAT-US 3.0</span> · <span>Croissant</span> · <span>DDI</span> ·
+                <span>SKOS FAIR</span>
             </div>
             <h1><span>FAIRification Proxy API</span></h1>
             <p class="hero-desc">
                 Transform open data catalogs into standards-compliant, machine-actionable FAIR metadata on the fly —
-                bridging Socrata portals with CDIF 2.0 profiles, DCAT-3, MLCommons Croissant, DDI Codebook, and DDI-CDI.
+                bridging open data portals and microdata archives (Socrata, IHSN NADA) with CDIF 2.0 profiles, DCAT-3,
+                MLCommons Croissant, DDI Codebook, and DDI-CDI.
             </p>
             <div class="hero-actions">
                 <a href="#sandbox" class="btn btn-primary">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+                        viewBox="0 0 24 24">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
                     Try Interactive Playground
                 </a>
                 <a href="docs" class="btn btn-secondary" id="link-swagger">Swagger UI</a>
                 <a href="redoc" class="btn btn-secondary" id="link-redoc">ReDoc</a>
-                <a href="https://www.dataartifex.org/dartfx-fairproxy-api/" target="_blank" class="btn btn-secondary">Developer Docs</a>
+                <a href="https://www.dataartifex.org/dartfx-fairproxy-api/" target="_blank"
+                    class="btn btn-secondary">Developer Docs</a>
                 <a href="status" class="btn btn-secondary" target="_blank" id="link-status">Health Status</a>
             </div>
 
@@ -914,12 +945,12 @@
                     <div class="metric-label">DCAT-US, W3C, AP &amp; AP-HVD</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-value" id="metric-portals">60+</div>
-                    <div class="metric-label">Verified Socrata Portals</div>
+                    <div class="metric-value" id="metric-portals">120+</div>
+                    <div class="metric-label">Registered Data Portals</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-value">13 Languages</div>
-                    <div class="metric-label">Client Code Snippet Generators</div>
+                    <div class="metric-value" id="metric-platforms">2 Platforms</div>
+                    <div class="metric-label">Socrata &amp; IHSN NADA</div>
                 </div>
             </div>
         </section>
@@ -930,7 +961,8 @@
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Supported Metadata Standards &amp; Profiles</h2>
-                        <p class="section-subtitle">Click any standard to load it directly in the Interactive Playground below.</p>
+                        <p class="section-subtitle">Click any standard to load it directly in the Interactive Playground
+                            below.</p>
                     </div>
                 </div>
 
@@ -976,7 +1008,8 @@
                             <span class="pill pill-indigo">XML</span>
                         </div>
                         <div class="standard-desc">
-                            Social science &amp; survey metadata codebook enriched with SKOS FAIR custom-field mappings.
+                            Native DDI-Codebook XML (NADA) or synthesized survey metadata with SKOS FAIR mappings
+                            (Socrata).
                         </div>
                         <div class="standard-route">/ddi/codebook</div>
                     </button>
@@ -994,11 +1027,12 @@
 
                     <button type="button" class="standard-card" data-try-format="fair-metadata">
                         <div class="standard-head">
-                            <span class="standard-name">SKOS FAIR Fields</span>
+                            <span class="standard-name">FAIR Metadata</span>
                             <span class="pill">JSON</span>
                         </div>
                         <div class="standard-desc">
-                            Portal-specific custom fields normalized to a shared SKOS ConceptScheme across 62 portals.
+                            Normalized FAIR metadata concepts from SKOS custom-field crosswalks (Socrata) or DDI + JSON
+                            (NADA).
                         </div>
                         <div class="standard-route">/fair-metadata</div>
                     </button>
@@ -1006,10 +1040,11 @@
                     <button type="button" class="standard-card" data-try-format="syntax">
                         <div class="standard-head">
                             <span class="standard-name">Code Snippets</span>
-                            <span class="pill">13 ENVS</span>
+                            <span class="pill">MULTI-ENV</span>
                         </div>
                         <div class="standard-desc">
-                            Ready-to-run data access scripts for Polars, Pandas, R, DuckDB, cURL, JS, SAS, Stata, and more.
+                            Ready-to-run data access scripts for Polars, Pandas, R, DuckDB, NADA Python/R, cURL, SAS,
+                            Stata, and more.
                         </div>
                         <div class="standard-route">/syntax/{environment}</div>
                     </button>
@@ -1029,7 +1064,8 @@
                 <div class="callout">
                     <strong>CDIF 2.0 vs DDI-CDI:</strong> Use <code>/cdif</code> and <code>/cdif/{profile}</code> for
                     native CDIF 2.0 profiles (<code>discovery</code>, <code>data_description</code>, or combined). Use
-                    <code>/ddi/cdif</code> for the DDI-CDI RDF profile recommended by CDIF (converted from DDI Codebook).
+                    <code>/ddi/cdif</code> for the DDI-CDI RDF profile recommended by CDIF (converted from DDI
+                    Codebook).
                 </div>
             </div>
         </section>
@@ -1040,7 +1076,8 @@
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Interactive API Playground</h2>
-                        <p class="section-subtitle">Build, preview, and execute live queries against datasets or Socrata portals.</p>
+                        <p class="section-subtitle">Build, preview, and execute live queries against datasets or
+                            catalogs across supported platforms.</p>
                     </div>
                     <div class="tabs" role="tablist">
                         <button type="button" class="tab-btn active" data-tab="dataset">Dataset Metadata</button>
@@ -1052,16 +1089,19 @@
                 <div class="tab-panel active" id="tab-dataset">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label" for="dataset-uri-input">Dataset FAIR URI (<code>socrata:&lt;host&gt;:&lt;id&gt;</code>)</label>
+                            <label class="form-label" for="dataset-platform-select">Platform</label>
+                            <select class="form-select" id="dataset-platform-select">
+                                <option value="socrata">Socrata</option>
+                                <option value="nada">IHSN NADA</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="dataset-uri-input">Dataset FAIR URI
+                                (<code>socrata:&lt;host&gt;:&lt;id&gt;</code> or
+                                <code>nada:&lt;host&gt;:&lt;idno&gt;</code>)</label>
                             <input type="text" class="form-input mono" id="dataset-uri-input"
-                                value="socrata:data.sfgov.org:wg3w-h783"
-                                placeholder="socrata:data.sfgov.org:wg3w-h783">
-                            <div class="preset-chips">
-                                <button type="button" class="chip" data-uri="socrata:data.sfgov.org:wg3w-h783">SF Police Incidents</button>
-                                <button type="button" class="chip" data-uri="socrata:data.cityofnewyork.us:erm2-nwe9">NYC 311</button>
-                                <button type="button" class="chip" data-uri="socrata:data.seattle.gov:kzjm-xkqj">Seattle Fire 911</button>
-                                <button type="button" class="chip" data-uri="socrata:data.cityofchicago.org:ijzp-q8t2">Chicago Crimes</button>
-                            </div>
+                                value="socrata:data.sfgov.org:wg3w-h783" placeholder="socrata:data.sfgov.org:wg3w-h783">
                         </div>
 
                         <div class="form-group">
@@ -1070,19 +1110,28 @@
                                 <optgroup label="CDIF 2.0 Profiles (dartfx-cdif)">
                                     <option value="cdif">CDIF 2.0 — Combined Profiles (/cdif)</option>
                                     <option value="cdif/discovery">CDIF 2.0 — Discovery (/cdif/discovery)</option>
-                                    <option value="cdif/data_description">CDIF 2.0 — Data Description (/cdif/data_description)</option>
+                                    <option value="cdif/data_description">CDIF 2.0 — Data Description
+                                        (/cdif/data_description)</option>
                                 </optgroup>
                                 <optgroup label="DCAT &amp; Semantic Standards">
                                     <option value="dcat">DCAT-3 RDF Graph (/dcat)</option>
                                     <option value="croissant">MLCommons Croissant (/croissant)</option>
                                     <option value="ddi/codebook">DDI Codebook XML (/ddi/codebook)</option>
                                     <option value="ddi/cdif">DDI-CDI — CDIF DDI Profile (/ddi/cdif)</option>
-                                    <option value="fair-metadata">SKOS FAIR Custom Metadata (/fair-metadata)</option>
+                                    <option value="fair-metadata">FAIR Metadata (/fair-metadata)</option>
                                 </optgroup>
                                 <optgroup label="Developer Utilities">
                                     <option value="syntax">Client Code Snippet (/syntax/{env})</option>
                                     <option value="markdown">Markdown Summary (/markdown)</option>
-                                    <option value="native">Native Socrata JSON (/native)</option>
+                                    <option value="native">Native Platform JSON (/native)</option>
+                                </optgroup>
+                                <optgroup id="nada-native-optgroup" label="IHSN NADA Native Endpoints"
+                                    style="display:none;">
+                                    <option value="nada:resources">External Resources (/nada/{host}/{idno}/resources)
+                                    </option>
+                                    <option value="nada:files">Data Files (/nada/{host}/{idno}/files)</option>
+                                    <option value="nada:variables">Variables (/nada/{host}/{idno}/variables)</option>
+                                    <option value="nada:schema">Schema.org JSON-LD (/nada/{host}/{idno}/schema)</option>
                                 </optgroup>
                             </select>
                         </div>
@@ -1090,6 +1139,17 @@
                         <button type="button" class="btn btn-primary" id="run-sandbox-btn" style="height:41px;">
                             Run Query
                         </button>
+                    </div>
+
+                    <div class="preset-chips">
+                        <button type="button" class="chip" data-uri="socrata:data.sfgov.org:wg3w-h783">Socrata: SF
+                            Police</button>
+                        <button type="button" class="chip" data-uri="socrata:data.cityofnewyork.us:erm2-nwe9">Socrata:
+                            NYC 311</button>
+                        <button type="button" class="chip"
+                            data-uri="nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M">NADA: World Bank AFG</button>
+                        <button type="button" class="chip" data-uri="nada:catalog.ihsn.org:AFG_2021_WBCS_v01_M">NADA:
+                            IHSN Catalog</button>
                     </div>
 
                     <!-- Contextual Options -->
@@ -1100,7 +1160,15 @@
                 <div class="tab-panel" id="tab-catalog">
                     <div class="form-grid-search">
                         <div class="form-group">
-                            <label class="form-label" for="catalog-host-select">Socrata Portal</label>
+                            <label class="form-label" for="catalog-platform-select">Platform</label>
+                            <select class="form-select" id="catalog-platform-select">
+                                <option value="socrata">Socrata</option>
+                                <option value="nada">IHSN NADA</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="catalog-host-select">Portal / Repository</label>
                             <select class="form-select" id="catalog-host-select">
                                 <option value="data.sfgov.org">San Francisco (data.sfgov.org)</option>
                                 <option value="data.cityofnewyork.us">New York City (data.cityofnewyork.us)</option>
@@ -1115,14 +1183,16 @@
                             <select class="form-select" id="catalog-action-select">
                                 <option value="search-cdif">Catalog Search → CDIF 2.0 Discovery</option>
                                 <option value="search-native">Catalog Search → Native JSON</option>
-                                <option value="profile">Portal SKOS Custom-Fields Profile</option>
-                                <option value="servers">List All Registered Servers</option>
+                                <option value="profile">Portal SKOS Custom-Fields Profile (/profile)</option>
+                                <option value="servers-platform">List Registered Socrata Servers</option>
+                                <option value="servers-all">List All Registered Servers</option>
                             </select>
                         </div>
 
                         <div class="form-group" id="catalog-query-group">
                             <label class="form-label" for="catalog-q-input">Search Query (<code>q</code>)</label>
-                            <input type="text" class="form-input" id="catalog-q-input" value="housing" placeholder="e.g. housing, 311, health">
+                            <input type="text" class="form-input" id="catalog-q-input" value="housing"
+                                placeholder="e.g. housing, 311, health">
                         </div>
 
                         <button type="button" class="btn btn-primary" id="run-catalog-btn" style="height:41px;">
@@ -1131,9 +1201,22 @@
                     </div>
 
                     <div class="options-bar" id="catalog-options-bar">
-                        <label class="opt-inline">
-                            Limit
+                        <label class="opt-inline" id="catalog-limit-wrap">
+                            <span id="catalog-limit-label">Limit</span>
                             <input type="number" id="catalog-limit" value="5" min="1" max="50" style="width:68px;">
+                        </label>
+                        <label class="opt-inline" id="catalog-country-wrap" style="display:none;">
+                            Country
+                            <input type="text" id="catalog-country" placeholder="e.g. Afghanistan" style="width:130px;">
+                        </label>
+                        <label class="opt-inline" id="catalog-dcat-profile-wrap" style="display:none;">
+                            DCAT Profile
+                            <select id="catalog-dcat-profile">
+                                <option value="us">us (DCAT-US 3.0)</option>
+                                <option value="w3c">w3c (DCAT 3)</option>
+                                <option value="ap">ap (DCAT-AP 3.0.1)</option>
+                                <option value="ap-hvd">ap-hvd (DCAT-AP HVD)</option>
+                            </select>
                         </label>
                         <label class="opt-inline" id="catalog-rdf-wrap">
                             Format
@@ -1167,10 +1250,12 @@
                             <span id="response-type-badge" class="meta-muted"></span>
                             <span id="response-size-badge" class="meta-muted"></span>
                             <span id="response-time-badge" class="meta-muted"></span>
+                            <span id="response-extra-badge" class="meta-muted"></span>
                         </div>
                         <div class="url-actions">
                             <button type="button" class="btn btn-secondary btn-sm" id="copy-response-btn">Copy</button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="download-response-btn">Download</button>
+                            <button type="button" class="btn btn-secondary btn-sm"
+                                id="download-response-btn">Download</button>
                         </div>
                     </div>
                     <div class="pre-wrapper">
@@ -1186,7 +1271,9 @@
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">API Endpoint Directory</h2>
-                        <p class="section-subtitle">Unified FAIR URI routes (<code>/datasets/{uri}/...</code>) and Socrata-native routes (<code>/socrata/{host}/...</code>).</p>
+                        <p class="section-subtitle">Unified FAIR URI routes (<code>/datasets/{uri}/...</code>), Socrata
+                            routes (<code>/socrata/{host}/...</code>), and IHSN NADA routes
+                            (<code>/nada/{host}/...</code>).</p>
                     </div>
                 </div>
 
@@ -1202,63 +1289,81 @@
                         <tbody>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
-                                <td class="path-mono"><a href="status" target="_blank" id="table-status">/status</a></td>
+                                <td class="path-mono"><a href="status" target="_blank" id="table-status">/status</a>
+                                </td>
                                 <td>Service health status, API version, and build timestamp.</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
-                                <td class="path-mono"><a href="servers/" target="_blank" id="table-servers">/servers/</a></td>
-                                <td>Registered Socrata portals (seeded from <code>dartfx-socrata</code> + local overrides).</td>
+                                <td class="path-mono"><a href="servers/" target="_blank"
+                                        id="table-servers">/servers/</a></td>
+                                <td>Registered Socrata &amp; IHSN NADA repositories
+                                    (<code>?platform=socrata|nada</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/cdif</td>
-                                <td>Unified CDIF 2.0 metadata combining profiles (<code>?profiles=discovery,data_description|all</code>, <code>?format=json-ld|ttl|xml|n3</code>).</td>
+                                <td>Unified CDIF 2.0 metadata (<code>?profiles=discovery,data_description|all</code>,
+                                    <code>?files=</code>, <code>?max_variables=</code>,
+                                    <code>?format=json-ld|ttl|xml|n3</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/cdif/{profile}</td>
-                                <td>Single CDIF 2.0 profile: <code>discovery</code> (<code>include_variables</code>, <code>include_computed</code>) or <code>data_description</code> (<code>include_stats</code>, <code>include_codes</code>, <code>max_codes</code>).</td>
+                                <td>Single CDIF 2.0 profile: <code>discovery</code> (<code>include_variables</code>) or
+                                    <code>data_description</code> (<code>include_stats</code>,
+                                    <code>include_codes</code>, <code>max_codes</code>, <code>files</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/dcat</td>
-                                <td>DCAT RDF graph with profile selection (<code>?profile=us|w3c|ap|ap-hvd</code>, default <code>us</code>) and RDF content negotiation.</td>
+                                <td>DCAT RDF graph with profile selection (<code>?profile=us|w3c|ap|ap-hvd</code>,
+                                    default <code>us</code>) and RDF content negotiation.</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/croissant</td>
-                                <td>MLCommons Croissant JSON-LD (<code>include_computed</code>, <code>include_codes</code>, <code>max_codes</code>).</td>
+                                <td>MLCommons Croissant JSON-LD (<code>include_computed</code>,
+                                    <code>include_codes</code>, <code>max_codes</code>, NADA
+                                    <code>source=ddi|native|auto</code>, <code>files</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/ddi/codebook</td>
-                                <td>DDI Codebook 2.5 XML (<code>pretty</code>, <code>category_count_threshold</code>, <code>codebook_version</code>).</td>
+                                <td>DDI Codebook 2.5 XML (<code>pretty</code>, <code>category_count_threshold</code>,
+                                    <code>codebook_version</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/ddi/cdif</td>
-                                <td>DDI-CDI RDF graph following the DDI profile recommended by CDIF (<code>use_skos</code>, RDF <code>format</code>).</td>
+                                <td>DDI-CDI RDF graph (<code>use_skos</code>, <code>files</code>,
+                                    <code>max_variables</code>, <code>strict_limit</code>, RDF <code>format</code>;
+                                    emits <code>X-Fairproxy-*</code> headers).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/fair-metadata</td>
-                                <td>Resolved SKOS FAIR custom metadata fields mapped from portal custom fields.</td>
+                                <td>Resolved FAIR metadata concepts (SKOS custom fields for Socrata; DDI + JSON concepts
+                                    for NADA).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/syntax/{environment}</td>
-                                <td>Client access code in 13 languages (<code>limit</code>, <code>where</code>, <code>select</code>, <code>app_token</code>).</td>
+                                <td>Client access code snippets (13 environments for Socrata; <code>python-nada</code>,
+                                    <code>python-requests</code>, <code>r-httr</code>, <code>curl</code> for NADA).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
-                                <td class="path-mono">/socrata/{host}/search</td>
-                                <td>Search a Socrata portal catalog (<code>q</code>, <code>limit</code>, <code>output=native|cdif</code>, RDF <code>format</code>).</td>
+                                <td class="path-mono">/socrata/{host}/search · /profile</td>
+                                <td>Search a Socrata catalog (<code>output=native|cdif</code>) or inspect its SKOS
+                                    custom-fields profile.</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
-                                <td class="path-mono">/socrata/{host}/profile</td>
-                                <td>Bundled SKOS custom-fields profile and coverage statistics for a Socrata portal.</td>
+                                <td class="path-mono">/nada/{host}/search · /collections</td>
+                                <td>Search an IHSN NADA catalog (<code>output=native|cdif</code>) or list collections;
+                                    study extras at <code>/nada/{host}/{idno}/resources|files|variables|schema</code>.
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -1269,7 +1374,8 @@
         <footer>
             <div>
                 Hosted by <a href="https://highvaluedata.net/" target="_blank">High-Value Data Network</a> ·
-                Powered by <a href="https://github.com/DataArtifex/dartfx-fairproxy-api" target="_blank">Data Artifex · dartfx-fairproxy-api</a> ·
+                Powered by <a href="https://github.com/DataArtifex/dartfx-fairproxy-api" target="_blank">Data Artifex ·
+                    dartfx-fairproxy-api</a> ·
                 <a href="https://www.dataartifex.org/dartfx-fairproxy-api/" target="_blank">Documentation</a>.
             </div>
             <div>Open source under the MIT License.</div>
@@ -1329,27 +1435,181 @@
                 document.getElementById('system-status-text').innerText = 'OFFLINE';
             });
 
+        // Platform Configuration Registry
+        const PLATFORMS = {
+            socrata: {
+                label: 'Socrata',
+                uriHint: 'socrata:data.sfgov.org:wg3w-h783',
+                defaultUri: 'socrata:data.sfgov.org:wg3w-h783',
+                syntaxEnvs: [
+                    'python-polars', 'python-pandas', 'python-requests', 'r-socrata',
+                    'duckdb', 'curl', 'javascript', 'stata', 'sas', 'powershell',
+                    'soda-ruby', 'soda-dotnet', 'jquery'
+                ],
+                defaultQuery: 'housing',
+                queryPlaceholder: 'e.g. housing, 311, health',
+                defaultHosts: [
+                    { host: 'data.sfgov.org', name: 'San Francisco' },
+                    { host: 'data.cityofnewyork.us', name: 'New York City' },
+                    { host: 'data.cityofchicago.org', name: 'Chicago' },
+                    { host: 'data.seattle.gov', name: 'Seattle' },
+                    { host: 'data.cdc.gov', name: 'CDC' }
+                ],
+                catalogActions: [
+                    { value: 'search-cdif', label: 'Catalog Search → CDIF 2.0 Discovery' },
+                    { value: 'search-native', label: 'Catalog Search → Native JSON' },
+                    { value: 'profile', label: 'Portal SKOS Custom-Fields Profile (/profile)' },
+                    { value: 'servers-platform', label: 'List Registered Socrata Servers' },
+                    { value: 'servers-all', label: 'List All Registered Servers' }
+                ]
+            },
+            nada: {
+                label: 'IHSN NADA',
+                uriHint: 'nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M',
+                defaultUri: 'nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M',
+                syntaxEnvs: ['python-nada', 'python-requests', 'r-httr', 'curl'],
+                defaultQuery: 'education',
+                queryPlaceholder: 'e.g. survey, household, census',
+                defaultHosts: [
+                    { host: 'microdata.worldbank.org', name: 'The World Bank - Microdata Library' },
+                    { host: 'catalog.ihsn.org', name: 'International Household Survey Network (IHSN)' },
+                    { host: 'microdata.fao.org', name: 'Food and Agriculture Organization (FAO)' },
+                    { host: 'statistics.knbs.or.ke', name: 'Kenya National Bureau of Statistics (KNBS)', country_code: 'KE' },
+                    { host: 'microdata.unhcr.org', name: 'UNHCR Microdata Library' },
+                    { host: 'microdata.nbs.go.tz', name: 'National Bureau of Statistics (NBS)', country_code: 'TZ' },
+                    { host: 'anda.ine.gob.bo', name: 'Instituto Nacional de Estadística (INE)', country_code: 'BO' }
+                ],
+                allowedHosts: [
+                    'microdata.worldbank.org',
+                    'catalog.ihsn.org',
+                    'microdata.fao.org',
+                    'statistics.knbs.or.ke',
+                    'microdata.unhcr.org',
+                    'microdata.nbs.go.tz',
+                    'anda.ine.gob.bo'
+                ],
+                catalogActions: [
+                    { value: 'search-cdif', label: 'Catalog Search → CDIF 2.0 Discovery' },
+                    { value: 'search-native', label: 'Catalog Search → Native JSON' },
+                    { value: 'collections', label: 'List Repository Collections (/collections)' },
+                    { value: 'catalog-dcat', label: 'Catalog DCAT-3 Metadata (/dcat)' },
+                    { value: 'servers-platform', label: 'List Registered NADA Servers' },
+                    { value: 'servers-all', label: 'List All Registered Servers' }
+                ]
+            }
+        };
+
+        function detectPlatformFromUri(uri) {
+            const lower = (uri || '').trim().toLowerCase();
+            if (lower.startsWith('nada:') || lower.startsWith('ihsnnada:')) return 'nada';
+            return 'socrata';
+        }
+
+        function parseFairUri(uri) {
+            const raw = (uri || '').trim();
+            const i1 = raw.indexOf(':');
+            if (i1 === -1) return { platform: 'socrata', host: '', id: raw };
+            const platRaw = raw.slice(0, i1).toLowerCase();
+            const platform = platRaw === 'ihsnnada' ? 'nada' : platRaw;
+            const rest = raw.slice(i1 + 1);
+            const i2 = rest.indexOf(':');
+            if (i2 === -1) return { platform, host: rest, id: '' };
+            return { platform, host: rest.slice(0, i2), id: rest.slice(i2 + 1) };
+        }
+
+        let registeredServers = [];
+        const datasetPlatformSelect = document.getElementById('dataset-platform-select');
+        const uriInput = document.getElementById('dataset-uri-input');
+        const formatSelect = document.getElementById('format-select');
+        const nadaNativeOptgroup = document.getElementById('nada-native-optgroup');
+        const optionsBar = document.getElementById('dataset-options-bar');
+
+        const catalogPlatformSelect = document.getElementById('catalog-platform-select');
+        const catalogHostSelect = document.getElementById('catalog-host-select');
+        const catalogActionSelect = document.getElementById('catalog-action-select');
+        const catalogQueryInput = document.getElementById('catalog-q-input');
+
+        function populateCatalogHosts(platform) {
+            const current = catalogHostSelect.value;
+            const cfg = PLATFORMS[platform] || {};
+            const filtered = registeredServers.filter(s => s.platform === platform);
+            let items;
+
+            if (Array.isArray(cfg.allowedHosts) && cfg.allowedHosts.length) {
+                const byHost = new Map(filtered.map(s => [s.host || s.id, s]));
+                const defaultsByHost = new Map((cfg.defaultHosts || []).map(d => [d.host, d]));
+                items = cfg.allowedHosts.map(host => {
+                    const srv = byHost.get(host);
+                    const def = defaultsByHost.get(host);
+                    return {
+                        host,
+                        name: (srv && srv.name) || (def && def.name) || host,
+                        country_code: (srv && srv.country_code) || (def && def.country_code) || null
+                    };
+                });
+            } else {
+                items = filtered.length
+                    ? filtered.map(s => ({
+                        host: s.host || s.id,
+                        name: s.name || s.host || s.id,
+                        country_code: s.country_code || null
+                    }))
+                    : (cfg.defaultHosts || []);
+            }
+
+            catalogHostSelect.innerHTML = '';
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.host;
+                const displayName = (item.name && item.country_code)
+                    ? `${item.name} (${item.country_code})`
+                    : item.name;
+                opt.textContent = (displayName && displayName !== item.host)
+                    ? `${displayName} (${item.host})`
+                    : item.host;
+                catalogHostSelect.appendChild(opt);
+            });
+            if ([...catalogHostSelect.options].some(o => o.value === current)) {
+                catalogHostSelect.value = current;
+            }
+        }
+
+        function populateCatalogActions(platform) {
+            const current = catalogActionSelect.value;
+            const actions = PLATFORMS[platform]?.catalogActions || [];
+            catalogActionSelect.innerHTML = '';
+            actions.forEach(act => {
+                const opt = document.createElement('option');
+                opt.value = act.value;
+                opt.textContent = act.label;
+                catalogActionSelect.appendChild(opt);
+            });
+            if (actions.some(a => a.value === current)) {
+                catalogActionSelect.value = current;
+            }
+        }
+
         // Populate portals from /servers/
         fetch(basePath + 'servers/')
             .then(res => res.json())
             .then(servers => {
                 if (!Array.isArray(servers) || !servers.length) return;
-                document.getElementById('metric-portals').innerText = String(servers.length);
-                const select = document.getElementById('catalog-host-select');
-                const current = select.value;
-                select.innerHTML = '';
-                servers.forEach(s => {
-                    const opt = document.createElement('option');
-                    opt.value = s.host || s.id;
-                    opt.textContent = (s.name && s.name !== opt.value) ? `${s.name} (${opt.value})` : opt.value;
-                    select.appendChild(opt);
-                });
-                if ([...select.options].some(o => o.value === current)) {
-                    select.value = current;
+                registeredServers = servers.map(s => ({
+                    ...s,
+                    platform: (s.platform || 'socrata').toLowerCase() === 'ihsnnada'
+                        ? 'nada'
+                        : (s.platform || 'socrata').toLowerCase()
+                }));
+                document.getElementById('metric-portals').innerText = String(registeredServers.length);
+                const distinctPlatforms = new Set(registeredServers.map(s => s.platform).filter(Boolean));
+                if (distinctPlatforms.size > 0) {
+                    document.getElementById('metric-platforms').innerText =
+                        `${distinctPlatforms.size} Platform${distinctPlatforms.size === 1 ? '' : 's'}`;
                 }
+                populateCatalogHosts(catalogPlatformSelect.value);
                 updateUrlPreview();
             })
-            .catch(() => {});
+            .catch(() => { });
 
         // Tabs
         let activeTab = 'dataset';
@@ -1362,15 +1622,32 @@
             });
         });
 
-        // Dataset preset chips
-        const uriInput = document.getElementById('dataset-uri-input');
-        const formatSelect = document.getElementById('format-select');
-        const optionsBar = document.getElementById('dataset-options-bar');
+        function syncDatasetPlatformUi(plat, switchUriIfMismatch = false) {
+            const cfg = PLATFORMS[plat] || PLATFORMS.socrata;
+            datasetPlatformSelect.value = plat;
+            uriInput.placeholder = cfg.uriHint;
 
+            if (switchUriIfMismatch && detectPlatformFromUri(uriInput.value) !== plat) {
+                uriInput.value = cfg.defaultUri;
+            }
+
+            nadaNativeOptgroup.style.display = plat === 'nada' ? '' : 'none';
+            if (plat !== 'nada' && formatSelect.value.startsWith('nada:')) {
+                formatSelect.value = 'cdif';
+            }
+            renderDatasetOptions();
+            updateUrlPreview();
+        }
+
+        datasetPlatformSelect.addEventListener('change', () => {
+            syncDatasetPlatformUi(datasetPlatformSelect.value, true);
+        });
+
+        // Dataset preset chips
         document.querySelectorAll('.chip[data-uri]').forEach(chip => {
             chip.addEventListener('click', () => {
                 uriInput.value = chip.dataset.uri;
-                updateUrlPreview();
+                syncDatasetPlatformUi(detectPlatformFromUri(uriInput.value), false);
             });
         });
 
@@ -1387,8 +1664,12 @@
             });
         });
 
-        // Dynamic contextual options per endpoint
+        // Dynamic contextual options per endpoint & platform
+        let lastRenderedPlatform = detectPlatformFromUri(uriInput.value);
+
         function renderDatasetOptions() {
+            const plat = detectPlatformFromUri(uriInput.value);
+            lastRenderedPlatform = plat;
             const fmt = formatSelect.value;
             let html = '';
 
@@ -1421,7 +1702,17 @@
                 if (fmt === 'cdif/discovery') {
                     html += `<label class="opt-inline"><input type="checkbox" id="opt-include-vars" checked> include_variables</label>`;
                 }
-                html += `<label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
+                if (plat === 'socrata') {
+                    html += `<label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
+                } else if (plat === 'nada') {
+                    html += `
+                        <label class="opt-inline">files
+                            <input type="text" id="opt-files" placeholder="e.g. F1,F2" style="width:92px;">
+                        </label>
+                        <label class="opt-inline">max_variables
+                            <input type="number" id="opt-max-variables" placeholder="auto" min="1" max="5000" style="width:74px;">
+                        </label>`;
+                }
             } else if (fmt === 'dcat') {
                 html += `
                     <label class="opt-inline">DCAT Profile
@@ -1450,33 +1741,58 @@
                         </select>
                     </label>
                     <label class="opt-inline"><input type="checkbox" id="opt-use-skos" checked> use_skos</label>`;
+                if (plat === 'nada') {
+                    html += `
+                        <label class="opt-inline">files
+                            <input type="text" id="opt-files" placeholder="e.g. F1,F2" style="width:92px;">
+                        </label>
+                        <label class="opt-inline">max_variables
+                            <input type="number" id="opt-max-variables" placeholder="200" min="1" max="5000" style="width:74px;">
+                        </label>
+                        <label class="opt-inline"><input type="checkbox" id="opt-strict-limit"> strict_limit</label>`;
+                }
             } else if (fmt === 'ddi/codebook') {
                 html += `<label class="opt-inline"><input type="checkbox" id="opt-pretty" checked> pretty XML</label>`;
             } else if (fmt === 'croissant') {
-                html += `
-                    <label class="opt-inline"><input type="checkbox" id="opt-include-codes" checked> include_codes</label>
-                    <label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
+                if (plat === 'nada') {
+                    html += `
+                        <label class="opt-inline">Source
+                            <select id="opt-croissant-source">
+                                <option value="ddi">ddi (default)</option>
+                                <option value="native">native</option>
+                                <option value="auto">auto</option>
+                            </select>
+                        </label>`;
+                }
+                html += `<label class="opt-inline"><input type="checkbox" id="opt-include-codes" checked> include_codes</label>`;
+                if (plat === 'socrata') {
+                    html += `<label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
+                } else if (plat === 'nada') {
+                    html += `
+                        <label class="opt-inline">files
+                            <input type="text" id="opt-files" placeholder="e.g. F1,F2" style="width:92px;">
+                        </label>
+                        <label class="opt-inline">max_variables
+                            <input type="number" id="opt-max-variables" placeholder="auto" min="1" max="5000" style="width:74px;">
+                        </label>`;
+                }
             } else if (fmt === 'syntax') {
+                const envs = PLATFORMS[plat]?.syntaxEnvs || PLATFORMS.socrata.syntaxEnvs;
+                const envOptions = envs.map(e => `<option value="${e}">${e}</option>`).join('');
                 html += `
                     <label class="opt-inline">Environment
-                        <select id="opt-syntax-env">
-                            <option value="python-polars">python-polars</option>
-                            <option value="python-pandas">python-pandas</option>
-                            <option value="python-requests">python-requests</option>
-                            <option value="r-socrata">r-socrata</option>
-                            <option value="duckdb">duckdb</option>
-                            <option value="curl">curl</option>
-                            <option value="javascript">javascript</option>
-                            <option value="stata">stata</option>
-                            <option value="sas">sas</option>
-                            <option value="powershell">powershell</option>
-                            <option value="soda-ruby">soda-ruby</option>
-                            <option value="soda-dotnet">soda-dotnet</option>
-                            <option value="jquery">jquery</option>
-                        </select>
-                    </label>
-                    <label class="opt-inline">Limit
-                        <input type="number" id="opt-syntax-limit" value="1000" min="1" max="50000" style="width:82px;">
+                        <select id="opt-syntax-env">${envOptions}</select>
+                    </label>`;
+                if (plat === 'socrata') {
+                    html += `
+                        <label class="opt-inline">Limit
+                            <input type="number" id="opt-syntax-limit" value="1000" min="1" max="50000" style="width:82px;">
+                        </label>`;
+                }
+            } else if (fmt === 'nada:variables') {
+                html += `
+                    <label class="opt-inline">file_id
+                        <input type="text" id="opt-file-id" placeholder="e.g. F1" style="width:92px;">
                     </label>`;
             }
 
@@ -1498,8 +1814,19 @@
                 const uri = (uriInput.value || '').trim();
                 const fmt = formatSelect.value;
                 const params = new URLSearchParams();
-                let suffix = fmt;
 
+                if (fmt.startsWith('nada:')) {
+                    const { host, id } = parseFairUri(uri);
+                    const subEndpoint = fmt.slice(5);
+                    if (subEndpoint === 'variables') {
+                        const fileId = document.getElementById('opt-file-id')?.value.trim();
+                        if (fileId) params.set('file_id', fileId);
+                    }
+                    const qs = params.toString();
+                    return 'nada/' + encodeURIComponent(host) + '/' + encodeURIComponent(id) + '/' + subEndpoint + (qs ? '?' + qs : '');
+                }
+
+                let suffix = fmt;
                 if (fmt === 'syntax') {
                     const env = document.getElementById('opt-syntax-env')?.value || 'python-polars';
                     suffix = 'syntax/' + encodeURIComponent(env);
@@ -1515,6 +1842,9 @@
 
                 const dcatProfile = document.getElementById('opt-dcat-profile')?.value;
                 if (dcatProfile && dcatProfile !== 'us') params.set('profile', dcatProfile);
+
+                const croissantSource = document.getElementById('opt-croissant-source')?.value;
+                if (croissantSource && croissantSource !== 'ddi') params.set('source', croissantSource);
 
                 const incStats = document.getElementById('opt-include-stats');
                 if (incStats && !incStats.checked) params.set('include_stats', 'false');
@@ -1534,37 +1864,68 @@
                 const useSkos = document.getElementById('opt-use-skos');
                 if (useSkos && !useSkos.checked) params.set('use_skos', 'false');
 
+                const filesVal = document.getElementById('opt-files')?.value.trim();
+                if (filesVal) params.set('files', filesVal);
+
+                const maxVars = document.getElementById('opt-max-variables')?.value.trim();
+                if (maxVars) params.set('max_variables', maxVars);
+
+                const strictLimit = document.getElementById('opt-strict-limit');
+                if (strictLimit && strictLimit.checked) params.set('strict_limit', 'true');
+
                 const pretty = document.getElementById('opt-pretty');
                 if (pretty && pretty.checked) params.set('pretty', 'true');
 
                 const qs = params.toString();
                 return 'datasets/' + encodeURIComponent(uri) + '/' + suffix + (qs ? '?' + qs : '');
             } else {
-                const host = document.getElementById('catalog-host-select').value;
-                const action = document.getElementById('catalog-action-select').value;
-                if (action === 'servers') return 'servers/';
+                const plat = catalogPlatformSelect.value || 'socrata';
+                const host = catalogHostSelect.value;
+                const action = catalogActionSelect.value;
+
+                if (action === 'servers-all') return 'servers/';
+                if (action === 'servers-platform') return 'servers/?platform=' + encodeURIComponent(plat);
                 if (action === 'profile') return 'socrata/' + encodeURIComponent(host) + '/profile';
+                if (action === 'collections') return 'nada/' + encodeURIComponent(host) + '/collections';
+                if (action === 'catalog-dcat') {
+                    const params = new URLSearchParams();
+                    const profile = document.getElementById('catalog-dcat-profile').value;
+                    const fmt = document.getElementById('catalog-rdf-format').value;
+                    if (profile && profile !== 'us') params.set('profile', profile);
+                    if (fmt && fmt !== 'json-ld') params.set('format', fmt);
+                    const qs = params.toString();
+                    return 'nada/' + encodeURIComponent(host) + '/dcat' + (qs ? '?' + qs : '');
+                }
 
                 const params = new URLSearchParams();
-                const q = document.getElementById('catalog-q-input').value.trim();
+                const q = catalogQueryInput.value.trim();
                 const lim = document.getElementById('catalog-limit').value;
+                const country = document.getElementById('catalog-country').value.trim();
                 if (q) params.set('q', q);
-                if (lim) params.set('limit', lim);
+                if (plat === 'nada' && country) params.set('country', country);
+                if (lim) params.set(plat === 'nada' ? 'ps' : 'limit', lim);
                 params.set('output', action === 'search-cdif' ? 'cdif' : 'native');
                 if (action === 'search-cdif') {
                     const fmt = document.getElementById('catalog-rdf-format').value;
                     if (fmt !== 'json-ld') params.set('format', fmt);
                 }
-                return 'socrata/' + encodeURIComponent(host) + '/search?' + params.toString();
+                return plat + '/' + encodeURIComponent(host) + '/search?' + params.toString();
             }
         }
 
         function updateCatalogControlsVisibility() {
-            const action = document.getElementById('catalog-action-select').value;
+            const plat = catalogPlatformSelect.value || 'socrata';
+            const action = catalogActionSelect.value;
             const isSearch = action === 'search-cdif' || action === 'search-native';
+            const isDcat = action === 'catalog-dcat';
+
             document.getElementById('catalog-query-group').style.display = isSearch ? 'flex' : 'none';
-            document.getElementById('catalog-options-bar').classList.toggle('hidden', !isSearch);
-            document.getElementById('catalog-rdf-wrap').style.display = action === 'search-cdif' ? 'inline-flex' : 'none';
+            document.getElementById('catalog-options-bar').classList.toggle('hidden', !isSearch && !isDcat);
+            document.getElementById('catalog-limit-wrap').style.display = isSearch ? 'inline-flex' : 'none';
+            document.getElementById('catalog-limit-label').textContent = plat === 'nada' ? 'Page Size (ps)' : 'Limit';
+            document.getElementById('catalog-country-wrap').style.display = (isSearch && plat === 'nada') ? 'inline-flex' : 'none';
+            document.getElementById('catalog-dcat-profile-wrap').style.display = isDcat ? 'inline-flex' : 'none';
+            document.getElementById('catalog-rdf-wrap').style.display = (action === 'search-cdif' || isDcat) ? 'inline-flex' : 'none';
         }
 
         function updateUrlPreview() {
@@ -1578,15 +1939,51 @@
             renderDatasetOptions();
             updateUrlPreview();
         });
-        uriInput.addEventListener('input', updateUrlPreview);
-        ['catalog-host-select', 'catalog-action-select', 'catalog-q-input', 'catalog-limit', 'catalog-rdf-format'].forEach(id => {
+        uriInput.addEventListener('input', () => {
+            const detected = detectPlatformFromUri(uriInput.value);
+            if (detected !== lastRenderedPlatform) {
+                syncDatasetPlatformUi(detected, false);
+            } else {
+                updateUrlPreview();
+            }
+        });
+
+        let previousCatalogPlatform = catalogPlatformSelect.value;
+        catalogPlatformSelect.addEventListener('change', () => {
+            const plat = catalogPlatformSelect.value;
+            const prevCfg = PLATFORMS[previousCatalogPlatform];
+            const nextCfg = PLATFORMS[plat];
+            if (prevCfg && nextCfg) {
+                catalogQueryInput.placeholder = nextCfg.queryPlaceholder;
+                if (catalogQueryInput.value.trim() === prevCfg.defaultQuery) {
+                    catalogQueryInput.value = nextCfg.defaultQuery;
+                }
+            }
+            previousCatalogPlatform = plat;
+            populateCatalogHosts(plat);
+            populateCatalogActions(plat);
+            updateCatalogControlsVisibility();
+            updateUrlPreview();
+        });
+
+        [
+            'catalog-host-select',
+            'catalog-action-select',
+            'catalog-q-input',
+            'catalog-limit',
+            'catalog-country',
+            'catalog-dcat-profile',
+            'catalog-rdf-format'
+        ].forEach(id => {
             const el = document.getElementById(id);
             el.addEventListener('change', () => { updateCatalogControlsVisibility(); updateUrlPreview(); });
             el.addEventListener('input', updateUrlPreview);
         });
 
         // Initial render
-        renderDatasetOptions();
+        syncDatasetPlatformUi(detectPlatformFromUri(uriInput.value), false);
+        populateCatalogHosts(catalogPlatformSelect.value);
+        populateCatalogActions(catalogPlatformSelect.value);
         updateCatalogControlsVisibility();
         updateUrlPreview();
 
@@ -1602,6 +1999,7 @@
             const typeBadge = document.getElementById('response-type-badge');
             const sizeBadge = document.getElementById('response-size-badge');
             const timeBadge = document.getElementById('response-time-badge');
+            const extraBadge = document.getElementById('response-extra-badge');
 
             resultsPanel.style.display = 'block';
             statusBadge.textContent = 'LOADING...';
@@ -1609,6 +2007,7 @@
             typeBadge.textContent = '';
             sizeBadge.textContent = '';
             timeBadge.textContent = '';
+            extraBadge.textContent = '';
             codeBlock.textContent = 'Fetching GET ' + fullPath + ' ...';
 
             const t0 = performance.now();
@@ -1622,7 +2021,7 @@
                 if (contentType.includes('json')) {
                     try {
                         text = JSON.stringify(JSON.parse(text), null, 2);
-                    } catch (_) {}
+                    } catch (_) { }
                 }
                 lastRawText = text;
 
@@ -1631,6 +2030,13 @@
                 typeBadge.textContent = contentType.split(';')[0];
                 sizeBadge.textContent = `${(new Blob([text]).size / 1024).toFixed(1)} KB`;
                 timeBadge.textContent = `${elapsed} ms`;
+
+                const truncated = response.headers.get('x-fairproxy-truncated');
+                const filesIncluded = response.headers.get('x-fairproxy-files-included');
+                const extraParts = [];
+                if (truncated === 'true') extraParts.push('Truncated');
+                if (filesIncluded) extraParts.push(`Files: ${filesIncluded}`);
+                extraBadge.textContent = extraParts.join(' · ');
 
                 if (text.length > 35000) {
                     codeBlock.textContent = text.substring(0, 35000) + `\n\n... [Preview truncated — ${text.length.toLocaleString()} chars total. Use Download or Open Raw for full payload.]`;

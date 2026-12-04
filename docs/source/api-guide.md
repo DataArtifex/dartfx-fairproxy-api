@@ -10,8 +10,9 @@ This guide covers the routing model, content negotiation, metadata profiles, and
 | :--- | :--- |
 | `/status`, `/` | Health/version check (`/status`) and interactive Developer Portal (`/`). |
 | `/servers/` | List all configured backend portals (`/servers/`) or fetch one by ID (`/servers/{server_id}`). |
-| `/datasets/{uri:path}/...` | **Unified FAIR URI routes** — platform-agnostic endpoints accepting URNs such as `socrata:data.sfgov.org:wg3w-h783` or `urn:socrata:data.sfgov.org:wg3w-h783`. |
-| `/socrata/{host}/...` | **Socrata-native routes** — direct host/ID routes (`/socrata/{host}/{dataset_id}/...`), catalog search (`/socrata/{host}/search`), portal profile (`/socrata/{host}/profile`), and views proxy. |
+| `/datasets/{uri:path}/...` | **Unified FAIR URI routes** — platform-agnostic endpoints accepting URNs such as `socrata:data.sfgov.org:wg3w-h783` or `nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M`. |
+| `/socrata/{host}/...` | **Socrata-native routes** — direct host/ID routes, catalog search (`/socrata/{host}/search`), portal profile (`/socrata/{host}/profile`), and views proxy. |
+| `/nada/{host}/...` | **IHSN NADA-native routes** — direct host/IDNO routes, catalog search (`/nada/{host}/search`), collections (`/nada/{host}/collections`), and study extras (`resources`, `schema`, `files`, `variables`). |
 
 ---
 
@@ -24,7 +25,7 @@ Unified `/datasets/{uri:path}/...` endpoints resolve datasets using a canonical 
 ```
 
 - **`urn:`** *(optional)*: Case-insensitive URN prefix (`urn:socrata:...` and `socrata:...` are equivalent).
-- **`<platform>`**: Case-insensitive platform identifier matching the `Platform` enum (`socrata` is active; `mtnards`, `uscensus`, `ckan`, `dataverse`, `ihsnnada`, `opendatasoft`, `dkan`, `kaggle` are reserved/disabled).
+- **`<platform>`**: Case-insensitive platform identifier matching the `Platform` enum (`socrata` and `nada` [alias `ihsnnada`] are active; `mtnards`, `uscensus`, `ckan`, `dataverse`, `opendatasoft`, `dkan`, `kaggle` are reserved/disabled).
 - **`<host>`**: Portal domain hostname (for example, `data.sfgov.org`).
 - **`<resource-id>`**: Platform-specific resource identifier (for example, Socrata 4x4 dataset ID `wg3w-h783`).
 
@@ -34,6 +35,8 @@ Unified `/datasets/{uri:path}/...` endpoints resolve datasets using a canonical 
 | :--- | :--- | :--- | :--- |
 | `socrata` | `urn:socrata:<host>` | `Catalog` | Portal/catalog scope (no dataset ID; `/datasets/{uri}/...` returns `400`). |
 | `socrata` | `urn:socrata:<host>:<dataset-id>` | `Dataset` | Target Socrata dataset. Extra colon-separated segments return `400`. |
+| `nada` (or `ihsnnada`) | `urn:nada:<host>` | `Catalog` | NADA repository catalog scope. |
+| `nada` (or `ihsnnada`) | `urn:nada:<host>:<idno>` | `Dataset` | Target NADA study/resource (colons/slashes in IDNOs such as DOIs are preserved). |
 | `mtnards` *(disabled)* | `urn:mtnards:<host>` / `...:<catalog>` / `...:<catalog>:<dataset>` | `Server` / `Catalog` / `Dataset` | Returns `501 Not Implemented`. |
 | `uscensus` *(disabled)* | `urn:uscensus:<host>:<dataset-id>` | `Dataset` | Returns `501 Not Implemented`. |
 
@@ -92,9 +95,9 @@ All RDF-capable endpoints (`cdif`, `cdif/{profile}`, `dcat`, `ddi/cdif`, and `se
 | Endpoint | Key Query Parameters | Notes |
 | :--- | :--- | :--- |
 | `GET .../dcat` | `profile`: `us` *(default, DCAT-US 3.0)*, `w3c`, `ap`, `ap-hvd` | Returns RDF in negotiated format. |
-| `GET .../croissant` | `include_computed` (`false`), `include_codes` (`true`), `max_codes` (`100`) | JSON-LD only; tabular datasets only (`422` otherwise). |
-| `GET .../ddi/codebook` | `pretty` (`false`), `category_count_threshold` (`500`), `codebook_version` (`2.5`) | Returns `application/xml`; tabular only (`422` otherwise). |
-| `GET .../ddi/cdif` | `use_skos` (`true`) + RDF `format` | Returns DDI-CDI RDF graph; tabular only (`422` otherwise, `413` if > 100 variables). |
+| `GET .../croissant` | `include_computed` (`false`), `include_codes` (`true`), `max_codes` (`100`), `source` (`ddi`\|`native`\|`auto`, NADA), `files`, `max_variables` | JSON-LD only; tabular/microdata datasets only (`422` otherwise). |
+| `GET .../ddi/codebook` | `pretty` (`false`), `category_count_threshold` (`500`), `codebook_version` (`2.5`) | Returns `application/xml`; tabular/microdata only (`422` otherwise). |
+| `GET .../ddi/cdif` | `use_skos` (`true`), `files`, `max_variables`, `strict_limit` (`false`) + RDF `format` | Returns DDI-CDI RDF graph; tabular/microdata only (`422` otherwise, `413` on Socrata >100 vars or NADA when `strict_limit=true`). Emits `X-Fairproxy-*` truncation headers. |
 | `GET .../fair-metadata` | — | Returns resolved SKOS FAIR custom-field mappings as JSON. |
 | `GET .../syntax/{environment}` | `limit` (`5000`), `where`, `select`, `app_token` | Supports 13 environments (`python-polars`, `python-pandas`, `python-requests`, `r-socrata`, `duckdb`, `curl`, `javascript`, `jquery`, `soda-ruby`, `soda-dotnet`, `stata`, `sas`, `powershell`) and aliases (`py`, `pl`, `sql`, `js`, `bash`, etc.). |
 | `GET .../markdown` | `sections` *(comma-separated, e.g. `links,variables`)* | Returns `text/markdown`. |
