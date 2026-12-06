@@ -245,12 +245,16 @@ async def get_croissant(
     request: Request,
     source: Annotated[
         str,
-        Query(description="Metadata source: 'ddi' (default, via croissant-toolkit), 'native', or 'auto'."),
+        Query(description="Metadata source: 'ddi' (default, via dartfx-crosswalk), 'native', or 'auto'."),
     ] = "ddi",
     include_codes: bool = True,
     max_codes: int = 100,
     files: str | None = None,
     max_variables: int | None = None,
+    croissant_version: Annotated[
+        str,
+        Query(description="MLCommons Croissant specification version: '1.1' (default) or '1.0'."),
+    ] = "1.1",
 ) -> Response:
     """MLCommons Croissant metadata for this NADA study."""
     rdf_format, mimetype = get_rdf_format(request)
@@ -266,6 +270,7 @@ async def get_croissant(
         max_codes=max_codes,
         files=files,
         max_variables=max_variables,
+        croissant_version=croissant_version,
     )
     return Response(content=json.dumps(croissant_dict, default=str), media_type=mimetype)
 

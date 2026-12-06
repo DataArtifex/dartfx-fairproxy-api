@@ -55,7 +55,7 @@ Unlike single-table Socrata datasets, NADA microdata surveys often contain multi
 
 ## Croissant Source Modes (`?source=`)
 
-- **`ddi`** *(default)*: Generates MLCommons Croissant JSON-LD from enriched `CodebookMetadata` via `croissant-toolkit`, creating one `FileObject` and `RecordSet` per data file plus value-label `RecordSet`s for coded variables (works uniformly across NADA v4 and v5).
+- **`ddi`** *(default)*: Generates MLCommons Croissant JSON-LD (version `1.1` by default, or `1.0` via `?croissant_version=1.0`) from enriched `CodebookMetadata` via `dartfx-crosswalk`, creating one `FileObject` and `RecordSet` per data file plus value-label `RecordSet`s for coded variables (works uniformly across NADA v4 and v5).
 - **`native`**: Fetches and normalizes NADA's native `/api/catalog/croissant/{idno}` endpoint (`422` if unavailable).
 - **`auto`**: Uses `ddi` when variable-level DDI metadata is present, otherwise falls back to `native`.
 

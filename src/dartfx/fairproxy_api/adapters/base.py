@@ -50,6 +50,7 @@ class DatasetProvider(ABC):
         include_computed: bool = False,
         include_codes: bool = True,
         max_codes: int = 100,
+        croissant_version: str = "1.1",
     ) -> dict[str, Any]:
         """Return the MLCommons Croissant metadata as a dictionary."""
         pass

@@ -304,7 +304,9 @@ class SocrataAdapter(DatasetProvider):
         include_computed: bool = False,
         include_codes: bool = True,
         max_codes: int = 100,
+        croissant_version: str = "1.1",
     ) -> dict[str, Any]:
+        del croissant_version
         try:
             croissant = self.dataset.get_croissant(
                 include_computed=include_computed,

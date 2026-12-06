@@ -59,7 +59,7 @@ Generated via `dartfx-dcat` with profile selection via `?profile=`:
 
 **Domain & When to Use:** **[MLCommons Croissant](https://mlcommons.org/working-groups/data/croissant/)** ([GitHub specification](https://github.com/mlcommons/croissant)) is a metadata format designed specifically for **machine learning and AI workflows** (supported by Hugging Face, Kaggle, TensorFlow Datasets, and PyTorch ecosystems). It describes how to locate, parse, and map tabular files into ML-ready `RecordSet`s and typed features. Use **`/croissant`** when feeding open data into **ML training pipelines, feature stores, AutoML tools, or AI dataset registries**.
 
-Generated via `dartfx-croissant` (`mlcroissant`) for tabular/microdata datasets (`422` otherwise), describing `FileObject` distributions, `RecordSet` schemas, column datatypes, and optional value-label/frequency code lists (`include_codes`, `max_codes`). For IHSN NADA, `?source=ddi` (default), `native`, and `auto` are supported.
+Generated via `dartfx-crosswalk` (`mlcroissant`, supporting Croissant `1.1` by default and `1.0` via `?croissant_version=1.0`) for tabular/microdata datasets (`422` otherwise), describing `FileObject` distributions, `RecordSet` schemas, column datatypes, and optional value-label/frequency code lists (`include_codes`, `max_codes`). For IHSN NADA, `?source=ddi` (default), `native`, and `auto` are supported.
 
 ---
 

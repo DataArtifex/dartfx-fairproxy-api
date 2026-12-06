@@ -211,6 +211,7 @@ async def get_croissant(
     source: str | None = None,
     files: str | None = None,
     max_variables: int | None = None,
+    croissant_version: str = "1.1",
 ) -> Response:
     """MLCommons Croissant metadata for this dataset."""
     rdf_format, mimetype = get_rdf_format(request)
@@ -225,6 +226,7 @@ async def get_croissant(
         "include_computed": include_computed,
         "include_codes": include_codes,
         "max_codes": max_codes,
+        "croissant_version": croissant_version,
     }
     if source is not None:
         kwargs["source"] = source

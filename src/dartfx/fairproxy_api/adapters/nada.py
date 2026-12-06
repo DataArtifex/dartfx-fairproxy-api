@@ -296,6 +296,7 @@ class NadaAdapter(DatasetProvider):
         source: str = "ddi",
         files: list[str] | str | None = None,
         max_variables: int | None = None,
+        croissant_version: str = "1.1",
     ) -> dict[str, Any]:
         del include_computed
         self.last_allocation_stats = {}
@@ -309,6 +310,7 @@ class NadaAdapter(DatasetProvider):
                     max_codes=max_codes,
                     files=file_list,
                     max_variables=max_variables,
+                    croissant_version=croissant_version,
                 ),
             )
         except HTTPException:
