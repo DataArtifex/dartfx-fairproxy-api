@@ -116,6 +116,7 @@ def _build_mock_nada_server(with_ddi: bool = True, multifile: bool = False) -> N
             else (AFG_XML_PATH.read_text(encoding="utf-8") if AFG_XML_PATH.exists() else SAMPLE_AFG_XML)
         )
         server.get_study = MagicMock(return_value=STUDY_JSON)  # type: ignore[method-assign]
+        server.get_study_json = MagicMock(return_value=None)  # type: ignore[method-assign]
         server.get_study_ddi = MagicMock(return_value=xml)  # type: ignore[method-assign]
         server.get_study_resources = MagicMock(  # type: ignore[method-assign]
             return_value=[{"title": "Questionnaire", "filename": "https://microdata.worldbank.org/q.pdf"}]
@@ -128,6 +129,7 @@ def _build_mock_nada_server(with_ddi: bool = True, multifile: bool = False) -> N
         )
     else:
         server.get_study = MagicMock(return_value=DOC_STUDY_JSON)  # type: ignore[method-assign]
+        server.get_study_json = MagicMock(return_value=None)  # type: ignore[method-assign]
         server.get_study_ddi = MagicMock(return_value=None)  # type: ignore[method-assign]
         server.get_study_resources = MagicMock(return_value=[])  # type: ignore[method-assign]
         server.get_study_croissant = MagicMock(return_value=None)  # type: ignore[method-assign]
@@ -315,3 +317,65 @@ def test_landing_page_exposes_multi_platform_playground() -> None:
     assert "Verified Socrata Portals" not in html
     assert "bridging Socrata portals" not in html
     assert "against datasets or Socrata portals" not in html
+
+
+def test_nada_json_source_of_truth_and_ddi_json_endpoint() -> None:
+    nada_ddi_json: dict[str, Any] = {
+        "doc_desc": {"idno": "DOC_JSON_1", "title": "JSON Source Survey 2026"},
+        "study_desc": {
+            "title_statement": {
+                "idno": "KEN_2026_JSON_v01",
+                "title": "JSON Source Survey 2026",
+                "identifiers": [{"type": "doi", "identifier": "10.48529/ken-json-2026"}],
+            },
+            "study_info": {
+                "abstract": "Survey documented purely in NADA DDI JSON.",
+                "nation": [{"name": "Kenya", "abbreviation": "KEN"}],
+            },
+        },
+        "data_files": [{"file_id": "F1", "file_name": "survey.csv", "case_count": 100, "var_count": 2}],
+        "variables": [
+            {"vid": "V1", "file_id": "F1", "name": "hh_id", "labl": "HH ID", "var_format": {"type": "numeric"}},
+            {
+                "vid": "V2",
+                "file_id": "F1",
+                "name": "consent",
+                "labl": "Consent",
+                "var_format": {"type": "numeric"},
+                "var_catgry": [{"value": 1, "label": "Yes"}, {"value": 2, "label": "No"}],
+            },
+        ],
+    }
+    mock_srv = _build_mock_nada_server(with_ddi=False)
+    mock_srv.get_study = MagicMock(  # type: ignore[method-assign]
+        return_value={"dataset": {"id": 999, "idno": "KEN_2026_JSON_v01", "type": "survey", "data_access_type": "open"}}
+    )
+    mock_srv.get_study_json = MagicMock(return_value=nada_ddi_json)  # type: ignore[method-assign]
+
+    with (
+        patch("fairproxy_api.dependencies.get_nada_server", return_value=mock_srv),
+        patch("fairproxy_api.routers.nada.get_nada_server", return_value=mock_srv),
+    ):
+        r_json = client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/json")
+        assert r_json.status_code == 200
+        assert r_json.json()["study_desc"]["title_statement"]["title"] == "JSON Source Survey 2026"
+
+        # Default /ddi/codebook uses upstream XML (422 when absent); ?source=json and ?source=auto synthesize
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook").status_code == 422
+        r_syn = client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook?source=json")
+        assert r_syn.status_code == 200
+        assert "<codeBook" in r_syn.text
+        assert "JSON Source Survey 2026" in r_syn.text
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook?source=auto").status_code == 200
+
+        # Downstream FAIR endpoints work purely from JSON
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/lifecycle").status_code == 200
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/fairschema").status_code == 200
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/cdif").status_code == 200
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/cdif").status_code == 200
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/croissant").status_code == 200
+
+    # Crosswalk /detect recognizes NADA JSON
+    r_det = client.post("/crosswalk/detect", json=nada_ddi_json)
+    assert r_det.status_code == 200
+    assert r_det.json()["spec"] == "nada"

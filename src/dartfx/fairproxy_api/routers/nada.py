@@ -121,6 +121,14 @@ async def get_ddi_cdif(
     return Response(content=graph.serialize(format=rdf_format, indent=4), media_type=mimetype, headers=headers)
 
 
+@router.get("/{host}/{idno:path}/ddi/json")
+async def get_ddi_json(host: str, idno: str) -> Response:
+    """NADA proprietary DDI/Metadata JSON (``/api/catalog/json/{idno}``) for this study."""
+    adapter = get_nada_adapter(host, idno)
+    ddi_json = await adapter.get_ddi_json()
+    return Response(content=json.dumps(ddi_json, default=str), media_type="application/json")
+
+
 @router.get("/{host}/{idno:path}/ddi/codebook")
 async def get_ddi_codebook(
     host: str,
@@ -128,6 +136,15 @@ async def get_ddi_codebook(
     pretty: bool = False,
     include_variables: bool = True,
     max_variables: int | None = None,
+    source: Annotated[
+        Literal["xml", "json", "auto"],
+        Query(
+            description=(
+                "Metadata source: 'xml' (default, official NADA server XML), "
+                "'json' (synthesized from NADA JSON), or 'auto' (upstream XML with JSON synthesis fallback)."
+            )
+        ),
+    ] = "xml",
 ) -> Response:
     """DDI-Codebook XML metadata for this NADA study."""
     adapter = get_nada_adapter(host, idno)
@@ -135,6 +152,7 @@ async def get_ddi_codebook(
         pretty=pretty,
         include_variables=include_variables,
         max_variables=max_variables,
+        source=source,
     )
     return Response(content=xml_content, media_type="application/xml")
 

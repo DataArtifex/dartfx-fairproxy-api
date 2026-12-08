@@ -384,6 +384,7 @@ class NadaAdapter(DatasetProvider):
         codebook_version: str = "2.6",
         include_variables: bool = True,
         max_variables: int | None = None,
+        source: str = "xml",
     ) -> str:
         del category_count_threshold, codebook_version
         self.last_allocation_stats = {}
@@ -394,12 +395,30 @@ class NadaAdapter(DatasetProvider):
                     pretty=pretty,
                     include_variables=include_variables,
                     max_variables=max_variables,
+                    source=source,
                 ),
             )
         except HTTPException:
             raise
         except Exception as err:
             raise _handle_nada_error(err, "retrieving DDI Codebook XML") from err
+
+    async def get_ddi_json(self) -> dict[str, Any]:
+        """Return NADA's proprietary DDI/Metadata JSON (``/api/catalog/json/{idno}``)."""
+        self.last_allocation_stats = {}
+        try:
+            self.study._ensure_exists()
+            djson = self.study.ddi_json
+            if not djson:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"NADA metadata JSON not available for study '{self.dataset_id}'.",
+                )
+            return cast(dict[str, Any], djson)
+        except HTTPException:
+            raise
+        except Exception as err:
+            raise _handle_nada_error(err, "retrieving NADA DDI JSON") from err
 
     async def get_ddi_lifecycle(
         self,
@@ -414,7 +433,7 @@ class NadaAdapter(DatasetProvider):
 
             from fairproxy_api.routers.crosswalk import get_crosswalk_engine
 
-            xml_content = self.study.get_ddi_codebook()
+            self.study._ensure_exists()
             engine = get_crosswalk_engine()
             convert_kwargs: dict[str, Any] = {
                 "packaging": packaging,
@@ -422,8 +441,29 @@ class NadaAdapter(DatasetProvider):
             }
             if max_variables is not None:
                 convert_kwargs["max_variables"] = max_variables
-            result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}", **convert_kwargs)
-            output = result.output
+
+            if self.study.ddi_json is not None:
+                if not self.study.has_ddi:
+                    raise ValueError(
+                        f"Study '{self.dataset_id}' does not contain microdata/DDI metadata for DDI-Lifecycle."
+                    )
+                if "nada" in engine.list_readers():
+                    result = engine.convert(
+                        self.study, source_spec="nada", target_spec=f"ddi-l@{version}", **convert_kwargs
+                    )
+                    output = result.output
+                else:
+                    from dartfx.nada.crosswalk import NadaCrosswalkReader
+
+                    ir = NadaCrosswalkReader().read(self.study)
+                    output = engine.write(ir, f"ddi-l@{version}", **convert_kwargs)
+            else:
+                xml_content = self.study.get_ddi_codebook()
+                result = engine.convert(
+                    xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}", **convert_kwargs
+                )
+                output = result.output
+
             if isinstance(output, str):
                 return output, "application/xml"
             if hasattr(output, "model_dump_json"):
@@ -444,13 +484,28 @@ class NadaAdapter(DatasetProvider):
         try:
             from fairproxy_api.routers.crosswalk import get_crosswalk_engine
 
-            xml_content = self.study.get_ddi_codebook()
+            self.study._ensure_exists()
             engine = get_crosswalk_engine()
             kwargs: dict[str, Any] = {"as_dict": True, "include_variables": include_variables}
             if file_id:
                 kwargs["file_id"] = file_id
             if max_variables is not None:
                 kwargs["max_variables"] = max_variables
+
+            if self.study.ddi_json is not None:
+                if not self.study.has_ddi or not self.study.has_variables:
+                    raise ValueError(
+                        f"Study '{self.dataset_id}' does not contain tabular microdata/DDI metadata for FAIRSchema."
+                    )
+                if "nada" in engine.list_readers():
+                    result = engine.convert(self.study, source_spec="nada", target_spec="fairschema", **kwargs)
+                    return cast(dict[str, Any], result.output)
+                from dartfx.nada.crosswalk import NadaCrosswalkReader
+
+                ir = NadaCrosswalkReader().read(self.study)
+                return cast(dict[str, Any], engine.write(ir, "fairschema", **kwargs))
+
+            xml_content = self.study.get_ddi_codebook()
             result = engine.convert(xml_content, source_spec="ddi-c", target_spec="fairschema", **kwargs)
             return cast(dict[str, Any], result.output)
         except HTTPException:
