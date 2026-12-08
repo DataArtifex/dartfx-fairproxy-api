@@ -368,10 +368,10 @@ async def get_syntax(
 
 
 @router.get("/{host}/{dataset_id}/native")
-async def get_native(host: str, dataset_id: str) -> Response:
+async def get_native(host: str, dataset_id: str, include_variables: bool = True) -> Response:
     """Socrata native metadata for this dataset."""
     adapter = get_socrata_adapter(host, dataset_id)
-    native_data = await adapter.get_native_data()
+    native_data = await adapter.get_native_data(include_variables=include_variables)
     return Response(content=json.dumps(native_data, default=str), media_type="application/json")
 
 

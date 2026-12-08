@@ -36,7 +36,7 @@ Socrata-specific route (`/socrata/{host}/{dataset_id}`).
 - [DCAT](https://www.w3.org/TR/vocab-dcat-3/) — W3C vocabulary supporting DCAT-AP HVD (`ap-hvd`, default), DCAT-AP (`ap`), DCAT-US 3.0 (`us`), and W3C DCAT 3 (`w3c`) profiles via `/dcat?profile=...`.
 - [Croissant](https://mlcommons.org/working-groups/data/croissant/) — MLCommons metadata format (`1.1` default, `1.0` via `?croissant_version=1.0`) for machine learning datasets.
 - [FAIRSchema](https://github.com/DataArtifex/fairschema-toolkit) — FAIR Data JSON Schema (`DataSchema` / `FileSchema`) via `/fairschema`.
-- [DDI Codebook](https://ddialliance.org/create-a-codebook) — XML standard (`2.6` default, `2.5` via `?codebook_version=2.5`) for documenting survey and social science datasets; NADA studies support `?source=xml|json|auto` (default `xml`, official NADA server XML) and expose NADA's proprietary metadata JSON via `/nada/{host}/{idno}/ddi/json`.
+- [DDI Codebook](https://ddialliance.org/create-a-codebook) — XML standard (`2.6` default, `2.5` via `?codebook_version=2.5`) for documenting survey and social science datasets; NADA studies support `?source=xml|json|auto` (default `xml`, official NADA server XML) and expose NADA's proprietary metadata JSON via `/nada/{host}/{idno}/ddi/json` and `/datasets/{uri}/ddi/json`.
 - [DDI-Lifecycle](https://ddialliance.org/Specification/DDI-Lifecycle/) — DDI-Lifecycle `4.0` (JSON, default) and `3.3` (multi-namespace XML) via `/ddi/lifecycle?version=4.0|3.3`.
 - [DDI-CDI](https://ddialliance.org/ddi-cdi) (CDIF DDI profile) — DDI-CDI RDF graph generated from DDI Codebook via `/ddi/cdif`.
 - [Markdown](https://www.markdownguide.org/) — lightweight plain-text format for human-readable dataset summaries.

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
+from fastapi import HTTPException
 from rdflib import Graph
 
 
@@ -79,9 +80,17 @@ class DatasetProvider(ABC):
         codebook_version: str = "2.6",
         include_variables: bool = True,
         max_variables: int | None = None,
+        source: str = "xml",
     ) -> str:
         """Return the DDI Codebook metadata as raw XML."""
         pass
+
+    async def get_ddi_json(self) -> dict[str, Any]:
+        """Return platform-specific proprietary DDI JSON metadata (if supported)."""
+        raise HTTPException(
+            status_code=501,
+            detail="Proprietary DDI JSON is not supported for this platform.",
+        )
 
     @abstractmethod
     async def get_ddi_lifecycle(
@@ -115,7 +124,7 @@ class DatasetProvider(ABC):
         pass
 
     @abstractmethod
-    async def get_native_data(self) -> dict[str, Any]:
+    async def get_native_data(self, include_variables: bool = True) -> dict[str, Any]:
         """Return platform-native metadata/payload for this dataset."""
         pass
 

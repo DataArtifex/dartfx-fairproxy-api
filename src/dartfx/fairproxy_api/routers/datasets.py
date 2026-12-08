@@ -59,6 +59,15 @@ async def get_ddi_cdif(
     return Response(content=response_data, media_type=mimetype, headers=_truncation_headers(adapter))
 
 
+@router.get("/{uri:path}/ddi/json")
+async def get_ddi_json(
+    adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
+) -> Response:
+    """Platform-specific proprietary DDI/Metadata JSON (e.g. IHSN NADA ``/api/catalog/json/{idno}``)."""
+    ddi_json = await adapter.get_ddi_json()
+    return Response(content=json.dumps(ddi_json, default=str), media_type="application/json")
+
+
 @router.get("/{uri:path}/ddi/codebook")
 async def get_ddi_codebook(
     adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
@@ -67,6 +76,15 @@ async def get_ddi_codebook(
     codebook_version: str = "2.6",
     include_variables: bool = True,
     max_variables: int | None = None,
+    source: Annotated[
+        Literal["xml", "json", "auto"],
+        Query(
+            description=(
+                "Metadata source (NADA): 'xml' (default, official NADA server XML), "
+                "'json' (synthesized from NADA JSON), or 'auto'."
+            )
+        ),
+    ] = "xml",
 ) -> Response:
     """DDI Codebook XML metadata for this dataset."""
     xml_content = await adapter.get_ddi_codebook_xml(
@@ -75,6 +93,7 @@ async def get_ddi_codebook(
         codebook_version=codebook_version,
         include_variables=include_variables,
         max_variables=max_variables,
+        source=source,
     )
     return Response(content=xml_content, media_type="application/xml")
 
@@ -346,9 +365,13 @@ async def get_syntax(
 
 
 @router.get("/{uri:path}/native")
-async def get_native(uri: str, adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)]) -> Response:
+async def get_native(
+    uri: str,
+    adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
+    include_variables: bool = True,
+) -> Response:
     """Platform-native metadata for this dataset."""
     del uri
-    native_data = await adapter.get_native_data()
+    native_data = await adapter.get_native_data(include_variables=include_variables)
     response_data = json.dumps(native_data, default=str)
     return Response(content=response_data, media_type="application/json")

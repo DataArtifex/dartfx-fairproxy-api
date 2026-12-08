@@ -399,10 +399,10 @@ async def get_syntax(host: str, idno: str, environment: str) -> Response:
 
 
 @router.get("/{host}/{idno:path}/native")
-async def get_native(host: str, idno: str) -> Response:
+async def get_native(host: str, idno: str, include_variables: bool = True) -> Response:
     """NADA-native study JSON metadata."""
     adapter = get_nada_adapter(host, idno)
-    native_data = await adapter.get_native_data()
+    native_data = await adapter.get_native_data(include_variables=include_variables)
     return Response(content=json.dumps(native_data, default=str), media_type="application/json")
 
 

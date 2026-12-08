@@ -531,10 +531,10 @@ class NadaAdapter(DatasetProvider):
         except Exception as err:
             raise _handle_nada_error(err, "generating Markdown") from err
 
-    async def get_native_data(self) -> dict[str, Any]:
+    async def get_native_data(self, include_variables: bool = True) -> dict[str, Any]:
         self.last_allocation_stats = {}
         try:
-            return cast(dict[str, Any], self.study.get_native_data())
+            return cast(dict[str, Any], self.study.get_native_data(include_variables=include_variables))
         except HTTPException:
             raise
         except Exception as err:

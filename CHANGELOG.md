@@ -8,8 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Explicit NADA DDI JSON Endpoint**: Added `GET /nada/{host}/{idno:path}/ddi/json` (and `NadaAdapter.get_ddi_json()`) exposing NADA's proprietary metadata JSON (`/api/catalog/json/{idno}`).
-- **DDI-Codebook Source Option**: Added `?source=xml|json|auto` (default `xml`, official NADA server XML) on `GET /nada/{host}/{idno:path}/ddi/codebook`.
+- **Explicit NADA DDI JSON Endpoint**: Added `GET /nada/{host}/{idno:path}/ddi/json` and `GET /datasets/{uri:path}/ddi/json` (via `DatasetProvider.get_ddi_json()` / `NadaAdapter.get_ddi_json()`) exposing NADA's proprietary metadata JSON (`/api/catalog/json/{idno}`); non-NADA platforms return HTTP `501`.
+- **DDI-Codebook Source Option**: Added `?source=xml|json|auto` (default `xml`, official NADA server XML) on `GET /nada/{host}/{idno:path}/ddi/codebook` and `GET /datasets/{uri:path}/ddi/codebook`.
 
 ### Changed
 - **NADA JSON as Source of Truth**: `NadaAdapter` (`get_ddi_lifecycle`, `get_fairschema`, plus `NadaStudy`-backed endpoints) now treats NADA DDI/Metadata JSON as primary source of truth via `CrosswalkEngine` (`source_spec="nada"`), falling back to DDI-Codebook XML for legacy servers.

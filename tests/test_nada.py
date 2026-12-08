@@ -359,6 +359,20 @@ def test_nada_json_source_of_truth_and_ddi_json_endpoint() -> None:
         r_json = client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/json")
         assert r_json.status_code == 200
         assert r_json.json()["study_desc"]["title_statement"]["title"] == "JSON Source Survey 2026"
+        assert len(r_json.json()["variables"]) == 2
+
+        # Unified /datasets/{uri} parity for /ddi/json, /native, and /ddi/codebook?source=
+        r_uni_json = client.get("/datasets/nada:microdata.worldbank.org:KEN_2026_JSON_v01/ddi/json")
+        assert r_uni_json.status_code == 200
+        assert len(r_uni_json.json()["variables"]) == 2
+
+        r_native = client.get("/datasets/nada:microdata.worldbank.org:KEN_2026_JSON_v01/native")
+        assert r_native.status_code == 200
+        assert len(r_native.json()["variables"]) == 2
+
+        r_native_no_vars = client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/native?include_variables=false")
+        assert r_native_no_vars.status_code == 200
+        assert "variables" not in r_native_no_vars.json()
 
         # Default /ddi/codebook uses upstream XML (422 when absent); ?source=json and ?source=auto synthesize
         assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook").status_code == 422
@@ -366,6 +380,10 @@ def test_nada_json_source_of_truth_and_ddi_json_endpoint() -> None:
         assert r_syn.status_code == 200
         assert "<codeBook" in r_syn.text
         assert "JSON Source Survey 2026" in r_syn.text
+        assert (
+            client.get("/datasets/nada:microdata.worldbank.org:KEN_2026_JSON_v01/ddi/codebook?source=json").status_code
+            == 200
+        )
         assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook?source=auto").status_code == 200
 
         # Downstream FAIR endpoints work purely from JSON

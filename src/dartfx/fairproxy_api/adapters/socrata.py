@@ -403,7 +403,9 @@ class SocrataAdapter(DatasetProvider):
         codebook_version: str = "2.6",
         include_variables: bool = True,
         max_variables: int | None = None,
+        source: str = "xml",
     ) -> str:
+        del source
         try:
             xml_content = self.dataset.get_ddi_codebook(
                 category_count_threshold=category_count_threshold,
@@ -534,8 +536,13 @@ class SocrataAdapter(DatasetProvider):
                 detail=f"An error occurred retrieving Socrata native data: {err}",
             ) from err
 
-    async def get_native_data(self) -> dict[str, Any]:
-        return await self.get_native_socrata_data()
+    async def get_native_data(self, include_variables: bool = True) -> dict[str, Any]:
+        data = await self.get_native_socrata_data()
+        if not include_variables and "columns" in data:
+            trimmed = dict(data)
+            trimmed.pop("columns", None)
+            return trimmed
+        return data
 
     async def get_code_snippet(self, environment: str, options: dict[str, Any] | None = None) -> str:
         try:
