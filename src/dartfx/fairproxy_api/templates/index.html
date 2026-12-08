@@ -1392,6 +1392,10 @@
         }
 
         // Update navigation & table links
+        ['link-crosswalk', 'nav-crosswalk'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.href = basePath + 'crosswalk/report';
+        });
         ['link-swagger', 'nav-swagger'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.href = basePath + 'docs';
