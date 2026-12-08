@@ -1,10 +1,11 @@
 from fastapi import APIRouter
 
-from fairproxy_api.routers import datasets, nada, servers, socrata
+from fairproxy_api.routers import crosswalk, datasets, nada, servers, socrata
 
 
 def get_router() -> APIRouter:
     router = APIRouter()
+    router.include_router(crosswalk.router)
     router.include_router(datasets.router)
     router.include_router(nada.router)
     router.include_router(socrata.router)

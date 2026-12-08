@@ -15,7 +15,7 @@ class CatalogProvider(ABC):
         pass
 
     @abstractmethod
-    async def get_dcat_graph(self, profile: str = "us") -> Graph:
+    async def get_dcat_graph(self, profile: str = "ap-hvd") -> Graph:
         """Return the W3C DCAT catalog metadata as an rdflib Graph."""
         pass
 
@@ -56,7 +56,7 @@ class DatasetProvider(ABC):
         pass
 
     @abstractmethod
-    async def get_dcat_graph(self, profile: str = "us") -> Graph:
+    async def get_dcat_graph(self, profile: str = "ap-hvd") -> Graph:
         """Return the W3C DCAT metadata as an rdflib Graph for the requested DCAT profile."""
         pass
 
@@ -70,9 +70,19 @@ class DatasetProvider(ABC):
         self,
         pretty: bool = False,
         category_count_threshold: int = 500,
-        codebook_version: str = "2.5",
+        codebook_version: str = "2.6",
     ) -> str:
         """Return the DDI Codebook metadata as raw XML."""
+        pass
+
+    @abstractmethod
+    async def get_ddi_lifecycle(self, version: str = "4.0") -> tuple[str, str]:
+        """Return DDI-Lifecycle metadata (4.0 JSON or 3.3 multi-namespace XML) and its media type."""
+        pass
+
+    @abstractmethod
+    async def get_fairschema(self, file_id: str | None = None) -> dict[str, Any]:
+        """Return FAIR Data JSON Schema (fairschema@1.0) metadata as a dictionary."""
         pass
 
     @abstractmethod

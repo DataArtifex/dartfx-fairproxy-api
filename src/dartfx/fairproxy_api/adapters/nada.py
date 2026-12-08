@@ -318,7 +318,7 @@ class NadaAdapter(DatasetProvider):
         except Exception as err:
             raise _handle_nada_error(err, "generating Croissant") from err
 
-    async def get_dcat_graph(self, profile: str = "us") -> Graph:
+    async def get_dcat_graph(self, profile: str = "ap-hvd") -> Graph:
         self.last_allocation_stats = {}
         try:
             return cast(Graph, self.study.get_dcat_graph(profile=profile))
@@ -377,7 +377,7 @@ class NadaAdapter(DatasetProvider):
         self,
         pretty: bool = False,
         category_count_threshold: int = 500,
-        codebook_version: str = "2.5",
+        codebook_version: str = "2.6",
     ) -> str:
         del category_count_threshold, codebook_version
         self.last_allocation_stats = {}
@@ -387,6 +387,44 @@ class NadaAdapter(DatasetProvider):
             raise
         except Exception as err:
             raise _handle_nada_error(err, "retrieving DDI Codebook XML") from err
+
+    async def get_ddi_lifecycle(self, version: str = "4.0") -> tuple[str, str]:
+        self.last_allocation_stats = {}
+        try:
+            import json as _json
+
+            from fairproxy_api.routers.crosswalk import get_crosswalk_engine
+
+            xml_content = self.study.get_ddi_codebook()
+            engine = get_crosswalk_engine()
+            result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}")
+            output = result.output
+            if isinstance(output, str):
+                return output, "application/xml"
+            if hasattr(output, "model_dump_json"):
+                return str(output.model_dump_json(indent=2, by_alias=True, exclude_none=True)), "application/json"
+            return _json.dumps(output, indent=2, default=str), "application/json"
+        except HTTPException:
+            raise
+        except Exception as err:
+            raise _handle_nada_error(err, "generating DDI-Lifecycle") from err
+
+    async def get_fairschema(self, file_id: str | None = None) -> dict[str, Any]:
+        self.last_allocation_stats = {}
+        try:
+            from fairproxy_api.routers.crosswalk import get_crosswalk_engine
+
+            xml_content = self.study.get_ddi_codebook()
+            engine = get_crosswalk_engine()
+            kwargs: dict[str, Any] = {"as_dict": True}
+            if file_id:
+                kwargs["file_id"] = file_id
+            result = engine.convert(xml_content, source_spec="ddi-c", target_spec="fairschema", **kwargs)
+            return cast(dict[str, Any], result.output)
+        except HTTPException:
+            raise
+        except Exception as err:
+            raise _handle_nada_error(err, "generating FAIRSchema") from err
 
     async def get_fair_metadata(self) -> dict[str, list[dict[str, Any]]]:
         self.last_allocation_stats = {}
@@ -471,7 +509,7 @@ class NadaCatalogAdapter(CatalogProvider):
     def __init__(self, server: Any) -> None:
         self.server = server
 
-    async def get_dcat_graph(self, profile: str = "us") -> Graph:
+    async def get_dcat_graph(self, profile: str = "ap-hvd") -> Graph:
         try:
             dcat_mod = _import_nada_dcat_module()
             generator = dcat_mod.NadaDcatGenerator(self.server, profile=profile)

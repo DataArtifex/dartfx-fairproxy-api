@@ -15,8 +15,9 @@ setup_cache()
 app = FastAPI(
     title="FAIRification API",
     description=(
-        "A FAIRification proxy API exposing CDIF 2.0, DCAT, Croissant, DDI Codebook, "
-        "and DDI-CDI metadata over heterogeneous datastores (Socrata, IHSN NADA)."
+        "A FAIRification proxy API exposing CDIF 2.0, DCAT-3 (AP-HVD), Croissant 1.1, FAIRSchema, "
+        "DDI Codebook 2.6, DDI-Lifecycle 3.3/4.0, DDI-CDI, and the Crosswalk Engine over heterogeneous "
+        "datastores (Socrata, IHSN NADA)."
     ),
     version=__version__,
 )

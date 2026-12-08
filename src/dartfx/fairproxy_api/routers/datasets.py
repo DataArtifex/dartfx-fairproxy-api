@@ -63,7 +63,7 @@ async def get_ddi_codebook(
     adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
     pretty: bool = False,
     category_count_threshold: int = 500,
-    codebook_version: str = "2.5",
+    codebook_version: str = "2.6",
 ) -> Response:
     """DDI Codebook XML metadata for this dataset."""
     xml_content = await adapter.get_ddi_codebook_xml(
@@ -72,6 +72,19 @@ async def get_ddi_codebook(
         codebook_version=codebook_version,
     )
     return Response(content=xml_content, media_type="application/xml")
+
+
+@router.get("/{uri:path}/ddi/lifecycle")
+async def get_ddi_lifecycle(
+    adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
+    version: Annotated[
+        str,
+        Query(description="DDI-Lifecycle version: '4.0' (default, JSON) or '3.3' (multi-namespace XML)."),
+    ] = "4.0",
+) -> Response:
+    """DDI-Lifecycle metadata for this dataset (4.0 JSON or 3.3 multi-namespace XML)."""
+    content, media_type = await adapter.get_ddi_lifecycle(version=version)
+    return Response(content=content, media_type=media_type)
 
 
 @router.get("/{uri:path}/cdif/discovery")
@@ -246,15 +259,28 @@ async def get_dcat(
     adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
     profile: Annotated[
         str,
-        Query(description="DCAT application profile: 'us' (default, DCAT-US 3.0), 'w3c', 'ap', or 'ap-hvd'."),
-    ] = "us",
+        Query(description="DCAT application profile: 'ap-hvd' (default, DCAT-AP HVD), 'ap', 'us', or 'w3c'."),
+    ] = "ap-hvd",
 ) -> Response:
-    """W3C DCAT metadata for this dataset (supports us, w3c, ap, ap-hvd profiles)."""
+    """W3C DCAT metadata for this dataset (supports ap-hvd, ap, us, w3c profiles)."""
     graph = await adapter.get_dcat_graph(profile=profile)
     rdf_format, mimetype = get_rdf_format(request)
 
     response_data = graph.serialize(format=rdf_format, indent=4)
     return Response(content=response_data, media_type=mimetype)
+
+
+@router.get("/{uri:path}/fairschema")
+async def get_fairschema(
+    adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
+    file_id: Annotated[
+        str | None,
+        Query(description="Optional data file identifier (for multi-file studies)."),
+    ] = None,
+) -> Response:
+    """FAIRSchema JSON metadata (DataSchema / FileSchema) for this dataset."""
+    fairschema_dict = await adapter.get_fairschema(file_id=file_id)
+    return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 
 @router.get("/{uri:path}/fair-metadata")

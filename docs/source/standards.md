@@ -20,9 +20,12 @@ Most open data portals publish metadata in proprietary JSON formats. `fairproxy-
 | Standard / Specification | Endpoint(s) | Serialization | Spec / Reference |
 | :--- | :--- | :--- | :--- |
 | **CDIF 2.0** (`discovery`, `data_description`, combined) | `/cdif`, `/cdif/{profile}` | JSON-LD (framed), Turtle, RDF/XML, N3, N-Triples, TriG | [CODATA CDIF](https://cdif.codata.org) · [CDIF Book](https://book.cdif.org/) |
-| **W3C DCAT 3 & Profiles** (`us`, `w3c`, `ap`, `ap-hvd`) | `/dcat` | JSON-LD, Turtle, RDF/XML, N3, N-Triples, TriG | [W3C DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) |
-| **MLCommons Croissant** | `/croissant` | JSON-LD | [MLCommons Croissant](https://mlcommons.org/working-groups/data/croissant/) |
-| **DDI Codebook 2.5** | `/ddi/codebook` | XML | [DDI Codebook](https://ddialliance.org/create-a-codebook) |
+| **W3C DCAT 3 & Profiles** (`ap-hvd`, `ap`, `us`, `w3c`) | `/dcat` | JSON-LD, Turtle, RDF/XML, N3, N-Triples, TriG | [W3C DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) |
+| **MLCommons Croissant 1.1 / 1.0** | `/croissant` | JSON-LD | [MLCommons Croissant](https://mlcommons.org/working-groups/data/croissant/) |
+| **FAIRSchema 1.0** | `/fairschema` | JSON | [FAIRSchema Toolkit](https://github.com/DataArtifex/fairschema-toolkit) |
+| **DDI Codebook 2.6 / 2.5** | `/ddi/codebook` | XML | [DDI Codebook](https://ddialliance.org/create-a-codebook) |
+| **DDI-Lifecycle 4.0 / 3.3** | `/ddi/lifecycle` | JSON (`4.0`), XML (`3.3`) | [DDI-Lifecycle](https://ddialliance.org/Specification/DDI-Lifecycle/) |
+| **Crosswalk Engine & Explorer** | `/crosswalk/*` | HTML, JSON, XML, Turtle, CSV, TSV (SSSOM) | [Crosswalk Toolkit](https://github.com/DataArtifex/crosswalk-toolkit) |
 | **DDI-CDI** (CDIF DDI profile) | `/ddi/cdif` | JSON-LD, Turtle, RDF/XML, N3, N-Triples, TriG | [DDI-CDI](https://ddialliance.org/ddi-cdi) |
 | **SKOS FAIR Crosswalk** | `/fair-metadata`, `/socrata/{host}/profile` | JSON | [W3C SKOS](https://www.w3.org/TR/skos-reference/) |
 | **Markdown Summary** | `/markdown` | `text/markdown` | [CommonMark](https://commonmark.org/) |
@@ -48,10 +51,10 @@ Generated via `dartfx-cdif` and validated with `validate_conformance(strict=True
 
 Generated via `dartfx-dcat` with profile selection via `?profile=`:
 
-- **`us`** *(default)* — **[DCAT-US 3.0](https://resources.data.gov/resources/dcat-us/)**, including `accessRestriction` mapped from platform access grants/types (e.g. Socrata grants or NADA `data_access_type`) and `GeographicBoundingBox` when available.
-- **`w3c`** — **[W3C DCAT 3](https://www.w3.org/TR/vocab-dcat-3/)** base vocabulary.
+- **`ap-hvd`** *(default)* — **[DCAT-AP HVD 3.0.0](https://semiceu.github.io/DCAT-AP/releases/3.0.0-hvd/)** (High-Value Datasets implementing regulation, adding `applicableLegislation` and HVD compliance metadata).
 - **`ap`** — **[DCAT-AP 3.0.1](https://semiceu.github.io/DCAT-AP/releases/3.0.1/)** (European Application Profile).
-- **`ap-hvd`** — **[DCAT-AP HVD 3.0.0](https://semiceu.github.io/DCAT-AP/releases/3.0.0-hvd/)** (High-Value Datasets implementing regulation, adding `applicableLegislation` and HVD compliance metadata).
+- **`us`** — **[DCAT-US 3.0](https://resources.data.gov/resources/dcat-us/)**, including `accessRestriction` mapped from platform access grants/types (e.g. Socrata grants or NADA `data_access_type`) and `GeographicBoundingBox` when available.
+- **`w3c`** — **[W3C DCAT 3](https://www.w3.org/TR/vocab-dcat-3/)** base vocabulary.
 
 ---
 

@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-08
+
+### Added
+- **Crosswalk Engine Router (`/crosswalk`)**: Exposed the full `dartfx-crosswalk` engine as first-class API endpoints:
+  - `GET /crosswalk/specs` — registered specs, versions, profiles, readers, writers, and bridges.
+  - `POST /crosswalk/detect` — auto-detect specification, version, and profile from uploaded metadata.
+  - `POST /crosswalk/convert` — stateless conversion across all supported specifications (including `ddi-l@3.3 <-> 4.0` version bridging) with `X-Crosswalk-*` fidelity and warning headers.
+  - `GET /crosswalk/assess` & `POST /crosswalk/assess` — static schema-level and instance-level compatibility reports (`json`, `markdown`).
+  - `GET /crosswalk/matrix` — pairwise compatibility matrices (`json`, `markdown`, `csv`, `latex`) and SSSOM TSV (`sssom`).
+  - `GET /crosswalk/report` — in-depth Property × Standard coverage report (interactive offline HTML Crosswalk Explorer by default, plus `json`, `markdown`, `csv`) with `?domains=` and `?tier=` filters; linked from the Developer Portal landing page.
+- **DDI-Lifecycle (`4.0` & `3.3`) Dataset Endpoints**: Added `GET .../ddi/lifecycle?version=4.0|3.3` (returning `4.0` JSON or `3.3` multi-namespace XML) across `/datasets/{uri}`, `/nada/{host}/{idno}`, and `/socrata/{host}/{dataset_id}`.
+- **FAIRSchema Dataset Endpoints**: Added `GET .../fairschema` (`fairschema@1.0` JSON) across `/datasets/{uri}`, `/nada/{host}/{idno}`, and `/socrata/{host}/{dataset_id}`.
+- **Socrata Croissant 1.1**: Upgraded `SocrataAdapter.get_croissant()` to generate MLCommons Croissant `1.1` via `CrosswalkEngine` and exposed `?croissant_version=1.1|1.0` on `/socrata/{host}/{dataset_id}/croissant`.
+- **Tests**: Added `tests/test_crosswalk_router.py` covering all `/crosswalk/*` endpoints and the new Socrata/NADA `/ddi/lifecycle`, `/fairschema`, and Croissant 1.1 routes.
+
+### Changed
+- Aligned default DCAT profile to `ap-hvd` (DCAT-AP HVD 3.0.0) and default DDI-Codebook version to `2.6` across adapters and routers.
+
 ## [0.4.0] - 2026-12-06
 
 ### Changed

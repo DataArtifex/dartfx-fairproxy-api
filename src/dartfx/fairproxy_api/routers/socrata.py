@@ -193,6 +193,10 @@ async def get_croissant(
     include_computed: bool = False,
     include_codes: bool = True,
     max_codes: int = 100,
+    croissant_version: Annotated[
+        str,
+        Query(description="MLCommons Croissant specification version: '1.1' (default) or '1.0'."),
+    ] = "1.1",
 ) -> Response:
     """MLCommons Croissant metadata for this dataset."""
     rdf_format, mimetype = get_rdf_format(request)
@@ -206,6 +210,7 @@ async def get_croissant(
         include_computed=include_computed,
         include_codes=include_codes,
         max_codes=max_codes,
+        croissant_version=croissant_version,
     )
     return Response(content=json.dumps(croissant_dict, default=str), media_type=mimetype)
 
@@ -217,10 +222,10 @@ async def get_dcat(
     request: Request,
     profile: Annotated[
         str,
-        Query(description="DCAT application profile: 'us' (default, DCAT-US 3.0), 'w3c', 'ap', or 'ap-hvd'."),
-    ] = "us",
+        Query(description="DCAT application profile: 'ap-hvd' (default, DCAT-AP HVD), 'ap', 'us', or 'w3c'."),
+    ] = "ap-hvd",
 ) -> Response:
-    """W3C DCAT metadata for this dataset (supports us, w3c, ap, ap-hvd profiles)."""
+    """W3C DCAT metadata for this dataset (supports ap-hvd, ap, us, w3c profiles)."""
     adapter = get_socrata_adapter(host, dataset_id)
     graph = await adapter.get_dcat_graph(profile=profile)
     rdf_format, mimetype = get_rdf_format(request)
@@ -246,7 +251,7 @@ async def get_ddi_codebook(
     dataset_id: str,
     pretty: bool = False,
     category_count_threshold: int = 500,
-    codebook_version: str = "2.5",
+    codebook_version: str = "2.6",
 ) -> Response:
     """DDI Codebook XML metadata for this dataset."""
     adapter = get_socrata_adapter(host, dataset_id)
@@ -256,6 +261,36 @@ async def get_ddi_codebook(
         codebook_version=codebook_version,
     )
     return Response(content=xml_content, media_type="application/xml")
+
+
+@router.get("/{host}/{dataset_id}/ddi/lifecycle")
+async def get_ddi_lifecycle(
+    host: str,
+    dataset_id: str,
+    version: Annotated[
+        str,
+        Query(description="DDI-Lifecycle version: '4.0' (default, JSON) or '3.3' (multi-namespace XML)."),
+    ] = "4.0",
+) -> Response:
+    """DDI-Lifecycle metadata for this dataset (4.0 JSON or 3.3 multi-namespace XML)."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    content, media_type = await adapter.get_ddi_lifecycle(version=version)
+    return Response(content=content, media_type=media_type)
+
+
+@router.get("/{host}/{dataset_id}/fairschema")
+async def get_fairschema(
+    host: str,
+    dataset_id: str,
+    file_id: Annotated[
+        str | None,
+        Query(description="Optional data file identifier."),
+    ] = None,
+) -> Response:
+    """FAIRSchema JSON metadata (DataSchema / FileSchema) for this dataset."""
+    adapter = get_socrata_adapter(host, dataset_id)
+    fairschema_dict = await adapter.get_fairschema(file_id=file_id)
+    return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 
 @router.get("/{host}/{dataset_id}/fair-metadata")

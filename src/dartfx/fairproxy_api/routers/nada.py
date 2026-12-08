@@ -84,8 +84,8 @@ async def get_catalog_dcat(
     request: Request,
     profile: Annotated[
         str,
-        Query(description="DCAT application profile: 'us' (default, DCAT-US 3.0), 'w3c', 'ap', or 'ap-hvd'."),
-    ] = "us",
+        Query(description="DCAT application profile: 'ap-hvd' (default, DCAT-AP HVD), 'ap', 'us', or 'w3c'."),
+    ] = "ap-hvd",
 ) -> Response:
     """W3C DCAT catalog-level metadata for a NADA repository."""
     server = get_nada_server(host)
@@ -125,6 +125,21 @@ async def get_ddi_codebook(host: str, idno: str, pretty: bool = False) -> Respon
     adapter = get_nada_adapter(host, idno)
     xml_content = await adapter.get_ddi_codebook_xml(pretty=pretty)
     return Response(content=xml_content, media_type="application/xml")
+
+
+@router.get("/{host}/{idno:path}/ddi/lifecycle")
+async def get_ddi_lifecycle(
+    host: str,
+    idno: str,
+    version: Annotated[
+        str,
+        Query(description="DDI-Lifecycle version: '4.0' (default, JSON) or '3.3' (multi-namespace XML)."),
+    ] = "4.0",
+) -> Response:
+    """DDI-Lifecycle metadata for this NADA study (4.0 JSON or 3.3 multi-namespace XML)."""
+    adapter = get_nada_adapter(host, idno)
+    content, media_type = await adapter.get_ddi_lifecycle(version=version)
+    return Response(content=content, media_type=media_type)
 
 
 @router.get("/{host}/{idno:path}/cdif/discovery")
@@ -282,14 +297,29 @@ async def get_dcat(
     request: Request,
     profile: Annotated[
         str,
-        Query(description="DCAT application profile: 'us' (default, DCAT-US 3.0), 'w3c', 'ap', or 'ap-hvd'."),
-    ] = "us",
+        Query(description="DCAT application profile: 'ap-hvd' (default, DCAT-AP HVD), 'ap', 'us', or 'w3c'."),
+    ] = "ap-hvd",
 ) -> Response:
     """W3C DCAT metadata for this NADA study."""
     adapter = get_nada_adapter(host, idno)
     graph = await adapter.get_dcat_graph(profile=profile)
     rdf_format, mimetype = get_rdf_format(request)
     return Response(content=graph.serialize(format=rdf_format, indent=4), media_type=mimetype)
+
+
+@router.get("/{host}/{idno:path}/fairschema")
+async def get_fairschema(
+    host: str,
+    idno: str,
+    file_id: Annotated[
+        str | None,
+        Query(description="Optional data file identifier (for multi-file studies)."),
+    ] = None,
+) -> Response:
+    """FAIRSchema JSON metadata (DataSchema / FileSchema) for this NADA study."""
+    adapter = get_nada_adapter(host, idno)
+    fairschema_dict = await adapter.get_fairschema(file_id=file_id)
+    return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 
 @router.get("/{host}/{idno:path}/fair-metadata")

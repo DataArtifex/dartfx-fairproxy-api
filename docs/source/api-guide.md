@@ -4,11 +4,12 @@ This guide covers the routing model, content negotiation, metadata profiles, and
 
 ## Route Structure
 
-`fairproxy-api` exposes four top-level route groups:
+`fairproxy-api` exposes five top-level route groups:
 
 | Prefix | Purpose |
 | :--- | :--- |
 | `/status`, `/` | Health/version check (`/status`) and interactive Developer Portal (`/`). |
+| `/crosswalk/...` | **Crosswalk Engine routes** — stateless spec detection (`/detect`), conversion (`/convert`), static/instance compatibility assessment (`/assess`), pairwise matrices & SSSOM (`/matrix`), and interactive HTML Crosswalk Explorer (`/report`). |
 | `/servers/` | List all configured backend portals (`/servers/`) or fetch one by ID (`/servers/{server_id}`). |
 | `/datasets/{uri:path}/...` | **Unified FAIR URI routes** — platform-agnostic endpoints accepting URNs such as `socrata:data.sfgov.org:wg3w-h783` or `nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M`. |
 | `/socrata/{host}/...` | **Socrata-native routes** — direct host/ID routes, catalog search (`/socrata/{host}/search`), portal profile (`/socrata/{host}/profile`), and views proxy. |
@@ -94,9 +95,11 @@ All RDF-capable endpoints (`cdif`, `cdif/{profile}`, `dcat`, `ddi/cdif`, and `se
 
 | Endpoint | Key Query Parameters | Notes |
 | :--- | :--- | :--- |
-| `GET .../dcat` | `profile`: `us` *(default, DCAT-US 3.0)*, `w3c`, `ap`, `ap-hvd` | Returns RDF in negotiated format. |
-| `GET .../croissant` | `include_computed` (`false`), `include_codes` (`true`), `max_codes` (`100`), `source` (`ddi`\|`native`\|`auto`, NADA), `files`, `max_variables` | JSON-LD only; tabular/microdata datasets only (`422` otherwise). |
-| `GET .../ddi/codebook` | `pretty` (`false`), `category_count_threshold` (`500`), `codebook_version` (`2.5`) | Returns `application/xml`; tabular/microdata only (`422` otherwise). |
+| `GET .../dcat` | `profile`: `ap-hvd` *(default, DCAT-AP HVD)*, `ap`, `us`, `w3c` | Returns RDF in negotiated format. |
+| `GET .../croissant` | `croissant_version` (`1.1` default \| `1.0`), `include_computed` (`false`), `include_codes` (`true`), `max_codes` (`100`), `source` (`ddi`\|`native`\|`auto`, NADA), `files`, `max_variables` | JSON-LD only; tabular/microdata datasets only (`422` otherwise). |
+| `GET .../fairschema` | `file_id` *(optional)* | Returns FAIR Data JSON Schema (`fairschema@1.0`) JSON; tabular/microdata only (`422` otherwise). |
+| `GET .../ddi/codebook` | `pretty` (`false`), `category_count_threshold` (`500`), `codebook_version` (`2.6` default \| `2.5`) | Returns `application/xml`; tabular/microdata only (`422` otherwise). |
+| `GET .../ddi/lifecycle` | `version`: `4.0` *(default, JSON)* or `3.3` *(multi-namespace XML)* | Returns DDI-Lifecycle metadata via `dartfx-crosswalk` and `dartfx-ddi`; tabular/microdata only (`422` otherwise). |
 | `GET .../ddi/cdif` | `use_skos` (`true`), `files`, `max_variables`, `strict_limit` (`false`) + RDF `format` | Returns DDI-CDI RDF graph; tabular/microdata only (`422` otherwise, `413` on Socrata >100 vars or NADA when `strict_limit=true`). Emits `X-Fairproxy-*` truncation headers. |
 | `GET .../fair-metadata` | — | Returns resolved SKOS FAIR custom-field mappings as JSON. |
 | `GET .../syntax/{environment}` | `limit` (`5000`), `where`, `select`, `app_token` | Supports 13 environments (`python-polars`, `python-pandas`, `python-requests`, `r-socrata`, `duckdb`, `curl`, `javascript`, `jquery`, `soda-ruby`, `soda-dotnet`, `stata`, `sas`, `powershell`) and aliases (`py`, `pl`, `sql`, `js`, `bash`, etc.). |

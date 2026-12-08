@@ -306,8 +306,26 @@ class SocrataAdapter(DatasetProvider):
         max_codes: int = 100,
         croissant_version: str = "1.1",
     ) -> dict[str, Any]:
-        del croissant_version
         try:
+            if not getattr(self.dataset, "is_tabular", True):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Croissant generation requires a tabular dataset; '{self.dataset_id}' is not tabular.",
+                )
+            if croissant_version.startswith("1.1"):
+                from fairproxy_api.routers.crosswalk import get_crosswalk_engine
+
+                engine = get_crosswalk_engine()
+                res = engine.convert(
+                    self.dataset,
+                    source_spec="socrata@2.1",
+                    target_spec=f"croissant@{croissant_version}",
+                    include_computed=include_computed,
+                    include_codes=include_codes,
+                    max_codes=max_codes,
+                )
+                return cast(dict[str, Any], res.output)
+
             croissant = self.dataset.get_croissant(
                 include_computed=include_computed,
                 include_codes=include_codes,
@@ -325,7 +343,7 @@ class SocrataAdapter(DatasetProvider):
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating Croissant: {err}") from err
 
-    async def get_dcat_graph(self, profile: str = "us") -> Graph:
+    async def get_dcat_graph(self, profile: str = "ap-hvd") -> Graph:
         try:
             dcat_generator_class = _import_socrata_dcat_generator()
             generator = dcat_generator_class(self.dataset.server, profile=profile)
@@ -367,7 +385,7 @@ class SocrataAdapter(DatasetProvider):
         self,
         pretty: bool = False,
         category_count_threshold: int = 500,
-        codebook_version: str = "2.5",
+        codebook_version: str = "2.6",
     ) -> str:
         try:
             xml_content = self.dataset.get_ddi_codebook(
@@ -395,6 +413,54 @@ class SocrataAdapter(DatasetProvider):
             raise HTTPException(status_code=400, detail=str(err)) from err
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating DDI Codebook: {err}") from err
+
+    async def get_ddi_lifecycle(self, version: str = "4.0") -> tuple[str, str]:
+        try:
+            import json as _json
+
+            from fairproxy_api.routers.crosswalk import get_crosswalk_engine
+
+            xml_content = self.dataset.get_ddi_codebook()
+            engine = get_crosswalk_engine()
+            result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}")
+            output = result.output
+            if isinstance(output, str):
+                return output, "application/xml"
+            if hasattr(output, "model_dump_json"):
+                return str(output.model_dump_json(indent=2, by_alias=True, exclude_none=True)), "application/json"
+            return _json.dumps(output, indent=2, default=str), "application/json"
+        except HTTPException:
+            raise
+        except ValueError as err:
+            if _is_non_tabular_error(err):
+                raise HTTPException(status_code=422, detail=str(err)) from err
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except Exception as err:
+            raise HTTPException(status_code=500, detail=f"An error occurred generating DDI-Lifecycle: {err}") from err
+
+    async def get_fairschema(self, file_id: str | None = None) -> dict[str, Any]:
+        try:
+            if not getattr(self.dataset, "is_tabular", True):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"FAIRSchema generation requires a tabular dataset; '{self.dataset_id}' is not tabular.",
+                )
+            from fairproxy_api.routers.crosswalk import get_crosswalk_engine
+
+            engine = get_crosswalk_engine()
+            kwargs: dict[str, Any] = {"as_dict": True}
+            if file_id:
+                kwargs["file_id"] = file_id
+            result = engine.convert(self.dataset, source_spec="socrata@2.1", target_spec="fairschema", **kwargs)
+            return cast(dict[str, Any], result.output)
+        except HTTPException:
+            raise
+        except ValueError as err:
+            if _is_non_tabular_error(err):
+                raise HTTPException(status_code=422, detail=str(err)) from err
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except Exception as err:
+            raise HTTPException(status_code=500, detail=f"An error occurred generating FAIRSchema: {err}") from err
 
     async def get_fair_metadata(self) -> dict[str, list[dict[str, Any]]]:
         try:
@@ -465,7 +531,7 @@ class SocrataCatalogAdapter(CatalogProvider):
     def __init__(self, server: Any):
         self.server = server
 
-    async def get_dcat_graph(self, profile: str = "us") -> Graph:
+    async def get_dcat_graph(self, profile: str = "ap-hvd") -> Graph:
         try:
             dcat_generator_class = _import_socrata_dcat_generator()
             generator = dcat_generator_class(self.server, profile=profile)
