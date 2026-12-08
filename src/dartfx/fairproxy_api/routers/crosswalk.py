@@ -120,6 +120,20 @@ async def convert_metadata(
         bool,
         Query(description="Enforce strict compatibility (e.g. reject DDI 4.0-only fields for ddi-l@3.3)."),
     ] = False,
+    include_variables: Annotated[
+        bool,
+        Query(description="Include variable/field definitions in the converted output (default true)."),
+    ] = True,
+    max_variables: Annotated[
+        int | None,
+        Query(description="Optional maximum number of variables to emit."),
+    ] = None,
+    packaging: Annotated[
+        Literal["instance", "resource_package"],
+        Query(
+            description="DDI-Lifecycle packaging: 'instance' (DDIInstance + StudyUnit, default) or 'resource_package'."
+        ),
+    ] = "instance",
 ) -> Response:
     """Statelessly convert an uploaded metadata payload from one specification to another."""
     body = (await request.body()).decode("utf-8", errors="replace")
@@ -129,11 +143,14 @@ async def convert_metadata(
     engine = get_crosswalk_engine()
     try:
         tgt_ref = SpecRef.parse(to).resolved()
-        convert_kwargs: dict[str, Any] = {}
+        convert_kwargs: dict[str, Any] = {"include_variables": include_variables}
+        if max_variables is not None:
+            convert_kwargs["max_variables"] = max_variables
         if tgt_ref.spec == "cdif":
             convert_kwargs["format"] = rdf_format
         if tgt_ref.spec == "ddi-l":
             convert_kwargs["strict"] = strict
+            convert_kwargs["packaging"] = packaging
         result = engine.convert(
             body,
             source_spec=from_spec,

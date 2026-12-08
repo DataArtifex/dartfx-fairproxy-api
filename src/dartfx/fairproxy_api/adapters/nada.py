@@ -297,6 +297,7 @@ class NadaAdapter(DatasetProvider):
         files: list[str] | str | None = None,
         max_variables: int | None = None,
         croissant_version: str = "1.1",
+        include_variables: bool = True,
     ) -> dict[str, Any]:
         del include_computed
         self.last_allocation_stats = {}
@@ -311,6 +312,7 @@ class NadaAdapter(DatasetProvider):
                     files=file_list,
                     max_variables=max_variables,
                     croissant_version=croissant_version,
+                    include_variables=include_variables,
                 ),
             )
         except HTTPException:
@@ -333,6 +335,7 @@ class NadaAdapter(DatasetProvider):
         files: list[str] | str | None = None,
         max_variables: int | None = None,
         strict_limit: bool = False,
+        include_variables: bool = True,
     ) -> Graph:
         self.last_allocation_stats = {}
         try:
@@ -342,7 +345,7 @@ class NadaAdapter(DatasetProvider):
             )
             file_list = _parse_files_param(files)
 
-            if strict_limit:
+            if strict_limit and include_variables:
                 study_vars = self.study.variables
                 if file_list:
                     wanted = set(file_list)
@@ -365,6 +368,7 @@ class NadaAdapter(DatasetProvider):
                 use_skos=use_skos,
                 files=file_list,
                 max_variables=effective_limit,
+                include_variables=include_variables,
             )
             self.last_allocation_stats = stats
             return cast(Graph, graph)
@@ -378,17 +382,32 @@ class NadaAdapter(DatasetProvider):
         pretty: bool = False,
         category_count_threshold: int = 500,
         codebook_version: str = "2.6",
+        include_variables: bool = True,
+        max_variables: int | None = None,
     ) -> str:
         del category_count_threshold, codebook_version
         self.last_allocation_stats = {}
         try:
-            return cast(str, self.study.get_ddi_codebook(pretty=pretty))
+            return cast(
+                str,
+                self.study.get_ddi_codebook(
+                    pretty=pretty,
+                    include_variables=include_variables,
+                    max_variables=max_variables,
+                ),
+            )
         except HTTPException:
             raise
         except Exception as err:
             raise _handle_nada_error(err, "retrieving DDI Codebook XML") from err
 
-    async def get_ddi_lifecycle(self, version: str = "4.0") -> tuple[str, str]:
+    async def get_ddi_lifecycle(
+        self,
+        version: str = "4.0",
+        packaging: str = "instance",
+        include_variables: bool = True,
+        max_variables: int | None = None,
+    ) -> tuple[str, str]:
         self.last_allocation_stats = {}
         try:
             import json as _json
@@ -397,7 +416,13 @@ class NadaAdapter(DatasetProvider):
 
             xml_content = self.study.get_ddi_codebook()
             engine = get_crosswalk_engine()
-            result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}")
+            convert_kwargs: dict[str, Any] = {
+                "packaging": packaging,
+                "include_variables": include_variables,
+            }
+            if max_variables is not None:
+                convert_kwargs["max_variables"] = max_variables
+            result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}", **convert_kwargs)
             output = result.output
             if isinstance(output, str):
                 return output, "application/xml"
@@ -409,16 +434,23 @@ class NadaAdapter(DatasetProvider):
         except Exception as err:
             raise _handle_nada_error(err, "generating DDI-Lifecycle") from err
 
-    async def get_fairschema(self, file_id: str | None = None) -> dict[str, Any]:
+    async def get_fairschema(
+        self,
+        file_id: str | None = None,
+        include_variables: bool = True,
+        max_variables: int | None = None,
+    ) -> dict[str, Any]:
         self.last_allocation_stats = {}
         try:
             from fairproxy_api.routers.crosswalk import get_crosswalk_engine
 
             xml_content = self.study.get_ddi_codebook()
             engine = get_crosswalk_engine()
-            kwargs: dict[str, Any] = {"as_dict": True}
+            kwargs: dict[str, Any] = {"as_dict": True, "include_variables": include_variables}
             if file_id:
                 kwargs["file_id"] = file_id
+            if max_variables is not None:
+                kwargs["max_variables"] = max_variables
             result = engine.convert(xml_content, source_spec="ddi-c", target_spec="fairschema", **kwargs)
             return cast(dict[str, Any], result.output)
         except HTTPException:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
@@ -103,6 +103,7 @@ async def get_ddi_cdif(
     request: Request,
     use_skos: bool = True,
     files: str | None = None,
+    include_variables: bool = True,
     max_variables: int | None = None,
     strict_limit: bool = False,
 ) -> Response:
@@ -113,6 +114,7 @@ async def get_ddi_cdif(
         files=files,
         max_variables=max_variables,
         strict_limit=strict_limit,
+        include_variables=include_variables,
     )
     rdf_format, mimetype = get_rdf_format(request)
     headers = build_truncation_headers(adapter.last_allocation_stats)
@@ -120,10 +122,20 @@ async def get_ddi_cdif(
 
 
 @router.get("/{host}/{idno:path}/ddi/codebook")
-async def get_ddi_codebook(host: str, idno: str, pretty: bool = False) -> Response:
+async def get_ddi_codebook(
+    host: str,
+    idno: str,
+    pretty: bool = False,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+) -> Response:
     """DDI-Codebook XML metadata for this NADA study."""
     adapter = get_nada_adapter(host, idno)
-    xml_content = await adapter.get_ddi_codebook_xml(pretty=pretty)
+    xml_content = await adapter.get_ddi_codebook_xml(
+        pretty=pretty,
+        include_variables=include_variables,
+        max_variables=max_variables,
+    )
     return Response(content=xml_content, media_type="application/xml")
 
 
@@ -135,10 +147,23 @@ async def get_ddi_lifecycle(
         str,
         Query(description="DDI-Lifecycle version: '4.0' (default, JSON) or '3.3' (multi-namespace XML)."),
     ] = "4.0",
+    packaging: Annotated[
+        Literal["instance", "resource_package"],
+        Query(
+            description="DDI-Lifecycle packaging: 'instance' (DDIInstance + StudyUnit, default) or 'resource_package'."
+        ),
+    ] = "instance",
+    include_variables: bool = True,
+    max_variables: int | None = None,
 ) -> Response:
     """DDI-Lifecycle metadata for this NADA study (4.0 JSON or 3.3 multi-namespace XML)."""
     adapter = get_nada_adapter(host, idno)
-    content, media_type = await adapter.get_ddi_lifecycle(version=version)
+    content, media_type = await adapter.get_ddi_lifecycle(
+        version=version,
+        packaging=packaging,
+        include_variables=include_variables,
+        max_variables=max_variables,
+    )
     return Response(content=content, media_type=media_type)
 
 
@@ -265,6 +290,7 @@ async def get_croissant(
     include_codes: bool = True,
     max_codes: int = 100,
     files: str | None = None,
+    include_variables: bool = True,
     max_variables: int | None = None,
     croissant_version: Annotated[
         str,
@@ -286,6 +312,7 @@ async def get_croissant(
         files=files,
         max_variables=max_variables,
         croissant_version=croissant_version,
+        include_variables=include_variables,
     )
     return Response(content=json.dumps(croissant_dict, default=str), media_type=mimetype)
 
@@ -315,10 +342,16 @@ async def get_fairschema(
         str | None,
         Query(description="Optional data file identifier (for multi-file studies)."),
     ] = None,
+    include_variables: bool = True,
+    max_variables: int | None = None,
 ) -> Response:
     """FAIRSchema JSON metadata (DataSchema / FileSchema) for this NADA study."""
     adapter = get_nada_adapter(host, idno)
-    fairschema_dict = await adapter.get_fairschema(file_id=file_id)
+    fairschema_dict = await adapter.get_fairschema(
+        file_id=file_id,
+        include_variables=include_variables,
+        max_variables=max_variables,
+    )
     return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 

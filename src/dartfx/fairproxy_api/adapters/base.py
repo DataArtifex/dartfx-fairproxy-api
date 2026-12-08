@@ -51,6 +51,8 @@ class DatasetProvider(ABC):
         include_codes: bool = True,
         max_codes: int = 100,
         croissant_version: str = "1.1",
+        include_variables: bool = True,
+        max_variables: int | None = None,
     ) -> dict[str, Any]:
         """Return the MLCommons Croissant metadata as a dictionary."""
         pass
@@ -61,7 +63,11 @@ class DatasetProvider(ABC):
         pass
 
     @abstractmethod
-    async def get_ddi_cdif_graph(self, use_skos: bool = True) -> Graph:
+    async def get_ddi_cdif_graph(
+        self,
+        use_skos: bool = True,
+        include_variables: bool = True,
+    ) -> Graph:
         """Return DDI-CDI metadata following the DDI profile recommended by CDIF as an rdflib Graph."""
         pass
 
@@ -71,17 +77,30 @@ class DatasetProvider(ABC):
         pretty: bool = False,
         category_count_threshold: int = 500,
         codebook_version: str = "2.6",
+        include_variables: bool = True,
+        max_variables: int | None = None,
     ) -> str:
         """Return the DDI Codebook metadata as raw XML."""
         pass
 
     @abstractmethod
-    async def get_ddi_lifecycle(self, version: str = "4.0") -> tuple[str, str]:
+    async def get_ddi_lifecycle(
+        self,
+        version: str = "4.0",
+        packaging: str = "instance",
+        include_variables: bool = True,
+        max_variables: int | None = None,
+    ) -> tuple[str, str]:
         """Return DDI-Lifecycle metadata (4.0 JSON or 3.3 multi-namespace XML) and its media type."""
         pass
 
     @abstractmethod
-    async def get_fairschema(self, file_id: str | None = None) -> dict[str, Any]:
+    async def get_fairschema(
+        self,
+        file_id: str | None = None,
+        include_variables: bool = True,
+        max_variables: int | None = None,
+    ) -> dict[str, Any]:
         """Return FAIR Data JSON Schema (fairschema@1.0) metadata as a dictionary."""
         pass
 

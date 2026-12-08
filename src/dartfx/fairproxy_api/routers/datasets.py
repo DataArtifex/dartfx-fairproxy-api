@@ -1,5 +1,5 @@
 import json
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
@@ -40,11 +40,12 @@ async def get_ddi_cdif(
     adapter: Annotated[DatasetProvider, Depends(get_dataset_adapter)],
     use_skos: bool = True,
     files: str | None = None,
+    include_variables: bool = True,
     max_variables: int | None = None,
     strict_limit: bool = False,
 ) -> Response:
     """DDI-CDI metadata following the DDI profile recommended by CDIF (generated via DDI Codebook)."""
-    kwargs: dict[str, Any] = {"use_skos": use_skos}
+    kwargs: dict[str, Any] = {"use_skos": use_skos, "include_variables": include_variables}
     if files is not None:
         kwargs["files"] = files
     if max_variables is not None:
@@ -64,12 +65,16 @@ async def get_ddi_codebook(
     pretty: bool = False,
     category_count_threshold: int = 500,
     codebook_version: str = "2.6",
+    include_variables: bool = True,
+    max_variables: int | None = None,
 ) -> Response:
     """DDI Codebook XML metadata for this dataset."""
     xml_content = await adapter.get_ddi_codebook_xml(
         pretty=pretty,
         category_count_threshold=category_count_threshold,
         codebook_version=codebook_version,
+        include_variables=include_variables,
+        max_variables=max_variables,
     )
     return Response(content=xml_content, media_type="application/xml")
 
@@ -81,9 +86,22 @@ async def get_ddi_lifecycle(
         str,
         Query(description="DDI-Lifecycle version: '4.0' (default, JSON) or '3.3' (multi-namespace XML)."),
     ] = "4.0",
+    packaging: Annotated[
+        Literal["instance", "resource_package"],
+        Query(
+            description="DDI-Lifecycle packaging: 'instance' (DDIInstance + StudyUnit, default) or 'resource_package'."
+        ),
+    ] = "instance",
+    include_variables: bool = True,
+    max_variables: int | None = None,
 ) -> Response:
     """DDI-Lifecycle metadata for this dataset (4.0 JSON or 3.3 multi-namespace XML)."""
-    content, media_type = await adapter.get_ddi_lifecycle(version=version)
+    content, media_type = await adapter.get_ddi_lifecycle(
+        version=version,
+        packaging=packaging,
+        include_variables=include_variables,
+        max_variables=max_variables,
+    )
     return Response(content=content, media_type=media_type)
 
 
@@ -223,6 +241,7 @@ async def get_croissant(
     max_codes: int = 100,
     source: str | None = None,
     files: str | None = None,
+    include_variables: bool = True,
     max_variables: int | None = None,
     croissant_version: str = "1.1",
 ) -> Response:
@@ -240,6 +259,7 @@ async def get_croissant(
         "include_codes": include_codes,
         "max_codes": max_codes,
         "croissant_version": croissant_version,
+        "include_variables": include_variables,
     }
     if source is not None:
         kwargs["source"] = source
@@ -277,9 +297,15 @@ async def get_fairschema(
         str | None,
         Query(description="Optional data file identifier (for multi-file studies)."),
     ] = None,
+    include_variables: bool = True,
+    max_variables: int | None = None,
 ) -> Response:
     """FAIRSchema JSON metadata (DataSchema / FileSchema) for this dataset."""
-    fairschema_dict = await adapter.get_fairschema(file_id=file_id)
+    fairschema_dict = await adapter.get_fairschema(
+        file_id=file_id,
+        include_variables=include_variables,
+        max_variables=max_variables,
+    )
     return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 

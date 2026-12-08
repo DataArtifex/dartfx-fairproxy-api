@@ -305,6 +305,8 @@ class SocrataAdapter(DatasetProvider):
         include_codes: bool = True,
         max_codes: int = 100,
         croissant_version: str = "1.1",
+        include_variables: bool = True,
+        max_variables: int | None = None,
     ) -> dict[str, Any]:
         try:
             if not getattr(self.dataset, "is_tabular", True):
@@ -316,13 +318,19 @@ class SocrataAdapter(DatasetProvider):
                 from fairproxy_api.routers.crosswalk import get_crosswalk_engine
 
                 engine = get_crosswalk_engine()
+                convert_kwargs: dict[str, Any] = {
+                    "include_computed": include_computed,
+                    "include_codes": include_codes,
+                    "max_codes": max_codes,
+                    "include_variables": include_variables,
+                }
+                if max_variables is not None:
+                    convert_kwargs["max_variables"] = max_variables
                 res = engine.convert(
                     self.dataset,
                     source_spec="socrata@2.1",
                     target_spec=f"croissant@{croissant_version}",
-                    include_computed=include_computed,
-                    include_codes=include_codes,
-                    max_codes=max_codes,
+                    **convert_kwargs,
                 )
                 return cast(dict[str, Any], res.output)
 
@@ -330,6 +338,8 @@ class SocrataAdapter(DatasetProvider):
                 include_computed=include_computed,
                 include_codes=include_codes,
                 max_codes=max_codes,
+                include_variables=include_variables,
+                max_variables=max_variables,
             )
             if croissant is None:
                 raise HTTPException(status_code=500, detail="Failed to generate Croissant metadata.")
@@ -356,9 +366,14 @@ class SocrataAdapter(DatasetProvider):
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating DCAT: {err}") from err
 
-    async def get_ddi_cdif_graph(self, use_skos: bool = True, cdif_variable_count_limit: int = 100) -> Graph:
+    async def get_ddi_cdif_graph(
+        self,
+        use_skos: bool = True,
+        cdif_variable_count_limit: int = 100,
+        include_variables: bool = True,
+    ) -> Graph:
         try:
-            if len(self.dataset.variables) > cdif_variable_count_limit:
+            if include_variables and len(self.dataset.variables) > cdif_variable_count_limit:
                 raise HTTPException(
                     status_code=413,
                     detail=(
@@ -367,11 +382,11 @@ class SocrataAdapter(DatasetProvider):
                     ),
                 )
 
-            xml_content = self.dataset.get_ddi_codebook()
+            xml_content = self.dataset.get_ddi_codebook(include_variables=include_variables)
             loadxmlstring = _import_loadxmlstring()
             codebook_to_cdif_graph = _import_codebook_to_cdif_graph()
             codebook = loadxmlstring(xml_content)
-            return cast(Graph, codebook_to_cdif_graph(codebook, use_skos=use_skos))
+            return cast(Graph, codebook_to_cdif_graph(codebook, use_skos=use_skos, include_variables=include_variables))
         except HTTPException:
             raise
         except ValueError as err:
@@ -386,11 +401,15 @@ class SocrataAdapter(DatasetProvider):
         pretty: bool = False,
         category_count_threshold: int = 500,
         codebook_version: str = "2.6",
+        include_variables: bool = True,
+        max_variables: int | None = None,
     ) -> str:
         try:
             xml_content = self.dataset.get_ddi_codebook(
                 category_count_threshold=category_count_threshold,
                 codebook_version=codebook_version,
+                include_variables=include_variables,
+                max_variables=max_variables,
             )
             if not xml_content:
                 raise HTTPException(status_code=500, detail="DDI Codebook XML is empty.")
@@ -414,7 +433,13 @@ class SocrataAdapter(DatasetProvider):
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating DDI Codebook: {err}") from err
 
-    async def get_ddi_lifecycle(self, version: str = "4.0") -> tuple[str, str]:
+    async def get_ddi_lifecycle(
+        self,
+        version: str = "4.0",
+        packaging: str = "instance",
+        include_variables: bool = True,
+        max_variables: int | None = None,
+    ) -> tuple[str, str]:
         try:
             import json as _json
 
@@ -422,7 +447,13 @@ class SocrataAdapter(DatasetProvider):
 
             xml_content = self.dataset.get_ddi_codebook()
             engine = get_crosswalk_engine()
-            result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}")
+            convert_kwargs: dict[str, Any] = {
+                "packaging": packaging,
+                "include_variables": include_variables,
+            }
+            if max_variables is not None:
+                convert_kwargs["max_variables"] = max_variables
+            result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}", **convert_kwargs)
             output = result.output
             if isinstance(output, str):
                 return output, "application/xml"
@@ -438,7 +469,12 @@ class SocrataAdapter(DatasetProvider):
         except Exception as err:
             raise HTTPException(status_code=500, detail=f"An error occurred generating DDI-Lifecycle: {err}") from err
 
-    async def get_fairschema(self, file_id: str | None = None) -> dict[str, Any]:
+    async def get_fairschema(
+        self,
+        file_id: str | None = None,
+        include_variables: bool = True,
+        max_variables: int | None = None,
+    ) -> dict[str, Any]:
         try:
             if not getattr(self.dataset, "is_tabular", True):
                 raise HTTPException(
@@ -448,9 +484,11 @@ class SocrataAdapter(DatasetProvider):
             from fairproxy_api.routers.crosswalk import get_crosswalk_engine
 
             engine = get_crosswalk_engine()
-            kwargs: dict[str, Any] = {"as_dict": True}
+            kwargs: dict[str, Any] = {"as_dict": True, "include_variables": include_variables}
             if file_id:
                 kwargs["file_id"] = file_id
+            if max_variables is not None:
+                kwargs["max_variables"] = max_variables
             result = engine.convert(self.dataset, source_spec="socrata@2.1", target_spec="fairschema", **kwargs)
             return cast(dict[str, Any], result.output)
         except HTTPException:

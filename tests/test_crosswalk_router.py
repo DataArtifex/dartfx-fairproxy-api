@@ -268,3 +268,76 @@ def test_nada_new_endpoints_fairschema_and_ddil() -> None:
         assert res_l33.status_code == 200
         assert "application/xml" in res_l33.headers["content-type"]
         assert "ddi:instance:3_3" in res_l33.text
+
+
+def test_include_variables_max_variables_and_ddil_packaging_across_endpoints() -> None:
+    # 1. /crosswalk/convert options
+    res_cr = client.post(
+        "/crosswalk/convert?to=croissant@1.1&include_variables=false",
+        content=SAMPLE_DDI_C_XML,
+        headers={"Content-Type": "application/xml"},
+    )
+    assert res_cr.status_code == 200
+    assert not res_cr.json().get("recordSet")
+
+    res_fs = client.post(
+        "/crosswalk/convert?to=fairschema&include_variables=false",
+        content=SAMPLE_DDI_C_XML,
+        headers={"Content-Type": "application/xml"},
+    )
+    assert res_fs.status_code == 200
+    assert res_fs.json()["properties"] == {}
+
+    res_l33_rp = client.post(
+        "/crosswalk/convert?to=ddi-l@3.3&packaging=resource_package",
+        content=SAMPLE_DDI_C_XML,
+        headers={"Content-Type": "application/xml"},
+    )
+    assert res_l33_rp.status_code == 200
+    assert "ResourcePackage" in res_l33_rp.text
+    assert "StudyUnit" not in res_l33_rp.text
+
+    res_l33_no_vars = client.post(
+        "/crosswalk/convert?to=ddi-l@3.3&include_variables=false",
+        content=SAMPLE_DDI_C_XML,
+        headers={"Content-Type": "application/xml"},
+    )
+    assert res_l33_no_vars.status_code == 200
+    assert "LogicalProduct" not in res_l33_no_vars.text
+
+    # 2. Socrata dataset endpoints
+    socrata_server = _make_socrata_mock_server()
+    get_socrata_server.cache_clear()
+    with patch("fairproxy_api.adapters.socrata.create_socrata_server", return_value=socrata_server):
+        res_s_cb = client.get("/socrata/data.sfgov.org/abcd-1234/ddi/codebook?include_variables=false")
+        assert res_s_cb.status_code == 200
+        assert "<dataDscr>" not in res_s_cb.text
+
+        res_s_cr = client.get("/socrata/data.sfgov.org/abcd-1234/croissant?include_variables=false")
+        assert res_s_cr.status_code == 200
+        assert not res_s_cr.json().get("recordSet")
+
+        res_s_fs = client.get("/socrata/data.sfgov.org/abcd-1234/fairschema?include_variables=false")
+        assert res_s_fs.status_code == 200
+        assert res_s_fs.json()["properties"] == {}
+
+        res_s_l33_rp = client.get(
+            "/datasets/urn:socrata:data.sfgov.org:abcd-1234/ddi/lifecycle?version=3.3&packaging=resource_package"
+        )
+        assert res_s_l33_rp.status_code == 200
+        assert "ResourcePackage" in res_s_l33_rp.text
+
+    # 3. NADA dataset endpoints
+    nada_server = _build_mock_nada_server()
+    get_nada_server.cache_clear()
+    with patch("fairproxy_api.adapters.nada.create_nada_server", return_value=nada_server):
+        res_n_cb = client.get("/nada/microdata.worldbank.org/AFG_2021_WBCS_v01_M/ddi/codebook?include_variables=false")
+        assert res_n_cb.status_code == 200
+        assert "dataDscr" not in res_n_cb.text
+
+        res_n_l33_rp = client.get(
+            "/nada/microdata.worldbank.org/AFG_2021_WBCS_v01_M/ddi/lifecycle?version=3.3&packaging=resource_package&include_variables=false"
+        )
+        assert res_n_l33_rp.status_code == 200
+        assert "ResourcePackage" in res_n_l33_rp.text
+        assert "LogicalProduct" not in res_n_l33_rp.text
