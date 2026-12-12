@@ -11,7 +11,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.txt)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
-**This project is in its early development stages. Stability is not guaranteed, and documentation is limited. We welcome your feedback and contributions.**
+> [!WARNING]
+> **Prototype Status:** `fairproxy-api` is an active prototype intended for **evaluation and testing purposes only**. Do not use it in production workloads — endpoints, schemas, stability, and availability may change without notice.
 
 ## Overview
 

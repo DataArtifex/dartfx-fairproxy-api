@@ -1,5 +1,7 @@
 # FAIRification Proxy API (`fairproxy-api`)
 
+> **Warning — Prototype Status:** `fairproxy-api` is an active prototype intended for **evaluation and testing purposes only**. Do not use it in production workloads — endpoints, schemas, and availability may change without notice.
+
 The `fairproxy-api` is a FastAPI service designed to expose FAIR-oriented metadata (such as CDIF 2.0 profiles, DCAT, MLCommons Croissant, DDI Codebook, and DDI-CDI graphs) and native payloads for heterogeneous data platforms behind a single unified API surface.
 
 Currently, it provides full support for **Socrata** (Tyler Technologies Data & Insights), **IHSN NADA**, and **Dataverse** repositories (with optional `X-Dataverse-key` header forwarding). **MTNA Rich Data Services (RDS)** and **U.S. Census** integrations are currently disabled.

@@ -215,6 +215,14 @@ def test_crosswalk_report_formats_and_landing_link() -> None:
     assert res_home.status_code == 200
     assert "crosswalk/report" in res_home.text
 
+    # Default HTML explorer includes all versions/profiles with defaults enabled & secondary toggles
+    res_all_html = client.get("/crosswalk/report")
+    assert res_all_html.status_code == 200
+    assert "default_specs" in res_all_html.text
+    assert "secondary-spec-pills" in res_all_html.text
+    assert "ddi-l@3.3" in res_all_html.text
+    assert "dcat@3.0:us" in res_all_html.text
+
 
 def test_socrata_new_endpoints_croissant_11_fairschema_and_ddil() -> None:
     server = _make_socrata_mock_server()

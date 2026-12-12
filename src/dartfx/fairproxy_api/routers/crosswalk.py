@@ -352,9 +352,12 @@ async def get_crosswalk_report(
     domain_list: list[str] | None = [d.strip() for d in domains.split(",") if d.strip()] if domains else None
 
     try:
+        use_all_versions = all_versions or (fmt == "html" and spec_list is None)
+        use_all_profiles = fmt == "html" and spec_list is None
         rep = engine.generate_report(
             spec_list,  # type: ignore[arg-type]
-            include_all_versions=all_versions,
+            include_all_versions=use_all_versions,
+            include_all_profiles=use_all_profiles,
             domains=domain_list,
             tier=tier,
         )

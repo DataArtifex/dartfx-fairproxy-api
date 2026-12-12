@@ -1,5 +1,7 @@
 # Quickstart
 
+> **Warning — Prototype Status:** `fairproxy-api` is an active prototype intended for **evaluation and testing purposes only**. Do not use it in production workloads — endpoints, schemas, and availability may change without notice.
+
 ## Overview
 
 `fairproxy-api` exposes FAIR-oriented metadata and platform-native payloads
