@@ -341,3 +341,14 @@ curl "http://127.0.0.1:8000/socrata/data.sfgov.org/wg3w-h783/native"
 ## Contributing
 
 Contributions are welcome! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines and information on how to get started.
+
+## Metadata Validation & Quality Assurance
+
+All metadata generators expose a `/validate` sub-endpoint returning a unified two-level [`dartfx.utils.validation.ValidationReport`](https://github.com/DataArtifex/dartfx-utils) (Level 1: `schema`, Level 2: `profile`) in JSON or Markdown (`?format=json|markdown` or `Accept: text/markdown`):
+
+- **Per-generator validation**: `GET /{prefix}/{generator}/validate` (for `dcat`, `cdif`, `cdif/discovery`, `cdif/data_description`, `cdif/{profile}`, `croissant`, `ddi/codebook`, `ddi/lifecycle`, `ddi/cdif`, `fairschema` across `/datasets/{uri}`, `/socrata/{host}/{dataset_id}`, and `/nada/{host}/{idno}`).
+- **Multi-standard validation**: `GET /{prefix}/validate?specs=dcat:ap-hvd,cdif,croissant` (runs concurrently with bounded semaphore).
+- **Stateless payload validation**: `POST /crosswalk/validate?spec=...&profile=...&format=json|markdown` (auto-detects spec when omitted; enforces `FAIRPROXY_MAX_VALIDATE_BYTES`, default `25 MiB` → HTTP `413`).
+- **Convert with validation headers**: `POST /crosswalk/convert?validate=true` attaches `X-Validation-*` summary headers without changing the metadata body.
+- **Heavy-load guardrails (hybrid mode)**: Default `mode=sync` never silently truncates; datasets exceeding `FAIRPROXY_VALIDATE_SYNC_MAX_VARS_SHACL` (`250`) or `FAIRPROXY_VALIDATE_SYNC_MAX_VARS` (`2000`) return HTTP `422` with explicit options (`?max_variables=`, `?include_variables=false`, `?include_shacl=false`, `?mode=async`, `?mode=auto`, `?force=true`).
+- **Async job polling**: `GET /validation/jobs/{job_id}` and `GET /validation/jobs/{job_id}/result?format=json|markdown` for HTTP `202` background jobs stored in SQLite WAL mode.

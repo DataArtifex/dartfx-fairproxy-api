@@ -90,3 +90,17 @@ For Socrata, both endpoints enrich output with SKOS FAIR custom fields; for IHSN
 - **[Markdown](https://commonmark.org/) (`/markdown`)**: Human-readable summary of dataset descriptions and visible variables — ideal for **LLM/RAG context injection, GitHub READMEs, or documentation portals**.
 - **Client Code Snippets (`/syntax/{environment}`)**: Ready-to-run data access scripts for 13 environments (`python-polars`, `python-pandas`, `python-requests`, `r-socrata`, `duckdb`, `curl`, `javascript`, `jquery`, `soda-ruby`, `soda-dotnet`, `stata`, `sas`, `powershell`) with optional `limit`, `where`, `select`, and `app_token` parameters — ideal for **onboarding data analysts and notebooks**.
 - **Native (`/native`)**: Unmodified platform-native JSON metadata payload — useful for **debugging or accessing vendor-specific fields**.
+
+## Standard Validation Support
+
+All exposed metadata standards support unified two-level validation (`schema` + `profile`) via `/validate`:
+
+| Standard | Endpoint Suffix | Level 1 (`schema`) | Level 2 (`profile`) |
+| :--- | :--- | :--- | :--- |
+| **DCAT** | `/dcat/validate` | RDF + bundled SHACL (`w3c`, `ap`, `ap-hvd`, `us`) | SPARQL integrity + HVD/rights/coverage rules |
+| **CDIF 2.0** | `/cdif/validate`, `/cdif/{profile}/validate` | Pydantic (`load_cdif`) + JSON-LD structure | `validate_conformance()` + profile QA rules |
+| **Croissant** | `/croissant/validate` | `mlcroissant` errors & warnings + offline JSON-LD expansion | Default & `rai` profile rules |
+| **DDI-Codebook** | `/ddi/codebook/validate` | XML-to-Pydantic + NCName IDs (no XSD) | YAML profiles (`recommended`, `cessda`, `ddi-lite`, `cdif`, `schema`) |
+| **DDI-Lifecycle** | `/ddi/lifecycle/validate` | Pydantic (`4.0` JSON / `3.3` XML, no XSD) | Agency/ID/version integrity + DDI 3.3 compatibility |
+| **DDI-CDI** | `/ddi/cdif/validate` | RDF + cached `model_1_0_0.shacl.ttl` (`pyshacl`) | SPARQL referential integrity + CDIF alignment |
+| **FAIRSchema** | `/fairschema/validate` | JSON Schema + strict `fair:` dialect + `$ref` pointers | Declarative YAML QA profiles (`recommended`, `cdif`, `ai-ready`, etc.) |

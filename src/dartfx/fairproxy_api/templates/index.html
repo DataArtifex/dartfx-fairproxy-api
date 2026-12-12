@@ -1119,8 +1119,13 @@
                                     <option value="dcat">DCAT-3 RDF Graph (/dcat)</option>
                                     <option value="croissant">MLCommons Croissant (/croissant)</option>
                                     <option value="ddi/codebook">DDI Codebook XML (/ddi/codebook)</option>
+                                    <option value="ddi/lifecycle">DDI-Lifecycle 4.0 / 3.3 (/ddi/lifecycle)</option>
                                     <option value="ddi/cdif">DDI-CDI — CDIF DDI Profile (/ddi/cdif)</option>
+                                    <option value="fairschema">FAIRSchema JSON (/fairschema)</option>
                                     <option value="fair-metadata">FAIR Metadata (/fair-metadata)</option>
+                                </optgroup>
+                                <optgroup label="Validation &amp; Quality Assurance">
+                                    <option value="validate">Multi-Standard Validation (/validate)</option>
                                 </optgroup>
                                 <optgroup label="Developer Utilities">
                                     <option value="syntax">Client Code Snippet (/syntax/{env})</option>
@@ -1347,6 +1352,35 @@
                                 <td class="path-mono">/datasets/{uri}/fair-metadata</td>
                                 <td>Resolved FAIR metadata concepts (SKOS custom fields for Socrata; DDI + JSON concepts
                                     for NADA).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/{generator}/validate</td>
+                                <td>Two-level validation &amp; QA report (<code>schema</code> + <code>profile</code>) for
+                                    any generator (<code>dcat</code>, <code>cdif</code>, <code>croissant</code>,
+                                    <code>ddi/codebook</code>, <code>ddi/lifecycle</code>, <code>ddi/cdif</code>,
+                                    <code>fairschema</code>). Supports <code>?format=json|markdown</code>,
+                                    <code>?profile=</code>, <code>?strict=</code>, and <code>?mode=sync|auto|async</code>.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/validate</td>
+                                <td>Multi-standard validation aggregator (<code>?specs=dcat:ap-hvd,cdif,croissant</code>,
+                                    <code>?format=json|markdown</code>, <code>?mode=sync|auto|async</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge post">POST</span></td>
+                                <td class="path-mono">/crosswalk/validate</td>
+                                <td>Stateless validation of an uploaded metadata payload (auto-detects spec if
+                                    <code>?spec=</code> omitted; supports <code>?format=json|markdown</code> &amp;
+                                    <code>Accept</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/validation/jobs/{job_id} · /result</td>
+                                <td>Poll status and retrieve completed JSON or Markdown reports for HTTP <code>202</code>
+                                    asynchronous validation jobs.</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
@@ -1795,10 +1829,47 @@
                             <input type="number" id="opt-syntax-limit" value="1000" min="1" max="50000" style="width:82px;">
                         </label>`;
                 }
+            } else if (fmt === 'validate') {
+                html += `
+                    <label class="opt-inline">Specs
+                        <input type="text" id="opt-validate-specs" value="dcat:ap-hvd,cdif,croissant" style="width:200px;">
+                    </label>
+                    <label class="opt-inline">Report
+                        <select id="opt-validate-format">
+                            <option value="json">json</option>
+                            <option value="markdown">markdown</option>
+                        </select>
+                    </label>
+                    <label class="opt-inline">Mode
+                        <select id="opt-validate-mode">
+                            <option value="sync">sync</option>
+                            <option value="auto">auto</option>
+                            <option value="async">async</option>
+                        </select>
+                    </label>`;
             } else if (fmt === 'nada:variables') {
                 html += `
                     <label class="opt-inline">file_id
                         <input type="text" id="opt-file-id" placeholder="e.g. F1" style="width:92px;">
+                    </label>`;
+            }
+
+            const validatableFormats = ['cdif', 'cdif/discovery', 'cdif/data_description', 'dcat', 'croissant', 'ddi/codebook', 'ddi/lifecycle', 'ddi/cdif', 'fairschema'];
+            if (validatableFormats.includes(fmt)) {
+                html += `
+                    <label class="opt-inline"><input type="checkbox" id="opt-validate-toggle"> Validate (/validate)</label>
+                    <label class="opt-inline">Report
+                        <select id="opt-validate-format">
+                            <option value="json">json</option>
+                            <option value="markdown">markdown</option>
+                        </select>
+                    </label>
+                    <label class="opt-inline">Mode
+                        <select id="opt-validate-mode">
+                            <option value="sync">sync</option>
+                            <option value="auto">auto</option>
+                            <option value="async">async</option>
+                        </select>
                     </label>`;
             }
 
@@ -1881,6 +1952,20 @@
 
                 const pretty = document.getElementById('opt-pretty');
                 if (pretty && pretty.checked) params.set('pretty', 'true');
+
+                const validateToggle = document.getElementById('opt-validate-toggle');
+                const isValidating = fmt === 'validate' || (validateToggle && validateToggle.checked);
+                if (validateToggle && validateToggle.checked) {
+                    suffix = suffix + '/validate';
+                }
+                if (isValidating) {
+                    const valSpecs = document.getElementById('opt-validate-specs')?.value.trim();
+                    if (fmt === 'validate' && valSpecs) params.set('specs', valSpecs);
+                    const valFmt = document.getElementById('opt-validate-format')?.value;
+                    if (valFmt && valFmt !== 'json') params.set('format', valFmt);
+                    const valMode = document.getElementById('opt-validate-mode')?.value;
+                    if (valMode && valMode !== 'sync') params.set('mode', valMode);
+                }
 
                 const qs = params.toString();
                 return 'datasets/' + encodeURIComponent(uri) + '/' + suffix + (qs ? '?' + qs : '');

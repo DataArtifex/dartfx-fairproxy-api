@@ -5,9 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-12
 
 ### Added
+- **Unified Two-Level Validation & QA Endpoints (`/validate`)**:
+  - Exposed `GET /{prefix}/{generator}/validate` across `/datasets/{uri}`, `/socrata/{host}/{dataset_id}`, and `/nada/{host}/{idno}` for `dcat`, `cdif`, `cdif/discovery`, `cdif/data_description`, `cdif/{profile}`, `croissant`, `ddi/codebook`, `ddi/lifecycle`, `ddi/cdif`, and `fairschema`.
+  - Added multi-standard validation aggregator `GET /{prefix}/validate?specs=dcat:ap-hvd,cdif,croissant` (concurrent execution via `asyncio.Semaphore(4)`).
+  - Added `POST /crosswalk/validate` (stateless payload validation with auto-detection and `FAIRPROXY_MAX_VALIDATE_BYTES` limit) and optional `?validate=true` on `POST /crosswalk/convert` attaching `X-Validation-*` summary headers.
+  - Added `GET /validation/jobs/{job_id}` and `GET /validation/jobs/{job_id}/result` backed by a SQLite WAL-mode job store (Gunicorn multi-worker safe, 1-hour TTL cleanup).
+  - Added Option 3 hybrid heavy-load guardrails: default `mode=sync` returns HTTP `422` above `FAIRPROXY_VALIDATE_SYNC_MAX_VARS_SHACL` (`250`) / `FAIRPROXY_VALIDATE_SYNC_MAX_VARS` (`2000`) with explicit options (`max_variables`, `include_variables=false`, `include_shacl=false`, `mode=async`, `mode=auto`, `force=true`).
+  - Added JSON and Markdown output negotiation (`?format=json|markdown` or `Accept: text/markdown`) using `dartfx.utils.validation.ValidationReport`.
+- **Developer Portal Validation UI**: Added `Validate (/validate)` toggles, multi-standard `/validate` option, Report Format (`json|markdown`) and Mode (`sync|auto|async`) selectors, plus validation entries in the Endpoints Reference table of `templates/index.html`.
 - **Explicit NADA DDI JSON Endpoint**: Added `GET /nada/{host}/{idno:path}/ddi/json` and `GET /datasets/{uri:path}/ddi/json` (via `DatasetProvider.get_ddi_json()` / `NadaAdapter.get_ddi_json()`) exposing NADA's proprietary metadata JSON (`/api/catalog/json/{idno}`); non-NADA platforms return HTTP `501`.
 - **DDI-Codebook Source Option**: Added `?source=xml|json|auto` (default `xml`, official NADA server XML) on `GET /nada/{host}/{idno:path}/ddi/codebook` and `GET /datasets/{uri:path}/ddi/codebook`.
 

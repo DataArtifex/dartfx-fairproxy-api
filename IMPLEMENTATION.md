@@ -70,6 +70,21 @@ services:
 
 - **`models.py`**: Defines Pydantic data schemas for platforms, servers, and configuration details.
 - **`dependencies.py`**: Defines FastAPI dependency providers for resolving resources (`get_dataset_adapter`, `get_catalog_adapter`, etc.).
+- **`validation.py`**: Shared validation orchestration, Option 3 preflight guardrails (`422` sync threshold / `202` async job), SQLite WAL-mode `ValidationJobStore` (Gunicorn multi-worker safe), content negotiation (`?format=json|markdown` + `Accept`), and `X-Validation-*` headers.
 - **`repositories/`**: Houses abstract interfaces (`ServerRepository`) and implementations (`YamlServerRepository`) to load data server registry configurations.
 - **`adapters/`**: Platform-specific client wrappers matching the `DatasetProvider` and `CatalogProvider` interfaces.
 - **`routers/`**: Handles request mapping to the corresponding adapters.
+
+## Metadata Validation & QA Endpoints
+
+All validation endpoints emit the unified two-level `dartfx.utils.validation.ValidationReport` (Level 1: `schema`, Level 2: `profile`) as JSON (`application/json`) or Markdown (`text/markdown`), selectable via `?format=json|markdown` or the HTTP `Accept` header.
+
+- **`POST /crosswalk/validate`**: Stateless validation of an uploaded payload (`?spec=...&profile=...&strict=...&include_profile=...&include_shacl=...&mode=sync|async|auto&format=json|markdown`). Enforces `FAIRPROXY_MAX_VALIDATE_BYTES` (default 25 MiB → HTTP `413`).
+- **`POST /crosswalk/convert?validate=true`**: Attaches `X-Validation-*` summary headers without changing the metadata payload body.
+- **`GET /{prefix}/{generator}/validate`**: Available across `/datasets/{uri}`, `/socrata/{host}/{dataset_id}`, and `/nada/{host}/{idno}` for `dcat`, `cdif`, `cdif/discovery`, `cdif/data_description`, `cdif/{profile}`, `croissant`, `ddi/codebook`, `ddi/lifecycle`, `ddi/cdif`, and `fairschema`.
+- **`GET /{prefix}/validate?specs=dcat:ap-hvd,cdif,croissant`**: Multi-standard aggregator running validations concurrently with `asyncio.Semaphore(4)`.
+- **`GET /validation/jobs/{job_id}` & `/result`**: Polling endpoints for HTTP `202` asynchronous validation jobs.
+
+### Heavy-Load Guardrails (Hybrid Mode)
+
+No silent variable truncation is performed on `/validate`. Under default `mode=sync`, datasets exceeding `FAIRPROXY_VALIDATE_SYNC_MAX_VARS_SHACL` (default `250`) or `FAIRPROXY_VALIDATE_SYNC_MAX_VARS` (default `2000`) return HTTP `422` explaining the exact variable count and explicit options (`?max_variables=N`, `?include_variables=false`, `?include_shacl=false`, `?mode=async`, `?mode=auto`, or `?force=true`).

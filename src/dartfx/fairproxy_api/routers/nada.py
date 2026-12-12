@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
@@ -15,6 +15,12 @@ from fairproxy_api.adapters.nada import (
 )
 from fairproxy_api.dependencies import get_nada_server
 from fairproxy_api.utils import get_rdf_format
+from fairproxy_api.validation import (
+    ValidationFormat,
+    ValidationMode,
+    run_adapter_validation,
+    run_multi_adapter_validation,
+)
 
 router = APIRouter(prefix="/nada", tags=["IHSN NADA Native"])
 
@@ -93,6 +99,406 @@ async def get_catalog_dcat(
     graph = await catalog_adapter.get_dcat_graph(profile=profile)
     rdf_format, mimetype = get_rdf_format(request)
     return Response(content=graph.serialize(format=rdf_format, indent=4), media_type=mimetype)
+
+
+# --- Validation endpoints (declared before greedy study/path routes) ---
+
+
+@router.get("/{host}/{idno:path}/ddi/cdif/validate")
+async def validate_ddi_cdif(
+    host: str,
+    idno: str,
+    request: Request,
+    profile: str | None = "cdif",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_shacl: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    use_skos: bool = True,
+    files: str | None = None,
+    strict_limit: bool = False,
+) -> Response:
+    """Validate DDI-CDI metadata for a NADA study."""
+    extra: dict[str, Any] = {"use_skos": use_skos}
+    if files is not None:
+        extra["files"] = files
+    if strict_limit:
+        extra["strict_limit"] = strict_limit
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="ddi-cdi",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs=extra,
+    )
+
+
+@router.get("/{host}/{idno:path}/ddi/codebook/validate")
+async def validate_ddi_codebook(
+    host: str,
+    idno: str,
+    request: Request,
+    profile: str = "recommended",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    codebook_version: str = "2.6",
+    source: Annotated[Literal["xml", "json", "auto"], Query()] = "xml",
+) -> Response:
+    """Validate DDI Codebook XML metadata for a NADA study."""
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="ddi-c",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs={"codebook_version": codebook_version, "source": source},
+    )
+
+
+@router.get("/{host}/{idno:path}/ddi/lifecycle/validate")
+async def validate_ddi_lifecycle(
+    host: str,
+    idno: str,
+    request: Request,
+    version: str = "4.0",
+    packaging: Literal["instance", "resource_package"] = "instance",
+    profile: str = "recommended",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate DDI-Lifecycle metadata for a NADA study."""
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="ddi-l",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs={"version": version, "packaging": packaging},
+    )
+
+
+@router.get("/{host}/{idno:path}/cdif/discovery/validate")
+async def validate_cdif_discovery(
+    host: str,
+    idno: str,
+    request: Request,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    files: str | None = None,
+) -> Response:
+    """Validate CDIF 2.0 Discovery profile metadata for a NADA study."""
+    extra: dict[str, Any] = {"files": files} if files is not None else {}
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="cdif",
+        request=request,
+        profile="discovery",
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs=extra,
+    )
+
+
+@router.get("/{host}/{idno:path}/cdif/data_description/validate")
+async def validate_cdif_data_description(
+    host: str,
+    idno: str,
+    request: Request,
+    strict: bool = False,
+    include_profile: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    files: str | None = None,
+) -> Response:
+    """Validate CDIF 2.0 Data Description profile metadata for a NADA study."""
+    extra: dict[str, Any] = {"files": files} if files is not None else {}
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="cdif",
+        request=request,
+        profile="data_description",
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=True,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs=extra,
+    )
+
+
+@router.get("/{host}/{idno:path}/cdif/{profile}/validate")
+async def validate_cdif_profile(
+    host: str,
+    idno: str,
+    profile: str,
+    request: Request,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    files: str | None = None,
+) -> Response:
+    """Validate CDIF 2.0 profile metadata for a NADA study."""
+    extra: dict[str, Any] = {"files": files} if files is not None else {}
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="cdif",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs=extra,
+    )
+
+
+@router.get("/{host}/{idno:path}/cdif/validate")
+async def validate_cdif_unified(
+    host: str,
+    idno: str,
+    request: Request,
+    profiles: str | None = None,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    files: str | None = None,
+) -> Response:
+    """Validate unified CDIF 2.0 metadata for a NADA study."""
+    extra: dict[str, Any] = {}
+    if files is not None:
+        extra["files"] = files
+    if profiles is not None:
+        extra["profiles"] = [profiles]
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="cdif",
+        request=request,
+        profile=None,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs=extra,
+    )
+
+
+@router.get("/{host}/{idno:path}/croissant/validate")
+async def validate_croissant_endpoint(
+    host: str,
+    idno: str,
+    request: Request,
+    profile: str | None = None,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    croissant_version: str = "1.1",
+) -> Response:
+    """Validate MLCommons Croissant metadata for a NADA study."""
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="croissant",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs={"croissant_version": croissant_version},
+    )
+
+
+@router.get("/{host}/{idno:path}/dcat/validate")
+async def validate_dcat_endpoint(
+    host: str,
+    idno: str,
+    request: Request,
+    profile: str = "ap-hvd",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_shacl: bool = True,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate W3C DCAT metadata for a NADA study."""
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="dcat",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        include_variables=False,
+        max_variables=None,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
+
+
+@router.get("/{host}/{idno:path}/fairschema/validate")
+async def validate_fairschema_endpoint(
+    host: str,
+    idno: str,
+    request: Request,
+    profile: str = "recommended",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    file_id: str | None = None,
+) -> Response:
+    """Validate FAIRSchema JSON metadata for a NADA study."""
+    extra: dict[str, Any] = {"file_id": file_id} if file_id is not None else {}
+    return await run_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        spec="fairschema",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs=extra,
+    )
+
+
+@router.get("/{host}/{idno:path}/validate")
+async def validate_nada_multi(
+    host: str,
+    idno: str,
+    request: Request,
+    specs: str | None = None,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_shacl: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate a NADA study across multiple standards concurrently."""
+    return await run_multi_adapter_validation(
+        adapter=get_nada_adapter(host, idno),
+        subject=f"nada://{host}/{idno}",
+        specs=specs,
+        request=request,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
 
 
 # NOTE: /{host}/{idno:path}/ddi/cdif MUST be declared before /{host}/{idno:path}/cdif

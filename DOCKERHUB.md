@@ -149,3 +149,20 @@ Once the service is running, you can explore the following endpoints:
   ```bash
   curl http://localhost:8000/datasets/socrata:data.sfgov.org:wg3w-h783/ddi/codebook
   ```
+
+## Validation & Quality Assurance
+
+Every generator endpoint supports a `/validate` suffix returning unified JSON or Markdown reports (`?format=json|markdown` or `Accept: text/markdown`):
+
+- `GET /{prefix}/{generator}/validate` and multi-standard `GET /{prefix}/validate?specs=dcat:ap-hvd,cdif,croissant`
+- `POST /crosswalk/validate` and `POST /crosswalk/convert?validate=true`
+- `GET /validation/jobs/{job_id}` & `/result` (SQLite WAL-mode job store in `/app/cache/validation_jobs.db`)
+
+Optional environment variables:
+
+- `FAIRPROXY_MAX_VALIDATE_BYTES` (default `26214400` / 25 MiB)
+- `FAIRPROXY_VALIDATE_SYNC_MAX_VARS_SHACL` (default `250`)
+- `FAIRPROXY_VALIDATE_SYNC_MAX_VARS` (default `2000`)
+- `FAIRPROXY_VALIDATE_TIMEOUT_SECONDS` (default `30.0`)
+- `FAIRPROXY_VALIDATE_JOB_TTL_SECONDS` (default `3600`)
+- `FAIRPROXY_VALIDATE_JOBS_DB` (optional SQLite path override)

@@ -10,6 +10,12 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse
 
 from dartfx.crosswalk import CrosswalkEngine, SpecRef
+from fairproxy_api.validation import (
+    ValidationFormat,
+    ValidationMode,
+    build_validation_headers,
+    run_payload_validation,
+)
 
 router = APIRouter(prefix="/crosswalk", tags=["Crosswalk Engine"])
 
@@ -134,6 +140,10 @@ async def convert_metadata(
             description="DDI-Lifecycle packaging: 'instance' (DDIInstance + StudyUnit, default) or 'resource_package'."
         ),
     ] = "instance",
+    validate: Annotated[
+        bool,
+        Query(description="When true, validate converted output and attach X-Validation-* summary headers."),
+    ] = False,
 ) -> Response:
     """Statelessly convert an uploaded metadata payload from one specification to another."""
     body = (await request.body()).decode("utf-8", errors="replace")
@@ -174,7 +184,53 @@ async def convert_metadata(
     }
     if result.report.warnings:
         headers["X-Crosswalk-Warnings"] = str(len(result.report.warnings))
+    if validate:
+        try:
+            v_report = engine.validate(result.output, spec=tgt_ref)
+            headers.update(build_validation_headers(v_report))
+        except Exception:
+            headers["X-Validation-Valid"] = "unknown"
     return Response(content=rendered, media_type=media_type, headers=headers)
+
+
+@router.post("/validate")
+async def validate_metadata_payload(
+    request: Request,
+    spec: Annotated[
+        str | None,
+        Query(description="Optional SpecRef (e.g. dcat:ap-hvd, cdif, croissant@1.1). Auto-detected if omitted."),
+    ] = None,
+    profile: Annotated[
+        str | None,
+        Query(description="Optional profile override (e.g. ap-hvd, cessda, rai, recommended)."),
+    ] = None,
+    strict: Annotated[bool, Query(description="Treat warnings as errors.")] = False,
+    include_profile: Annotated[bool, Query(description="Run Level 2 profile & quality checks.")] = True,
+    include_shacl: Annotated[bool, Query(description="Run SHACL checks where supported.")] = True,
+    max_issues: Annotated[int, Query(ge=1, le=1000, description="Maximum issues returned.")] = 200,
+    mode: Annotated[
+        ValidationMode,
+        Query(description="Execution mode: 'sync' (default), 'async' (202 job), or 'auto'."),
+    ] = "sync",
+    fmt: Annotated[
+        ValidationFormat | None,
+        Query(alias="format", description="Output format: 'json' or 'markdown' (defaults to Accept header or json)."),
+    ] = None,
+) -> Response:
+    """Validate an uploaded metadata payload against its specification and profile rules."""
+    body_bytes = await request.body()
+    return await run_payload_validation(
+        body_bytes=body_bytes,
+        request=request,
+        spec=spec,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        max_issues=max_issues,
+        mode=mode,
+        fmt=fmt,
+    )
 
 
 @router.get("/assess")

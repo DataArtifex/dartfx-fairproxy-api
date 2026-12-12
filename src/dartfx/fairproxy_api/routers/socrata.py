@@ -1,5 +1,5 @@
 import json
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request, Response
@@ -11,6 +11,12 @@ from fairproxy_api.adapters.socrata import (
 )
 from fairproxy_api.dependencies import get_socrata_server
 from fairproxy_api.utils import get_rdf_format
+from fairproxy_api.validation import (
+    ValidationFormat,
+    ValidationMode,
+    run_adapter_validation,
+    run_multi_adapter_validation,
+)
 
 router = APIRouter(prefix="/socrata", tags=["Socrata Native"])
 
@@ -76,6 +82,381 @@ async def get_server_profile(host: str) -> Response:
     """Retrieve the bundled SKOS custom-fields profile for a Socrata portal."""
     profile = get_socrata_server_profile(host)
     return Response(content=json.dumps(profile, default=str), media_type="application/json")
+
+
+# --- Validation endpoints (declared before greedy dataset/path routes) ---
+
+
+@router.get("/{host}/{dataset_id}/ddi/cdif/validate")
+async def validate_ddi_cdif(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profile: str | None = "cdif",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_shacl: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    use_skos: bool = True,
+) -> Response:
+    """Validate DDI-CDI metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="ddi-cdi",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs={"use_skos": use_skos},
+    )
+
+
+@router.get("/{host}/{dataset_id}/ddi/codebook/validate")
+async def validate_ddi_codebook(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profile: str = "recommended",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    codebook_version: str = "2.6",
+) -> Response:
+    """Validate DDI Codebook XML metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="ddi-c",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs={"codebook_version": codebook_version},
+    )
+
+
+@router.get("/{host}/{dataset_id}/ddi/lifecycle/validate")
+async def validate_ddi_lifecycle(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    version: str = "4.0",
+    packaging: Literal["instance", "resource_package"] = "instance",
+    profile: str = "recommended",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate DDI-Lifecycle metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="ddi-l",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs={"version": version, "packaging": packaging},
+    )
+
+
+@router.get("/{host}/{dataset_id}/cdif/discovery/validate")
+async def validate_cdif_discovery(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate CDIF 2.0 Discovery profile metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="cdif",
+        request=request,
+        profile="discovery",
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
+
+
+@router.get("/{host}/{dataset_id}/cdif/data_description/validate")
+async def validate_cdif_data_description(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    strict: bool = False,
+    include_profile: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate CDIF 2.0 Data Description profile metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="cdif",
+        request=request,
+        profile="data_description",
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=True,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
+
+
+@router.get("/{host}/{dataset_id}/cdif/{profile}/validate")
+async def validate_cdif_profile(
+    host: str,
+    dataset_id: str,
+    profile: str,
+    request: Request,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate CDIF 2.0 profile metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="cdif",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
+
+
+@router.get("/{host}/{dataset_id}/cdif/validate")
+async def validate_cdif_unified(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profiles: str | None = None,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate unified CDIF 2.0 metadata for a Socrata dataset."""
+    extra: dict[str, Any] = {"profiles": [profiles]} if profiles is not None else {}
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="cdif",
+        request=request,
+        profile=None,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs=extra,
+    )
+
+
+@router.get("/{host}/{dataset_id}/croissant/validate")
+async def validate_croissant_endpoint(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profile: str | None = None,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+    croissant_version: str = "1.1",
+) -> Response:
+    """Validate MLCommons Croissant metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="croissant",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+        extra_kwargs={"croissant_version": croissant_version},
+    )
+
+
+@router.get("/{host}/{dataset_id}/dcat/validate")
+async def validate_dcat_endpoint(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profile: str = "ap-hvd",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_shacl: bool = True,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate W3C DCAT metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="dcat",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        include_variables=False,
+        max_variables=None,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
+
+
+@router.get("/{host}/{dataset_id}/fairschema/validate")
+async def validate_fairschema_endpoint(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    profile: str = "recommended",
+    strict: bool = False,
+    include_profile: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate FAIRSchema JSON metadata for a Socrata dataset."""
+    return await run_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        spec="fairschema",
+        request=request,
+        profile=profile,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=False,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
+
+
+@router.get("/{host}/{dataset_id}/validate")
+async def validate_socrata_multi(
+    host: str,
+    dataset_id: str,
+    request: Request,
+    specs: str | None = None,
+    strict: bool = False,
+    include_profile: bool = True,
+    include_shacl: bool = True,
+    include_variables: bool = True,
+    max_variables: int | None = None,
+    max_issues: int = 200,
+    force: bool = False,
+    mode: ValidationMode = "sync",
+    fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
+) -> Response:
+    """Validate a Socrata dataset across multiple standards concurrently."""
+    return await run_multi_adapter_validation(
+        adapter=get_socrata_adapter(host, dataset_id),
+        subject=f"socrata://{host}/{dataset_id}",
+        specs=specs,
+        request=request,
+        strict=strict,
+        include_profile=include_profile,
+        include_shacl=include_shacl,
+        include_variables=include_variables,
+        max_variables=max_variables,
+        max_issues=max_issues,
+        force=force,
+        mode=mode,
+        fmt=fmt,
+    )
 
 
 @router.get("/{host}/{dataset_id}/cdif/discovery")

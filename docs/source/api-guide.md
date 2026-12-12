@@ -121,3 +121,29 @@ All RDF-capable endpoints (`cdif`, `cdif/{profile}`, `dcat`, `ddi/cdif`, and `se
 | `422` | Tabular-only endpoint (`cdif/data_description`, `croissant`, `ddi/codebook`, `ddi/cdif`, `syntax/{env}`) called on a non-tabular asset. |
 | `501` | Platform is disabled (`mtnards`, `uscensus`) or not yet implemented; unsupported codegen environment or non-JSON-LD format for Croissant. |
 | `502` | Upstream Socrata API or proxy connection failure. |
+
+## Validation & Quality Assurance Endpoints
+
+Every standard generator exposes a `/validate` endpoint returning a unified two-level `ValidationReport` (`dartfx.utils.validation`) in JSON (`application/json`) or Markdown (`text/markdown`) via `?format=json|markdown` or the HTTP `Accept` header.
+
+### Routes
+
+- `GET /datasets/{uri}/{generator}/validate` (also under `/socrata/{host}/{dataset_id}/...` and `/nada/{host}/{idno}/...`) for:
+  `dcat`, `cdif`, `cdif/discovery`, `cdif/data_description`, `cdif/{profile}`, `croissant`, `ddi/codebook`, `ddi/lifecycle`, `ddi/cdif`, `fairschema`.
+- `GET /datasets/{uri}/validate?specs=dcat:ap-hvd,cdif,croissant` — multi-standard aggregator executed concurrently (`asyncio.Semaphore(4)`).
+- `POST /crosswalk/validate` — stateless validation of an uploaded payload (`?spec=`, `?profile=`, `?strict=`, `?include_profile=`, `?include_shacl=`, `?max_issues=`, `?mode=sync|auto|async`, `?format=json|markdown`).
+- `POST /crosswalk/convert?validate=true` — appends `X-Validation-*` summary headers without changing the metadata body.
+- `GET /validation/jobs/{job_id}` & `GET /validation/jobs/{job_id}/result?format=json|markdown` — poll HTTP `202` async validation jobs.
+
+### Response Headers
+
+- `X-Validation-Valid`: `true` / `false` (Level 1 schema validity)
+- `X-Validation-Profile-Conforms`: `true` / `false` (Level 2 profile conformance, when evaluated)
+- `X-Validation-Errors`: total error count
+- `X-Validation-Warnings`: total warning count
+- `X-Validation-Grade`: `A`–`F` (when scored)
+- `X-Validation-Truncated`: `true` (when explicit `max_variables` capped the input)
+
+### Heavy-Load Guardrails
+
+Under default `mode=sync`, datasets exceeding `FAIRPROXY_VALIDATE_SYNC_MAX_VARS_SHACL` (`250`) or `FAIRPROXY_VALIDATE_SYNC_MAX_VARS` (`2000`) return HTTP `422` listing explicit options (`max_variables`, `include_variables=false`, `include_shacl=false`, `mode=async`, `mode=auto`, `force=true`).

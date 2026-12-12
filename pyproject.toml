@@ -26,6 +26,7 @@ dependencies = [
   "dartfx-ddi @ git+https://github.com/DataArtifex/ddi-toolkit.git",
   "dartfx-nada @ git+https://github.com/DataArtifex/nada-toolkit.git",
   "dartfx-socrata @ git+https://github.com/DataArtifex/socrata-toolkit.git",
+  "dartfx-utils @ git+https://github.com/DataArtifex/dartfx-utils.git",
   "fastapi>=0.135.1",
   "httpx>=0.28.1",
   "lxml>=6.0.2",
