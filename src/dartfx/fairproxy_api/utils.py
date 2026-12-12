@@ -96,6 +96,12 @@ def resolve_resource(uri: str) -> ResourceInfo:
                 else:
                     resource_info.type = ResourceInfo.Type.DATASET
                     resource_info.host_resource_id = ":".join(tokens)
+            elif resource_info.platform == Platform.DATAVERSE:
+                if len(tokens) == 0:
+                    resource_info.type = ResourceInfo.Type.CATALOG
+                else:
+                    resource_info.type = ResourceInfo.Type.DATASET
+                    resource_info.host_resource_id = ":".join(tokens)
             elif resource_info.platform == Platform.MTNARDS:
                 if len(tokens) == 0:
                     resource_info.type = ResourceInfo.Type.SERVER

@@ -22,6 +22,7 @@ dependencies = [
   "dartfx-cdif @ git+https://github.com/DataArtifex/cdif-toolkit.git",
   "dartfx-croissant @ git+https://github.com/DataArtifex/croissant-toolkit.git",
   "dartfx-crosswalk[all] @ git+https://github.com/DataArtifex/crosswalk-toolkit.git",
+  "dartfx-dataverse @ git+https://github.com/DataArtifex/dataverse-toolkit.git",
   "dartfx-dcat @ git+https://github.com/DataArtifex/dcat-toolkit.git",
   "dartfx-ddi @ git+https://github.com/DataArtifex/ddi-toolkit.git",
   "dartfx-nada @ git+https://github.com/DataArtifex/nada-toolkit.git",

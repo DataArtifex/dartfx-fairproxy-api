@@ -56,6 +56,30 @@ def _load_nada_known_servers() -> dict[str, dict[str, Any]]:
     return {}
 
 
+def _load_dataverse_known_servers() -> dict[str, dict[str, Any]]:
+    """Load known Dataverse portals bundled in dartfx-dataverse, if installed."""
+    try:
+        module = import_module("dartfx.dataverse")
+        known = module.get_known_servers()
+        if isinstance(known, dict):
+            out: dict[str, dict[str, Any]] = {}
+            for host, inst in known.items():
+                spatial: list[str] = [inst.country] if inst.country else []
+                out[host] = {
+                    "platform": "dataverse",
+                    "name": inst.name or host,
+                    "description": inst.description,
+                    "host": inst.clean_hostname or host,
+                    "home": inst.about_url or inst.url or f"https://{host}",
+                    "country_code": inst.country_code,
+                    "spatial": spatial,
+                }
+            return out
+    except Exception:
+        pass
+    return {}
+
+
 class YamlServerRepository(ServerRepository):
     """
     Local implementation of ServerRepository parsing a YAML configuration file.
@@ -112,6 +136,9 @@ class YamlServerRepository(ServerRepository):
                     "spatial": list(entry.get("spatial") or []),
                 }
             for host, entry in _load_nada_known_servers().items():
+                if host not in merged:
+                    merged[host] = entry
+            for host, entry in _load_dataverse_known_servers().items():
                 if host not in merged:
                     merged[host] = entry
 

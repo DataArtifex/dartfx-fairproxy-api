@@ -17,7 +17,7 @@ app = FastAPI(
     description=(
         "A FAIRification proxy API exposing CDIF 2.0, DCAT-3 (AP-HVD), Croissant 1.1, FAIRSchema, "
         "DDI Codebook 2.6, DDI-Lifecycle 3.3/4.0, DDI-CDI, and the Crosswalk Engine over heterogeneous "
-        "datastores (Socrata, IHSN NADA)."
+        "datastores (Socrata, IHSN NADA, Dataverse)."
     ),
     version=__version__,
 )

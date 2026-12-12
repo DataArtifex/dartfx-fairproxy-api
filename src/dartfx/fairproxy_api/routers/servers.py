@@ -14,7 +14,7 @@ def search_servers(
     repository: Annotated[ServerRepository, Depends(get_server_repository)],
     platform: Annotated[
         str | None,
-        Query(description="Filter servers by platform type (e.g. 'socrata', 'nada', 'ihsnnada')"),
+        Query(description="Filter servers by platform type (e.g. 'socrata', 'nada', 'ihsnnada', 'dataverse')"),
     ] = None,
 ) -> list[ServerInfo]:
     """Retrieve backend servers."""

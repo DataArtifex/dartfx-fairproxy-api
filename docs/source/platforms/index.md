@@ -7,6 +7,7 @@
 
 socrata
 nada
+dataverse
 ```
 
 ## Active & Reserved Platforms
@@ -15,9 +16,10 @@ nada
 | :--- | :--- | :--- | :--- | :--- |
 | **Socrata** (Tyler Technologies Data & Insights) | `socrata` | — | **Active** | `socrata:<host>:<dataset-id>` |
 | **IHSN NADA** (National Data Archive) | `nada` | `ihsnnada` | **Active** | `nada:<host>:<idno>` |
+| **Dataverse** (Harvard, Borealis, DataverseNL, etc.) | `dataverse` | — | **Active** | `dataverse:<host>:<pid>` |
 | **MTNA Rich Data Services** | `mtnards` | — | Disabled (`501`) | `urn:mtnards:<host>:<catalog>:<dataset>` |
 | **U.S. Census Bureau** | `uscensus` | — | Disabled (`501`) | `urn:uscensus:<host>:<dataset-id>` |
-| **CKAN**, **Dataverse**, **Opendatasoft**, **DKAN**, **Kaggle** | `ckan`, `dataverse`, `opendatasoft`, `dkan`, `kaggle` | — | Reserved (`501`) | `urn:<platform>:<host>:<id>` |
+| **CKAN**, **Opendatasoft**, **DKAN**, **Kaggle** | `ckan`, `opendatasoft`, `dkan`, `kaggle` | — | Reserved (`501`) | `urn:<platform>:<host>:<id>` |
 
 > Both `urn:<platform>:<host>:<id>` and bare `<platform>:<host>:<id>` are accepted identically across `/datasets/{uri}/...`.
 

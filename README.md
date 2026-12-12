@@ -18,16 +18,15 @@
 `fairproxy-api` is a FastAPI service that exposes FAIR-oriented metadata and native
 payloads for heterogeneous data platforms behind a single API surface.
 
-## Supported Platform
+## Supported Platforms
 
-[Socrata](https://dev.socrata.com/) (a.k.a. Tyler Technologies Data & Insights) is the active platform in this build. MTNA Rich Data Services and U.S. Census integrations are currently disabled.
+Active platforms in this build:
 
-### Socrata
+- **[Socrata](https://dev.socrata.com/)** (Tyler Technologies Data & Insights) — `/datasets/socrata:<host>:<dataset-id>` and `/socrata/{host}/{dataset_id}`.
+- **IHSN NADA** (National Data Archive) — `/datasets/nada:<host>:<idno>` and `/nada/{host}/{idno}`.
+- **Dataverse** (Harvard Dataverse, Borealis, DataverseNL, DataverseNO, etc.) — `/datasets/dataverse:<host>:<pid>` and `/dataverse/{host}/{pid}` (with optional `X-Dataverse-key` header forwarding).
 
-Socrata (also known as Data & Insights) is a cloud data publishing platform used by governments and organizations to host open data portals and dataset APIs.
-
-Socrata datasets are exposed through both a unified FAIR URI route (`/datasets/{uri}`) and a
-Socrata-specific route (`/socrata/{host}/{dataset_id}`).
+MTNA Rich Data Services and U.S. Census integrations are currently disabled (`501`).
 
 ## Supported Standards
 

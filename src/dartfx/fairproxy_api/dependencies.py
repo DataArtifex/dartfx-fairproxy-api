@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Any
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 
 from fairproxy_api.adapters.base import CatalogProvider, DatasetProvider
 from fairproxy_api.models import Platform
@@ -29,7 +29,23 @@ def get_nada_server(host: str) -> Any:
     return create_nada_server(host)
 
 
-def get_dataset_adapter(uri: str) -> DatasetProvider:
+@lru_cache(maxsize=128)
+def _get_cached_dataverse_server(host: str) -> Any:
+    from fairproxy_api.adapters.dataverse import create_dataverse_server
+
+    return create_dataverse_server(host)
+
+
+def get_dataverse_server(host: str, api_key: str | None = None) -> Any:
+    """Return a cached anonymous DataverseServer, or a fresh uncached instance when ``api_key`` is supplied."""
+    if api_key:
+        from fairproxy_api.adapters.dataverse import create_dataverse_server
+
+        return create_dataverse_server(host, api_key=api_key)
+    return _get_cached_dataverse_server(host)
+
+
+def get_dataset_adapter(uri: str, request: Request) -> DatasetProvider:
     """
     FastAPI Dependency to parse a URI string and return the corresponding initialized DatasetProvider.
     Currently only supports Socrata based on current build status.
@@ -65,6 +81,17 @@ def get_dataset_adapter(uri: str) -> DatasetProvider:
             raise HTTPException(status_code=400, detail=f"No study IDNO found in URI '{uri}'.")
         return NadaAdapter(server, resource_info.host_resource_id)
 
+    elif resource_info.platform == Platform.DATAVERSE:
+        from fairproxy_api.adapters.dataverse import DataverseAdapter
+
+        if not resource_info.host:
+            raise HTTPException(status_code=400, detail=f"No host found in URI '{uri}'.")
+        api_key = request.headers.get("x-dataverse-key") or None
+        server = get_dataverse_server(resource_info.host, api_key=api_key)
+        if not resource_info.host_resource_id:
+            raise HTTPException(status_code=400, detail=f"No dataset persistent ID found in URI '{uri}'.")
+        return DataverseAdapter(server, resource_info.host_resource_id)
+
     elif resource_info.platform == Platform.MTNARDS:
         raise HTTPException(status_code=501, detail="MTNA RDS integration is experimental and currently disabled.")
 
@@ -77,7 +104,7 @@ def get_dataset_adapter(uri: str) -> DatasetProvider:
         )
 
 
-def get_catalog_adapter(uri: str) -> CatalogProvider:
+def get_catalog_adapter(uri: str, request: Request) -> CatalogProvider:
     """
     FastAPI Dependency to parse a URI string and return the corresponding initialized catalog-level adapter.
     """
@@ -105,6 +132,15 @@ def get_catalog_adapter(uri: str) -> CatalogProvider:
             raise HTTPException(status_code=400, detail=f"No host found in URI '{uri}'.")
         server = get_nada_server(resource_info.host)
         return NadaCatalogAdapter(server)
+
+    elif resource_info.platform == Platform.DATAVERSE:
+        from fairproxy_api.adapters.dataverse import DataverseCatalogAdapter
+
+        if not resource_info.host:
+            raise HTTPException(status_code=400, detail=f"No host found in URI '{uri}'.")
+        api_key = request.headers.get("x-dataverse-key") or None
+        server = get_dataverse_server(resource_info.host, api_key=api_key)
+        return DataverseCatalogAdapter(server)
 
     elif resource_info.platform == Platform.MTNARDS:
         raise HTTPException(

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-12
+
+### Added
+- **Dataverse Catalog & Dataset Support**:
+  - Added `DataverseAdapter` and `DataverseCatalogAdapter` (`src/dartfx/fairproxy_api/adapters/dataverse.py`) and native router `/dataverse` (`src/dartfx/fairproxy_api/routers/dataverse.py`) exposing catalog search (`output=native|cdif`), catalog DCAT, server info, collection browsing, and dataset metadata/validation/export pass-through endpoints.
+  - Wired `Platform.DATAVERSE` in `resolve_resource()` (`urn:dataverse:<host>` and `dataverse:<host>:<pid>` preserving colons and slashes in DOIs/Handles) and `dependencies.py`.
+  - Added optional `X-Dataverse-key` request header forwarding across both `/dataverse/...` and `/datasets/dataverse:...` endpoints; authenticated `DataverseServer` instances are never stored in the global LRU cache.
+  - Seeded `YamlServerRepository` with known Dataverse installations from `dartfx-dataverse` (`get_known_servers()`).
+  - Added `docs/source/platforms/dataverse.md` and `tests/test_dataverse.py`.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

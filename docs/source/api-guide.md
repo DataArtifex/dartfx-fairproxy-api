@@ -14,6 +14,7 @@ This guide covers the routing model, content negotiation, metadata profiles, and
 | `/datasets/{uri:path}/...` | **Unified FAIR URI routes** — platform-agnostic endpoints accepting URNs such as `socrata:data.sfgov.org:wg3w-h783` or `nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M`. |
 | `/socrata/{host}/...` | **Socrata-native routes** — direct host/ID routes, catalog search (`/socrata/{host}/search`), portal profile (`/socrata/{host}/profile`), and views proxy. |
 | `/nada/{host}/...` | **IHSN NADA-native routes** — direct host/IDNO routes, catalog search (`/nada/{host}/search`), collections (`/nada/{host}/collections`), and study extras (`resources`, `schema`, `files`, `variables`). |
+| `/dataverse/{host}/...` | **Dataverse-native routes** — direct host/PID routes, catalog search (`/dataverse/{host}/search`), catalog DCAT (`/dataverse/{host}/dcat`), server info (`/dataverse/{host}/info`), collections (`/dataverse/{host}/collections/{alias}`), and dataset extras (`files`, `variables`, `schema-org`, `export/{exporter}`). Supports optional `X-Dataverse-key` header forwarding. |
 
 ---
 
@@ -26,7 +27,7 @@ Unified `/datasets/{uri:path}/...` endpoints resolve datasets using a canonical 
 ```
 
 - **`urn:`** *(optional)*: Case-insensitive URN prefix (`urn:socrata:...` and `socrata:...` are equivalent).
-- **`<platform>`**: Case-insensitive platform identifier matching the `Platform` enum (`socrata` and `nada` [alias `ihsnnada`] are active; `mtnards`, `uscensus`, `ckan`, `dataverse`, `opendatasoft`, `dkan`, `kaggle` are reserved/disabled).
+- **`<platform>`**: Case-insensitive platform identifier matching the `Platform` enum (`socrata`, `nada` [alias `ihsnnada`], and `dataverse` are active; `mtnards`, `uscensus`, `ckan`, `opendatasoft`, `dkan`, `kaggle` are reserved/disabled).
 - **`<host>`**: Portal domain hostname (for example, `data.sfgov.org`).
 - **`<resource-id>`**: Platform-specific resource identifier (for example, Socrata 4x4 dataset ID `wg3w-h783`).
 
@@ -38,6 +39,8 @@ Unified `/datasets/{uri:path}/...` endpoints resolve datasets using a canonical 
 | `socrata` | `urn:socrata:<host>:<dataset-id>` | `Dataset` | Target Socrata dataset. Extra colon-separated segments return `400`. |
 | `nada` (or `ihsnnada`) | `urn:nada:<host>` | `Catalog` | NADA repository catalog scope. |
 | `nada` (or `ihsnnada`) | `urn:nada:<host>:<idno>` | `Dataset` | Target NADA study/resource (colons/slashes in IDNOs such as DOIs are preserved). |
+| `dataverse` | `urn:dataverse:<host>` | `Catalog` | Dataverse repository catalog scope. |
+| `dataverse` | `urn:dataverse:<host>:<pid>` | `Dataset` | Target Dataverse dataset (colons/slashes in persistent IDs such as `doi:...` or `hdl:...` are preserved). |
 | `mtnards` *(disabled)* | `urn:mtnards:<host>` / `...:<catalog>` / `...:<catalog>:<dataset>` | `Server` / `Catalog` / `Dataset` | Returns `501 Not Implemented`. |
 | `uscensus` *(disabled)* | `urn:uscensus:<host>:<dataset-id>` | `Dataset` | Returns `501 Not Implemented`. |
 
