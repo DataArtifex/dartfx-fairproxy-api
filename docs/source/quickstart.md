@@ -5,7 +5,7 @@
 `fairproxy-api` exposes FAIR-oriented metadata and platform-native payloads
 through a unified FastAPI interface.
 
-Current platform support (**Socrata** and **IHSN NADA**) includes:
+Current platform support (**Socrata**, **IHSN NADA**, and **Dataverse**) includes:
 
 - **CDIF 2.0** profiles (`discovery`, `data_description`, and combined) via `/cdif` and `/cdif/{profile}`
 - **DCAT** metadata (`us` [DCAT-US 3.0 default], `w3c`, `ap`, `ap-hvd`) via `/dcat?profile=...`
@@ -13,7 +13,7 @@ Current platform support (**Socrata** and **IHSN NADA**) includes:
 - **DDI Codebook 2.5** XML via `/ddi/codebook`
 - **DDI-CDI** graphs (DDI profile recommended by CDIF) via `/ddi/cdif`
 - **FAIR Metadata Crosswalks** via `/fair-metadata`
-- **Catalog Search** (native or CDIF 2.0 Discovery) via `/socrata/{host}/search` and `/nada/{host}/search`
+- **Catalog Search** (native or CDIF 2.0 Discovery) via `/socrata/{host}/search`, `/nada/{host}/search`, and `/dataverse/{host}/search`
 - **Client Code Snippets** via `/syntax/{environment}`
 - **Markdown** summaries via `/markdown`
 - **Native dataset payloads** through `/native`
@@ -45,10 +45,11 @@ curl http://127.0.0.1:8000/status
 ### Current Top-Level Routes
 
 - `/status` for health status
-- `/servers` for configured data server discovery (`?platform=socrata|nada`)
+- `/servers` for configured data server discovery (`?platform=socrata|nada|dataverse`)
 - `/datasets/{uri}` for unified dataset metadata and native payloads
 - `/socrata/{host}/...` for Socrata-specific dataset & catalog access
 - `/nada/{host}/...` for IHSN NADA-specific study & catalog access
+- `/dataverse/{host}/...` for Dataverse-specific dataset & catalog access (supports optional `X-Dataverse-key` header)
 
 Generic routes like `/catalog`, `/resources`, and `/vocab` are intentionally not exposed in the current build.
 
@@ -60,6 +61,7 @@ The unified `/datasets/{uri}/...` endpoints expect URIs in this format:
 
 - **Socrata**: `socrata:data.sfgov.org:wg3w-h783` (or `urn:socrata:...`)
 - **IHSN NADA**: `nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M` (or `urn:nada:...`, alias `ihsnnada:...`)
+- **Dataverse**: `dataverse:dataverse.harvard.edu:doi:10.7910/DVN/TJCLKP` (or `urn:dataverse:...`)
 
 ### Unified dataset routes
 
@@ -72,6 +74,10 @@ curl "http://127.0.0.1:8000/datasets/socrata:data.sfgov.org:wg3w-h783/dcat?profi
 curl "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/cdif"
 curl "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/croissant"
 curl "http://127.0.0.1:8000/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/ddi/cdif?max_variables=100"
+
+# Dataverse (optional X-Dataverse-key header for restricted datasets)
+curl "http://127.0.0.1:8000/datasets/dataverse:dataverse.harvard.edu:doi:10.7910/DVN/TJCLKP/cdif"
+curl "http://127.0.0.1:8000/dataverse/dataverse.harvard.edu/search?q=climate&output=cdif"
 ```
 
 ### Platform-specific routes

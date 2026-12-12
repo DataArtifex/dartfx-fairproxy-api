@@ -211,3 +211,14 @@ def test_dataverse_native_and_unified_routes(monkeypatch: Any) -> None:
     r_unified = client.get(f"/datasets/dataverse:{SAMPLE_HOST}:{SAMPLE_PID}/dcat?format=turtle")
     assert r_unified.status_code == 200
     assert "dcat" in r_unified.text.lower()
+
+
+def test_landing_page_includes_dataverse() -> None:
+    client = TestClient(app)
+    res = client.get("/")
+    assert res.status_code == 200
+    html = res.text
+    assert 'value="dataverse"' in html
+    assert "dataverse-native-optgroup" in html
+    assert "dataverse.harvard.edu" in html
+    assert "X-Dataverse-key" in html

@@ -57,6 +57,14 @@ This project uses `hatch` for environment management, but `uv` is preferred for 
 - Keep `README.md` up to date with core installation and usage instructions.
 - Keep a dedicated `IMPLEMENTATION.md` document up to date that describes the package/code technical implementation.
 
+## UI & Developer Portal Policy
+
+- **Always keep the Developer Portal UI (`src/dartfx/fairproxy_api/templates/index.html`) aligned with the API.**
+  Whenever adding or modifying platforms, endpoints, query parameters, request headers, or metadata standards:
+  1. Update `index.html` (hero/metrics, standards cards, Dataset Playground selectors/presets/options, Catalog Search tab, `PLATFORMS` JS registry, `buildCurrentTargetPath()`, `executeQuery()`, cURL generator, and the API Endpoint Directory table).
+  2. Add corresponding UI assertions in `tests/` (verifying `GET /` exposes the new platform/controls).
+  3. Do not consider an API or platform change complete until the UI and docs match the live routes.
+
 ## Version Management
 
 - This project uses **dynamic versioning** via Hatch.

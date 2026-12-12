@@ -918,8 +918,8 @@
             <h1><span>FAIRification Proxy API</span></h1>
             <p class="hero-desc">
                 Transform open data catalogs into standards-compliant, machine-actionable FAIR metadata on the fly —
-                bridging open data portals and microdata archives (Socrata, IHSN NADA) with CDIF 2.0 profiles, DCAT-3,
-                MLCommons Croissant, DDI Codebook, and DDI-CDI.
+                bridging open data portals and microdata archives (Socrata, IHSN NADA, Dataverse) with CDIF 2.0 profiles,
+                DCAT-3, MLCommons Croissant, DDI Codebook, and DDI-CDI.
             </p>
             <div class="hero-actions">
                 <a href="#sandbox" class="btn btn-primary">
@@ -951,8 +951,8 @@
                     <div class="metric-label">Registered Data Portals</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-value" id="metric-platforms">2 Platforms</div>
-                    <div class="metric-label">Socrata &amp; IHSN NADA</div>
+                    <div class="metric-value" id="metric-platforms">3 Platforms</div>
+                    <div class="metric-label">Socrata, NADA &amp; Dataverse</div>
                 </div>
             </div>
         </section>
@@ -1010,8 +1010,8 @@
                             <span class="pill pill-indigo">XML</span>
                         </div>
                         <div class="standard-desc">
-                            Native DDI-Codebook XML (NADA) or synthesized survey metadata with SKOS FAIR mappings
-                            (Socrata).
+                            Native DDI-Codebook XML (NADA, Dataverse) or synthesized survey metadata with SKOS FAIR
+                            mappings (Socrata).
                         </div>
                         <div class="standard-route">/ddi/codebook</div>
                     </button>
@@ -1033,8 +1033,8 @@
                             <span class="pill">JSON</span>
                         </div>
                         <div class="standard-desc">
-                            Normalized FAIR metadata concepts from SKOS custom-field crosswalks (Socrata) or DDI + JSON
-                            (NADA).
+                            Normalized FAIR metadata concepts from SKOS custom-field crosswalks (Socrata), DDI + JSON
+                            (NADA), or core citation/geospatial/socialscience blocks (Dataverse).
                         </div>
                         <div class="standard-route">/fair-metadata</div>
                     </button>
@@ -1045,8 +1045,8 @@
                             <span class="pill">MULTI-ENV</span>
                         </div>
                         <div class="standard-desc">
-                            Ready-to-run data access scripts for Polars, Pandas, R, DuckDB, NADA Python/R, cURL, SAS,
-                            Stata, and more.
+                            Ready-to-run data access scripts for Polars, Pandas, R, DuckDB, NADA Python/R, Dataverse
+                            Python/R, cURL, SAS, Stata, and more.
                         </div>
                         <div class="standard-route">/syntax/{environment}</div>
                     </button>
@@ -1095,13 +1095,15 @@
                             <select class="form-select" id="dataset-platform-select">
                                 <option value="socrata">Socrata</option>
                                 <option value="nada">IHSN NADA</option>
+                                <option value="dataverse">Dataverse</option>
                             </select>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="dataset-uri-input">Dataset FAIR URI
-                                (<code>socrata:&lt;host&gt;:&lt;id&gt;</code> or
-                                <code>nada:&lt;host&gt;:&lt;idno&gt;</code>)</label>
+                                (<code>socrata:&lt;host&gt;:&lt;id&gt;</code>,
+                                <code>nada:&lt;host&gt;:&lt;idno&gt;</code>, or
+                                <code>dataverse:&lt;host&gt;:&lt;pid&gt;</code>)</label>
                             <input type="text" class="form-input mono" id="dataset-uri-input"
                                 value="socrata:data.sfgov.org:wg3w-h783" placeholder="socrata:data.sfgov.org:wg3w-h783">
                         </div>
@@ -1140,6 +1142,18 @@
                                     <option value="nada:variables">Variables (/nada/{host}/{idno}/variables)</option>
                                     <option value="nada:schema">Schema.org JSON-LD (/nada/{host}/{idno}/schema)</option>
                                 </optgroup>
+                                <optgroup id="dataverse-native-optgroup" label="Dataverse Native Endpoints"
+                                    style="display:none;">
+                                    <option value="dataverse:files">Data Files (/dataverse/{host}/{pid}/files)</option>
+                                    <option value="dataverse:variables">Variables (/dataverse/{host}/{pid}/variables)
+                                    </option>
+                                    <option value="dataverse:schema-org">Schema.org JSON-LD
+                                        (/dataverse/{host}/{pid}/schema-org)</option>
+                                    <option value="dataverse:export/ddi">Native DDI Export
+                                        (/dataverse/{host}/{pid}/export/ddi)</option>
+                                    <option value="dataverse:export/dcat">Native DCAT Export
+                                        (/dataverse/{host}/{pid}/export/dcat)</option>
+                                </optgroup>
                             </select>
                         </div>
 
@@ -1157,6 +1171,10 @@
                             data-uri="nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M">NADA: World Bank AFG</button>
                         <button type="button" class="chip" data-uri="nada:catalog.ihsn.org:AFG_2021_WBCS_v01_M">NADA:
                             IHSN Catalog</button>
+                        <button type="button" class="chip"
+                            data-uri="dataverse:dataverse.harvard.edu:doi:10.7910/DVN/TJCLKP">Dataverse: Harvard</button>
+                        <button type="button" class="chip"
+                            data-uri="dataverse:borealisdata.ca:doi:10.5683/SP3/FNS9EF">Dataverse: Borealis</button>
                     </div>
 
                     <!-- Contextual Options -->
@@ -1171,6 +1189,7 @@
                             <select class="form-select" id="catalog-platform-select">
                                 <option value="socrata">Socrata</option>
                                 <option value="nada">IHSN NADA</option>
+                                <option value="dataverse">Dataverse</option>
                             </select>
                         </div>
 
@@ -1279,8 +1298,9 @@
                     <div>
                         <h2 class="section-title">API Endpoint Directory</h2>
                         <p class="section-subtitle">Unified FAIR URI routes (<code>/datasets/{uri}/...</code>), Socrata
-                            routes (<code>/socrata/{host}/...</code>), and IHSN NADA routes
-                            (<code>/nada/{host}/...</code>).</p>
+                            routes (<code>/socrata/{host}/...</code>), IHSN NADA routes
+                            (<code>/nada/{host}/...</code>), and Dataverse routes
+                            (<code>/dataverse/{host}/...</code>).</p>
                     </div>
                 </div>
 
@@ -1304,8 +1324,8 @@
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono"><a href="servers/" target="_blank"
                                         id="table-servers">/servers/</a></td>
-                                <td>Registered Socrata &amp; IHSN NADA repositories
-                                    (<code>?platform=socrata|nada</code>).</td>
+                                <td>Registered Socrata, IHSN NADA &amp; Dataverse repositories
+                                    (<code>?platform=socrata|nada|dataverse</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
@@ -1351,7 +1371,7 @@
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/fair-metadata</td>
                                 <td>Resolved FAIR metadata concepts (SKOS custom fields for Socrata; DDI + JSON concepts
-                                    for NADA).</td>
+                                    for NADA; core citation/geospatial/socialscience blocks for Dataverse).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
@@ -1386,7 +1406,9 @@
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/syntax/{environment}</td>
                                 <td>Client access code snippets (13 environments for Socrata; <code>python-nada</code>,
-                                    <code>python-requests</code>, <code>r-httr</code>, <code>curl</code> for NADA).</td>
+                                    <code>python-requests</code>, <code>r-httr</code>, <code>curl</code> for NADA;
+                                    <code>python-dataverse</code>, <code>python-requests</code>,
+                                    <code>r-dataverse</code>, <code>curl</code> for Dataverse).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
@@ -1399,6 +1421,16 @@
                                 <td class="path-mono">/nada/{host}/search · /collections</td>
                                 <td>Search an IHSN NADA catalog (<code>output=native|cdif</code>) or list collections;
                                     study extras at <code>/nada/{host}/{idno}/resources|files|variables|schema</code>.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/dataverse/{host}/search · /dcat · /info</td>
+                                <td>Search a Dataverse catalog (<code>output=native|cdif</code>), fetch catalog DCAT or
+                                    server info/export formats, or browse <code>/collections/{alias}</code>; dataset
+                                    extras at
+                                    <code>/dataverse/{host}/{pid}/files|variables|schema-org|export/{exporter}</code>.
+                                    Supports optional <code>X-Dataverse-key</code> header forwarding.
                                 </td>
                             </tr>
                         </tbody>
@@ -1536,17 +1568,44 @@
                     { value: 'servers-platform', label: 'List Registered NADA Servers' },
                     { value: 'servers-all', label: 'List All Registered Servers' }
                 ]
+            },
+            dataverse: {
+                label: 'Dataverse',
+                uriHint: 'dataverse:dataverse.harvard.edu:doi:10.7910/DVN/TJCLKP',
+                defaultUri: 'dataverse:dataverse.harvard.edu:doi:10.7910/DVN/TJCLKP',
+                syntaxEnvs: ['python-dataverse', 'python-requests', 'r-dataverse', 'curl'],
+                defaultQuery: 'climate',
+                queryPlaceholder: 'e.g. climate, survey, economics',
+                defaultHosts: [
+                    { host: 'dataverse.harvard.edu', name: 'Harvard Dataverse', country_code: 'US' },
+                    { host: 'borealisdata.ca', name: 'Borealis', country_code: 'CA' },
+                    { host: 'dataverse.nl', name: 'DataverseNL', country_code: 'NL' },
+                    { host: 'dataverse.no', name: 'DataverseNO', country_code: 'NO' },
+                    { host: 'recherche.data.gouv.fr', name: 'Recherche Data Gouv', country_code: 'FR' },
+                    { host: 'demo.dataverse.org', name: 'Demo Dataverse', country_code: 'US' }
+                ],
+                catalogActions: [
+                    { value: 'search-cdif', label: 'Catalog Search → CDIF 2.0 Discovery' },
+                    { value: 'search-native', label: 'Catalog Search → Native JSON' },
+                    { value: 'catalog-dcat', label: 'Catalog DCAT-3 Metadata (/dcat)' },
+                    { value: 'server-info', label: 'Server Info & Export Formats (/info)' },
+                    { value: 'servers-platform', label: 'List Registered Dataverse Servers' },
+                    { value: 'servers-all', label: 'List All Registered Servers' }
+                ]
             }
         };
 
         function detectPlatformFromUri(uri) {
-            const lower = (uri || '').trim().toLowerCase();
+            let lower = (uri || '').trim().toLowerCase();
+            if (lower.startsWith('urn:')) lower = lower.slice(4);
             if (lower.startsWith('nada:') || lower.startsWith('ihsnnada:')) return 'nada';
+            if (lower.startsWith('dataverse:')) return 'dataverse';
             return 'socrata';
         }
 
         function parseFairUri(uri) {
-            const raw = (uri || '').trim();
+            let raw = (uri || '').trim();
+            if (raw.toLowerCase().startsWith('urn:')) raw = raw.slice(4);
             const i1 = raw.indexOf(':');
             if (i1 === -1) return { platform: 'socrata', host: '', id: raw };
             const platRaw = raw.slice(0, i1).toLowerCase();
@@ -1562,6 +1621,7 @@
         const uriInput = document.getElementById('dataset-uri-input');
         const formatSelect = document.getElementById('format-select');
         const nadaNativeOptgroup = document.getElementById('nada-native-optgroup');
+        const dataverseNativeOptgroup = document.getElementById('dataverse-native-optgroup');
         const optionsBar = document.getElementById('dataset-options-bar');
 
         const catalogPlatformSelect = document.getElementById('catalog-platform-select');
@@ -1675,6 +1735,10 @@
             if (plat !== 'nada' && formatSelect.value.startsWith('nada:')) {
                 formatSelect.value = 'cdif';
             }
+            dataverseNativeOptgroup.style.display = plat === 'dataverse' ? '' : 'none';
+            if (plat !== 'dataverse' && formatSelect.value.startsWith('dataverse:')) {
+                formatSelect.value = 'cdif';
+            }
             renderDatasetOptions();
             updateUrlPreview();
         }
@@ -1744,7 +1808,7 @@
                 }
                 if (plat === 'socrata') {
                     html += `<label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
-                } else if (plat === 'nada') {
+                } else if (plat === 'nada' || plat === 'dataverse') {
                     html += `
                         <label class="opt-inline">files
                             <input type="text" id="opt-files" placeholder="e.g. F1,F2" style="width:92px;">
@@ -1781,7 +1845,7 @@
                         </select>
                     </label>
                     <label class="opt-inline"><input type="checkbox" id="opt-use-skos" checked> use_skos</label>`;
-                if (plat === 'nada') {
+                if (plat === 'nada' || plat === 'dataverse') {
                     html += `
                         <label class="opt-inline">files
                             <input type="text" id="opt-files" placeholder="e.g. F1,F2" style="width:92px;">
@@ -1793,6 +1857,16 @@
                 }
             } else if (fmt === 'ddi/codebook') {
                 html += `<label class="opt-inline"><input type="checkbox" id="opt-pretty" checked> pretty XML</label>`;
+                if (plat === 'nada' || plat === 'dataverse') {
+                    html += `
+                        <label class="opt-inline">Source
+                            <select id="opt-ddi-source">
+                                <option value="xml">xml (default)</option>
+                                <option value="json">json</option>
+                                <option value="auto">auto</option>
+                            </select>
+                        </label>`;
+                }
             } else if (fmt === 'croissant') {
                 if (plat === 'nada') {
                     html += `
@@ -1803,11 +1877,21 @@
                                 <option value="auto">auto</option>
                             </select>
                         </label>`;
+                } else if (plat === 'dataverse') {
+                    html += `
+                        <label class="opt-inline">Source
+                            <select id="opt-croissant-source">
+                                <option value="crosswalk">crosswalk (default)</option>
+                                <option value="ddi">ddi</option>
+                                <option value="native">native</option>
+                                <option value="auto">auto</option>
+                            </select>
+                        </label>`;
                 }
                 html += `<label class="opt-inline"><input type="checkbox" id="opt-include-codes" checked> include_codes</label>`;
                 if (plat === 'socrata') {
                     html += `<label class="opt-inline"><input type="checkbox" id="opt-include-computed"> include_computed</label>`;
-                } else if (plat === 'nada') {
+                } else if (plat === 'nada' || plat === 'dataverse') {
                     html += `
                         <label class="opt-inline">files
                             <input type="text" id="opt-files" placeholder="e.g. F1,F2" style="width:92px;">
@@ -1847,10 +1931,17 @@
                             <option value="async">async</option>
                         </select>
                     </label>`;
-            } else if (fmt === 'nada:variables') {
+            } else if (fmt === 'nada:variables' || fmt === 'dataverse:variables') {
                 html += `
                     <label class="opt-inline">file_id
                         <input type="text" id="opt-file-id" placeholder="e.g. F1" style="width:92px;">
+                    </label>`;
+            }
+
+            if (plat === 'dataverse') {
+                html += `
+                    <label class="opt-inline">X-Dataverse-key
+                        <input type="password" id="opt-dataverse-key" placeholder="optional API key" style="width:140px;" autocomplete="off">
                     </label>`;
             }
 
@@ -1903,6 +1994,18 @@
                     return 'nada/' + encodeURIComponent(host) + '/' + encodeURIComponent(id) + '/' + subEndpoint + (qs ? '?' + qs : '');
                 }
 
+                if (fmt.startsWith('dataverse:')) {
+                    const { host, id } = parseFairUri(uri);
+                    const subEndpoint = fmt.slice(10);
+                    if (subEndpoint === 'variables') {
+                        const fileId = document.getElementById('opt-file-id')?.value.trim();
+                        if (fileId) params.set('file_id', fileId);
+                    }
+                    const encodedId = id.split('/').map(encodeURIComponent).join('/');
+                    const qs = params.toString();
+                    return 'dataverse/' + encodeURIComponent(host) + '/' + encodedId + '/' + subEndpoint + (qs ? '?' + qs : '');
+                }
+
                 let suffix = fmt;
                 if (fmt === 'syntax') {
                     const env = document.getElementById('opt-syntax-env')?.value || 'python-polars';
@@ -1920,8 +2023,11 @@
                 const dcatProfile = document.getElementById('opt-dcat-profile')?.value;
                 if (dcatProfile && dcatProfile !== 'us') params.set('profile', dcatProfile);
 
+                const ddiSource = document.getElementById('opt-ddi-source')?.value;
+                if (ddiSource && ddiSource !== 'xml') params.set('source', ddiSource);
+
                 const croissantSource = document.getElementById('opt-croissant-source')?.value;
-                if (croissantSource && croissantSource !== 'ddi') params.set('source', croissantSource);
+                if (croissantSource && croissantSource !== 'ddi' && croissantSource !== 'crosswalk') params.set('source', croissantSource);
 
                 const incStats = document.getElementById('opt-include-stats');
                 if (incStats && !incStats.checked) params.set('include_stats', 'false');
@@ -1978,6 +2084,7 @@
                 if (action === 'servers-platform') return 'servers/?platform=' + encodeURIComponent(plat);
                 if (action === 'profile') return 'socrata/' + encodeURIComponent(host) + '/profile';
                 if (action === 'collections') return 'nada/' + encodeURIComponent(host) + '/collections';
+                if (action === 'server-info') return 'dataverse/' + encodeURIComponent(host) + '/info';
                 if (action === 'catalog-dcat') {
                     const params = new URLSearchParams();
                     const profile = document.getElementById('catalog-dcat-profile').value;
@@ -1985,7 +2092,7 @@
                     if (profile && profile !== 'us') params.set('profile', profile);
                     if (fmt && fmt !== 'json-ld') params.set('format', fmt);
                     const qs = params.toString();
-                    return 'nada/' + encodeURIComponent(host) + '/dcat' + (qs ? '?' + qs : '');
+                    return plat + '/' + encodeURIComponent(host) + '/dcat' + (qs ? '?' + qs : '');
                 }
 
                 const params = new URLSearchParams();
@@ -1994,7 +2101,8 @@
                 const country = document.getElementById('catalog-country').value.trim();
                 if (q) params.set('q', q);
                 if (plat === 'nada' && country) params.set('country', country);
-                if (lim) params.set(plat === 'nada' ? 'ps' : 'limit', lim);
+                const limitParam = plat === 'nada' ? 'ps' : (plat === 'dataverse' ? 'per_page' : 'limit');
+                if (lim) params.set(limitParam, lim);
                 params.set('output', action === 'search-cdif' ? 'cdif' : 'native');
                 if (action === 'search-cdif') {
                     const fmt = document.getElementById('catalog-rdf-format').value;
@@ -2013,7 +2121,7 @@
             document.getElementById('catalog-query-group').style.display = isSearch ? 'flex' : 'none';
             document.getElementById('catalog-options-bar').classList.toggle('hidden', !isSearch && !isDcat);
             document.getElementById('catalog-limit-wrap').style.display = isSearch ? 'inline-flex' : 'none';
-            document.getElementById('catalog-limit-label').textContent = plat === 'nada' ? 'Page Size (ps)' : 'Limit';
+            document.getElementById('catalog-limit-label').textContent = plat === 'nada' ? 'Page Size (ps)' : (plat === 'dataverse' ? 'Per Page' : 'Limit');
             document.getElementById('catalog-country-wrap').style.display = (isSearch && plat === 'nada') ? 'inline-flex' : 'none';
             document.getElementById('catalog-dcat-profile-wrap').style.display = isDcat ? 'inline-flex' : 'none';
             document.getElementById('catalog-rdf-wrap').style.display = (action === 'search-cdif' || isDcat) ? 'inline-flex' : 'none';
@@ -2103,7 +2211,12 @@
 
             const t0 = performance.now();
             try {
-                const response = await fetch(fullPath);
+                const fetchOpts = {};
+                const dvKey = document.getElementById('opt-dataverse-key')?.value.trim();
+                if (activeTab === 'dataset' && dvKey) {
+                    fetchOpts.headers = { 'X-Dataverse-key': dvKey };
+                }
+                const response = await fetch(fullPath, fetchOpts);
                 const elapsed = Math.round(performance.now() - t0);
                 const contentType = response.headers.get('content-type') || 'text/plain';
                 lastContentType = contentType;
@@ -2148,7 +2261,9 @@
         const copyCurlBtn = document.getElementById('copy-curl-btn');
         copyCurlBtn.addEventListener('click', () => {
             const absUrl = window.location.origin + basePath + buildCurrentTargetPath();
-            navigator.clipboard.writeText(`curl -s "${absUrl}"`).then(() => {
+            const dvKey = document.getElementById('opt-dataverse-key')?.value.trim();
+            const headerFlag = (activeTab === 'dataset' && dvKey) ? ` -H "X-Dataverse-key: ${dvKey}"` : '';
+            navigator.clipboard.writeText(`curl -s${headerFlag} "${absUrl}"`).then(() => {
                 copyCurlBtn.textContent = 'Copied!';
                 setTimeout(() => copyCurlBtn.textContent = 'Copy cURL', 1800);
             });
