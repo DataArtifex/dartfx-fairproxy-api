@@ -222,5 +222,5 @@ def test_landing_page_includes_dataverse() -> None:
     assert "dataverse-native-optgroup" in html
     assert "dataverse.harvard.edu" in html
     assert "X-Dataverse-key" in html
-    assert "Prototype Notice" in html
+    assert "Prototype:" in html
     assert "evaluation and testing purposes only" in html
