@@ -15,7 +15,7 @@
    - **Server Registry (`data/servers.yaml`)**: **66 NADA repositories** are seeded automatically from `dartfx-nada`, providing custodian organization names, **ROR URIs**, **GeoNames URIs**, and topical domains.
 3. **Layer 3 — Graceful Non-DDI Fallback**:
    - NADA catalogs also host non-microdata resources (`document`, `table`, `timeseries`, `geospatial`, `script`, `image`, `video`) without DDI-Codebook XML.
-   - **Discovery-level endpoints** (`/cdif`, `/cdif/discovery`, `/dcat`, `/markdown`, `/fair-metadata`, `/native`) synthesize `CodebookMetadata` directly from NADA Study JSON + External Resources + Server Registry.
+   - **Discovery-level endpoints** (`/cdif`, `/cdif/discovery`, `/dcat`, `/markdown`, `/fair-concepts`, `/native`) synthesize `CodebookMetadata` directly from NADA Study JSON + External Resources + Server Registry.
    - **DDI / tabular-only endpoints** (`/ddi/codebook`, `/ddi/cdif`, `/cdif/data_description`, `/croissant?source=ddi`) return **HTTP 422 Unprocessable Entity**.
 
 ---

@@ -1074,16 +1074,16 @@
                         <div class="standard-route">/ddi/cdif</div>
                     </button>
 
-                    <button type="button" class="standard-card" data-try-format="fair-metadata">
+                    <button type="button" class="standard-card" data-try-format="fair-concepts">
                         <div class="standard-head">
-                            <span class="standard-name">FAIR Metadata</span>
+                            <span class="standard-name">FAIR Concepts</span>
                             <span class="pill">JSON</span>
                         </div>
                         <div class="standard-desc">
                             Normalized FAIR metadata concepts from SKOS custom-field crosswalks (Socrata), DDI + JSON
                             (NADA), or core citation/geospatial/socialscience blocks (Dataverse).
                         </div>
-                        <div class="standard-route">/fair-metadata</div>
+                        <div class="standard-route">/fair-concepts</div>
                     </button>
 
                     <button type="button" class="standard-card" data-try-format="syntax">
@@ -1171,12 +1171,12 @@
                                     <option value="ddi/lifecycle">DDI-Lifecycle 4.0 / 3.3 (/ddi/lifecycle)</option>
                                     <option value="ddi/cdif">DDI-CDI — CDIF DDI Profile (/ddi/cdif)</option>
                                     <option value="fairschema">FAIRSchema JSON (/fairschema)</option>
-                                    <option value="fair-metadata">FAIR Metadata (/fair-metadata)</option>
                                 </optgroup>
                                 <optgroup label="Validation &amp; Quality Assurance">
                                     <option value="validate">Multi-Standard Validation (/validate)</option>
                                 </optgroup>
                                 <optgroup label="Developer Utilities">
+                                    <option value="fair-concepts">Resolved FAIR Concepts (/fair-concepts)</option>
                                     <option value="syntax">Client Code Snippet (/syntax/{env})</option>
                                     <option value="markdown">Markdown Summary (/markdown)</option>
                                     <option value="native">Native Platform JSON (/native)</option>
@@ -1416,7 +1416,7 @@
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
-                                <td class="path-mono">/datasets/{uri}/fair-metadata</td>
+                                <td class="path-mono">/datasets/{uri}/fair-concepts</td>
                                 <td>Resolved FAIR metadata concepts (SKOS custom fields for Socrata; DDI + JSON concepts
                                     for NADA; core citation/geospatial/socialscience blocks for Dataverse).</td>
                             </tr>
@@ -1778,13 +1778,24 @@
                 uriInput.value = cfg.defaultUri;
             }
 
-            nadaNativeOptgroup.style.display = plat === 'nada' ? '' : 'none';
-            if (plat !== 'nada' && formatSelect.value.startsWith('nada:')) {
-                formatSelect.value = 'cdif';
+            // Native <select> on macOS ignores display:none on <optgroup>, so detach/reattach explicitly.
+            if (plat === 'nada') {
+                if (!nadaNativeOptgroup.parentNode) formatSelect.appendChild(nadaNativeOptgroup);
+                nadaNativeOptgroup.style.display = '';
+            } else {
+                if (nadaNativeOptgroup.parentNode) nadaNativeOptgroup.remove();
+                if (formatSelect.value.startsWith('nada:')) {
+                    formatSelect.value = 'cdif';
+                }
             }
-            dataverseNativeOptgroup.style.display = plat === 'dataverse' ? '' : 'none';
-            if (plat !== 'dataverse' && formatSelect.value.startsWith('dataverse:')) {
-                formatSelect.value = 'cdif';
+            if (plat === 'dataverse') {
+                if (!dataverseNativeOptgroup.parentNode) formatSelect.appendChild(dataverseNativeOptgroup);
+                dataverseNativeOptgroup.style.display = '';
+            } else {
+                if (dataverseNativeOptgroup.parentNode) dataverseNativeOptgroup.remove();
+                if (formatSelect.value.startsWith('dataverse:')) {
+                    formatSelect.value = 'cdif';
+                }
             }
             renderDatasetOptions();
             updateUrlPreview();

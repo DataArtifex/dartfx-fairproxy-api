@@ -104,7 +104,7 @@ All RDF-capable endpoints (`cdif`, `cdif/{profile}`, `dcat`, `ddi/cdif`, and `se
 | `GET .../ddi/codebook` | `pretty` (`false`), `category_count_threshold` (`500`), `codebook_version` (`2.6` default \| `2.5`), `include_variables` (`true`), `max_variables` | Returns `application/xml`; tabular/microdata only (`422` otherwise). |
 | `GET .../ddi/lifecycle` | `version`: `4.0` *(default, JSON)* or `3.3` *(multi-namespace XML)*; `packaging`: `instance` *(default, DDIInstance + StudyUnit)* or `resource_package`; `include_variables` (`true`), `max_variables` | Returns DDI-Lifecycle metadata via `dartfx-crosswalk` and `dartfx-ddi`; tabular/microdata only (`422` otherwise). |
 | `GET .../ddi/cdif` | `use_skos` (`true`), `files`, `include_variables` (`true`), `max_variables`, `strict_limit` (`false`) + RDF `format` | Returns DDI-CDI RDF graph; tabular/microdata only (`422` otherwise, `413` on Socrata >100 vars or NADA when `strict_limit=true`). Emits `X-Fairproxy-*` truncation headers. |
-| `GET .../fair-metadata` | — | Returns resolved SKOS FAIR custom-field mappings as JSON. |
+| `GET .../fair-concepts` | — | Returns resolved SKOS FAIR custom-field mappings as JSON. |
 | `GET .../syntax/{environment}` | `limit` (`5000`), `where`, `select`, `app_token` | Supports 13 environments (`python-polars`, `python-pandas`, `python-requests`, `r-socrata`, `duckdb`, `curl`, `javascript`, `jquery`, `soda-ruby`, `soda-dotnet`, `stata`, `sas`, `powershell`) and aliases (`py`, `pl`, `sql`, `js`, `bash`, etc.). |
 | `GET .../markdown` | `sections` *(comma-separated, e.g. `links,variables`)* | Returns `text/markdown`. |
 | `GET .../native` | — | Returns platform-native JSON payload. |

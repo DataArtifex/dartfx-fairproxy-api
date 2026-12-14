@@ -237,7 +237,7 @@ def test_unified_and_native_nada_endpoints() -> None:
         assert r_cdi_413.status_code == 413
 
         # FAIR metadata, markdown, syntax, native, resources, schema, files, variables
-        assert client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/fair-metadata").status_code == 200
+        assert client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/fair-concepts").status_code == 200
         assert client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/markdown").status_code == 200
         assert (
             client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/syntax/python-nada").status_code

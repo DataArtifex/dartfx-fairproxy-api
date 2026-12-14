@@ -707,7 +707,7 @@ async def get_fairschema(
     return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 
-@router.get("/{host}/{dataset_id}/fair-metadata")
+@router.get("/{host}/{dataset_id}/fair-concepts")
 async def get_fair_metadata(host: str, dataset_id: str) -> Response:
     """Resolved SKOS FAIR custom metadata fields for this dataset."""
     adapter = get_socrata_adapter(host, dataset_id)

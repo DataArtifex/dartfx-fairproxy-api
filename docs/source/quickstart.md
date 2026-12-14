@@ -14,7 +14,7 @@ Current platform support (**Socrata**, **IHSN NADA**, and **Dataverse**) include
 - **MLCommons Croissant** metadata via `/croissant`
 - **DDI Codebook 2.5** XML via `/ddi/codebook`
 - **DDI-CDI** graphs (DDI profile recommended by CDIF) via `/ddi/cdif`
-- **FAIR Metadata Crosswalks** via `/fair-metadata`
+- **FAIR Metadata Crosswalks** via `/fair-concepts`
 - **Catalog Search** (native or CDIF 2.0 Discovery) via `/socrata/{host}/search`, `/nada/{host}/search`, and `/dataverse/{host}/search`
 - **Client Code Snippets** via `/syntax/{environment}`
 - **Markdown** summaries via `/markdown`

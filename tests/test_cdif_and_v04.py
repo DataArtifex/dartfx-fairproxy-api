@@ -228,7 +228,7 @@ def test_syntax_options_and_fair_metadata_and_profile() -> None:
         assert "100" in res_code.text
 
         # FAIR custom metadata
-        res_fair = client.get("/datasets/urn:socrata:data.sfgov.org:abcd-1234/fair-metadata")
+        res_fair = client.get("/datasets/urn:socrata:data.sfgov.org:abcd-1234/fair-concepts")
         assert res_fair.status_code == 200
         fair_data = res_fair.json()
         assert isinstance(fair_data, dict)

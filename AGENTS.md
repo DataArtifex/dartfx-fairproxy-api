@@ -57,6 +57,11 @@ This project uses `hatch` for environment management, but `uv` is preferred for 
 - Keep `README.md` up to date with core installation and usage instructions.
 - Keep a dedicated `IMPLEMENTATION.md` document up to date that describes the package/code technical implementation.
 
+## Prototype & Breaking Changes Policy
+
+- **No backwards compatibility required during prototyping.**
+  `fairproxy-api` is an active prototype for evaluation and testing. Always prefer clean renames and direct refactors over keeping deprecated route aliases, legacy shims, or compatibility wrappers.
+
 ## UI & Developer Portal Policy
 
 - **Always keep the Developer Portal UI (`src/dartfx/fairproxy_api/templates/index.html`) aligned with the API.**

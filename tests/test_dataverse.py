@@ -204,6 +204,10 @@ def test_dataverse_native_and_unified_routes(monkeypatch: Any) -> None:
     r_md = client.get(f"/dataverse/{SAMPLE_HOST}/{SAMPLE_PID}/markdown")
     assert r_md.status_code == 200
 
+    r_concepts = client.get(f"/dataverse/{SAMPLE_HOST}/{SAMPLE_PID}/fair-concepts")
+    assert r_concepts.status_code == 200
+    assert "title" in r_concepts.json()
+
     r_val = client.get(f"/dataverse/{SAMPLE_HOST}/{SAMPLE_PID}/dcat/validate")
     assert r_val.status_code == 200
 

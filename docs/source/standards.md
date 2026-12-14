@@ -27,7 +27,7 @@ Most open data portals publish metadata in proprietary JSON formats. `fairproxy-
 | **DDI-Lifecycle 4.0 / 3.3** | `/ddi/lifecycle` | JSON (`4.0`), XML (`3.3`) | [DDI-Lifecycle](https://ddialliance.org/Specification/DDI-Lifecycle/) |
 | **Crosswalk Engine & Explorer** | `/crosswalk/*` | HTML, JSON, XML, Turtle, CSV, TSV (SSSOM) | [Crosswalk Toolkit](https://github.com/DataArtifex/crosswalk-toolkit) |
 | **DDI-CDI** (CDIF DDI profile) | `/ddi/cdif` | JSON-LD, Turtle, RDF/XML, N3, N-Triples, TriG | [DDI-CDI](https://ddialliance.org/ddi-cdi) |
-| **SKOS FAIR Crosswalk** | `/fair-metadata`, `/socrata/{host}/profile` | JSON | [W3C SKOS](https://www.w3.org/TR/skos-reference/) |
+| **SKOS FAIR Crosswalk** | `/fair-concepts`, `/socrata/{host}/profile` | JSON | [W3C SKOS](https://www.w3.org/TR/skos-reference/) |
 | **Markdown Summary** | `/markdown` | `text/markdown` | [CommonMark](https://commonmark.org/) |
 | **Client Code Snippets** | `/syntax/{environment}` | `text/plain` | 13 language/tool templates |
 
@@ -77,9 +77,9 @@ For Socrata, both endpoints enrich output with SKOS FAIR custom fields; for IHSN
 
 ---
 
-## FAIR Metadata Crosswalks (`/fair-metadata`)
+## FAIR Metadata Crosswalks (`/fair-concepts`)
 
-**Domain & When to Use:** **[W3C SKOS](https://www.w3.org/TR/skos-reference/)** and normalized FAIR concept dictionaries bridge heterogeneous repository schemas. For Socrata, `dartfx-socrata` maps portal custom fields to a shared SKOS ConceptScheme (`/fair-metadata` and `/socrata/{host}/profile`). For IHSN NADA, `dartfx-nada` resolves normalized FAIR concepts from DDI-Codebook, NADA study JSON, and portal registry metadata. Use **`/fair-metadata`** when **auditing metadata completeness** or **inspecting how platform-specific fields map to FAIR standards**.
+**Domain & When to Use:** **[W3C SKOS](https://www.w3.org/TR/skos-reference/)** and normalized FAIR concept dictionaries bridge heterogeneous repository schemas. For Socrata, `dartfx-socrata` maps portal custom fields to a shared SKOS ConceptScheme (`/fair-concepts` and `/socrata/{host}/profile`). For IHSN NADA, `dartfx-nada` resolves normalized FAIR concepts from DDI-Codebook, NADA study JSON, and portal registry metadata. Use **`/fair-concepts`** when **auditing metadata completeness** or **inspecting how platform-specific fields map to FAIR standards**.
 
 ---
 

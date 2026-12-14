@@ -779,7 +779,7 @@ async def get_fairschema(
     return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 
-@router.get("/{host}/{idno:path}/fair-metadata")
+@router.get("/{host}/{idno:path}/fair-concepts")
 async def get_fair_metadata(host: str, idno: str) -> Response:
     """Resolved FAIR metadata concepts for this NADA study."""
     adapter = get_nada_adapter(host, idno)

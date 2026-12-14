@@ -40,7 +40,7 @@ MTNA Rich Data Services and U.S. Census integrations are currently disabled (`50
 - [DDI-Lifecycle](https://ddialliance.org/Specification/DDI-Lifecycle/) — DDI-Lifecycle `4.0` (JSON, default) and `3.3` (multi-namespace XML) via `/ddi/lifecycle?version=4.0|3.3`.
 - [DDI-CDI](https://ddialliance.org/ddi-cdi) (CDIF DDI profile) — DDI-CDI RDF graph generated from DDI Codebook via `/ddi/cdif`.
 - [Markdown](https://www.markdownguide.org/) — lightweight plain-text format for human-readable dataset summaries.
-- SKOS FAIR custom metadata (`/fair-metadata`) and server custom-field profiles (`/socrata/{host}/profile`).
+- SKOS FAIR custom metadata (`/fair-concepts`) and server custom-field profiles (`/socrata/{host}/profile`).
 - Client code snippets (`/syntax/{environment}`) across 13 languages/tools (Python pandas/polars/requests, R, DuckDB, JavaScript, cURL, SAS, Stata, Ruby, .NET, PowerShell, jQuery).
 - Platform-native metadata via the common `/native` endpoint.
 

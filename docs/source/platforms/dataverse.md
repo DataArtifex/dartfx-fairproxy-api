@@ -31,7 +31,7 @@ When no header is supplied, `dartfx-dataverse` falls back to `DARTFX_DATAVERSE_A
 - `GET /dataverse/{host}/{pid}/ddi/lifecycle`
 - `GET /dataverse/{host}/{pid}/ddi/cdif`
 - `GET /dataverse/{host}/{pid}/fairschema`
-- `GET /dataverse/{host}/{pid}/fair-metadata`
+- `GET /dataverse/{host}/{pid}/fair-concepts`
 - `GET /dataverse/{host}/{pid}/markdown`
 - `GET /dataverse/{host}/{pid}/syntax/{environment}`
 - `GET /dataverse/{host}/{pid}/files`

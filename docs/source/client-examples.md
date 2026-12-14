@@ -61,7 +61,7 @@ with httpx.Client(base_url=BASE_URL, timeout=30.0) as client:
     print(f"Loaded {len(graph)} DCAT triples")
 
     # 3. Fetch resolved SKOS FAIR custom fields
-    fair_meta = client.get(f"/datasets/{DATASET_URI}/fair-metadata").json()
+    fair_meta = client.get(f"/datasets/{DATASET_URI}/fair-concepts").json()
     print("FAIR concepts:", list(fair_meta.keys()))
 ```
 

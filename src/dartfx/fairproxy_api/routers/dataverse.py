@@ -798,7 +798,7 @@ async def get_fairschema(
     return Response(content=json.dumps(fairschema_dict, default=str), media_type="application/json")
 
 
-@router.get("/{host}/{pid:path}/fair-metadata")
+@router.get("/{host}/{pid:path}/fair-concepts")
 async def get_fair_metadata(host: str, pid: str, request: Request) -> Response:
     """Resolved FAIR metadata concepts for this Dataverse dataset."""
     adapter = get_dataverse_adapter(host, pid, request)
