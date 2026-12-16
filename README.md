@@ -17,7 +17,8 @@
 ## Overview
 
 `fairproxy-api` is a FastAPI service that exposes FAIR-oriented metadata and native
-payloads for heterogeneous data platforms behind a single API surface.
+payloads for heterogeneous data platforms behind a single API surface, including an
+interactive Developer Portal & Playground at `/` with a lightweight HTML response viewer.
 
 ## Supported Platforms
 

@@ -192,6 +192,10 @@ def test_dataverse_native_and_unified_routes(monkeypatch: Any) -> None:
     r_cdif = client.get(f"/dataverse/{SAMPLE_HOST}/{SAMPLE_PID}/cdif/discovery")
     assert r_cdif.status_code == 200
     assert "Proxy Dataverse Test Dataset" in r_cdif.text
+    assert "Dataverse REST API" in r_cdif.text
+    assert "Dataverse Dataset JSON Endpoint" in r_cdif.text
+    assert "IHSN NADA" not in r_cdif.text
+    assert "NADA Study" not in r_cdif.text
 
     r_croissant = client.get(f"/dataverse/{SAMPLE_HOST}/{SAMPLE_PID}/croissant")
     assert r_croissant.status_code == 200
@@ -210,6 +214,11 @@ def test_dataverse_native_and_unified_routes(monkeypatch: Any) -> None:
 
     r_val = client.get(f"/dataverse/{SAMPLE_HOST}/{SAMPLE_PID}/dcat/validate")
     assert r_val.status_code == 200
+
+    r_val_multi = client.get(f"/dataverse/{SAMPLE_HOST}/{SAMPLE_PID}/validate?specs=dcat:ap-hvd,cdif,croissant")
+    assert r_val_multi.status_code == 200
+    cdif_report = r_val_multi.json()["reports"]["cdif"]
+    assert not any(iss.get("code") == "api.validation_error" for iss in cdif_report["issues"])
 
     # Unified /datasets route
     r_unified = client.get(f"/datasets/dataverse:{SAMPLE_HOST}:{SAMPLE_PID}/dcat?format=turtle")

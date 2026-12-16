@@ -32,6 +32,37 @@ def test_root_endpoint_landing_page() -> None:
     assert "FAIRification Proxy API" in response.text
 
 
+def test_landing_page_playground_html_viewer() -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    html = response.text
+    assert "sandbox-html-viewer" in html
+    assert "sandbox-raw-wrapper" in html
+    assert "view-html-btn" in html
+    assert "view-raw-btn" in html
+    assert "renderSuccessHtml" in html
+    assert "renderErrorHtml" in html
+    assert "renderValidationCard" in html
+    assert "renderMetadataCard" in html
+    assert "renderFairConceptsCard" in html
+    assert "renderDdiCodebookCard" in html
+    assert 'data-try-format="fairschema"' in html
+    assert 'data-try-format="ddi/lifecycle"' in html
+    assert 'data-try-format="validate"' in html
+    assert "DDI Codebook" in html
+    assert "DDI-Lifecycle" in html
+    assert "FAIRSchema" in html
+    assert "opt-validate-specs" in html
+    assert "opt-validate-spec-cb" in html
+    assert "https://github.com/DataArtifex/dartfx-fairproxy-api/issues" in html
+    assert 'id="platforms"' in html
+    assert 'data-try-platform="dataverse"' in html
+    assert 'data-try-platform="nada"' in html
+    assert 'data-try-platform="socrata"' in html
+    assert "open-source-btn" in html
+    assert "buildBackendLandingUrl" in html
+
+
 def test_socrata_dcat() -> None:
     response = client.get("/socrata/data.cityofnewyork.us/uvpi-gqnh/dcat")
     assert response.status_code == 200

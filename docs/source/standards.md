@@ -66,11 +66,12 @@ Generated via `dartfx-crosswalk` (`mlcroissant`, supporting Croissant `1.1` by d
 
 ---
 
-## DDI Codebook 2.5 & DDI-CDI
+## DDI Codebook (2.6 / 2.5), DDI-Lifecycle & DDI-CDI
 
 **Domain & When to Use:** Maintained by the **[DDI Alliance](https://ddialliance.org/)**, DDI is the gold standard in **social sciences, official statistics, public health, and survey/census research**:
 
-- **[DDI Codebook 2.5](https://ddialliance.org/create-a-codebook) (`/ddi/codebook`)**: An XML standard long used by data archives (such as ICPSR, CESSDA, and NADA catalogs) to document studies, methodology, file dimensions, and variable codebooks. Use it when integrating with **social-science archives, statistical repositories, or XML-based metadata pipelines**.
+- **[DDI Codebook 2.6 / 2.5](https://ddialliance.org/create-a-codebook) (`/ddi/codebook`)**: An XML standard (`2.6` default, `2.5` via `?codebook_version=2.5`) long used by data archives (such as ICPSR, CESSDA, and NADA catalogs) to document studies, methodology, file dimensions, and variable codebooks. Use it when integrating with **social-science archives, statistical repositories, or XML-based metadata pipelines**.
+- **[DDI-Lifecycle 4.0 / 3.3](https://ddialliance.org/Specification/DDI-Lifecycle/) (`/ddi/lifecycle`)**: Supports DDI-Lifecycle `4.0` (JSON, default) and `3.3` (multi-namespace XML) with `instance` or `resource_package` packaging.
 - **[DDI-CDI](https://ddialliance.org/ddi-cdi) (`/ddi/cdif`)**: DDI's newer RDF-based **Cross-Domain Integration** specification, designed for fine-grained variable lineage and cross-dataset integration. Here, `/ddi/cdif` produces a DDI-CDI RDF graph following the DDI profile recommended by CDIF (converted from DDI Codebook XML via `dartfx-ddi`, with per-file `?files=` filtering and water-filling variable budgeting). Use it when tooling specifically expects **DDI-CDI RDF**, and use **`/cdif`** when you want **native CDIF 2.0 JSON-LD/RDF**.
 
 For Socrata, both endpoints enrich output with SKOS FAIR custom fields; for IHSN NADA, DDI-Codebook is the primary source enriched with NADA study JSON, external resources, and server registry metadata.

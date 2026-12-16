@@ -30,6 +30,8 @@ _CDIF_PROFILE_ALIASES: dict[str, str] = {
     "cdif_data_description": "data_description",
     "cdif-data-description": "data_description",
     "all": "all",
+    "complete": "all",
+    "combined": "all",
 }
 
 

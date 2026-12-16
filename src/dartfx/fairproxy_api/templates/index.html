@@ -12,14 +12,19 @@
         rel="stylesheet">
     <style>
         :root {
-            --bg: #0b1120;
-            --bg-elevated: #0f172a;
-            --surface: rgba(19, 28, 49, 0.78);
-            --surface-hover: rgba(30, 41, 68, 0.85);
-            --border: rgba(148, 163, 184, 0.16);
-            --border-strong: rgba(56, 189, 248, 0.35);
+            --bg: #050811;
+            --bg-elevated: #1f2f4d;
+            --surface: #141f35;
+            --surface-hover: #283c63;
+            --input-bg: #0c1324;
+            --control-bg: #293c63;
+            --control-border: rgba(186, 204, 232, 0.48);
+            --options-bg: #1a2844;
+            --viewer-bg: #080d18;
+            --border: rgba(148, 163, 184, 0.30);
+            --border-strong: rgba(56, 189, 248, 0.55);
             --text: #f1f5f9;
-            --text-muted: #94a3b8;
+            --text-muted: #b0c0d6;
             --accent: #38bdf8;
             --accent-indigo: #818cf8;
             --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
@@ -27,22 +32,27 @@
             --ok-bg: rgba(34, 197, 94, 0.12);
             --danger: #ef4444;
             --danger-bg: rgba(239, 68, 68, 0.12);
-            --code-bg: #070c18;
-            --shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
+            --code-bg: #04070f;
+            --shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
             --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             --font-display: 'Outfit', system-ui, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         }
 
         [data-theme="light"] {
-            --bg: #f8fafc;
-            --bg-elevated: #f1f5f9;
-            --surface: rgba(255, 255, 255, 0.92);
-            --surface-hover: #f8fafc;
-            --border: rgba(15, 23, 42, 0.11);
-            --border-strong: rgba(2, 132, 199, 0.45);
+            --bg: #dce4ee;
+            --bg-elevated: #ffffff;
+            --surface: #f4f7fb;
+            --surface-hover: #edf2f8;
+            --input-bg: #ffffff;
+            --control-bg: #ffffff;
+            --control-border: rgba(15, 23, 42, 0.34);
+            --options-bg: #e8eff7;
+            --viewer-bg: #e4ecf5;
+            --border: rgba(15, 23, 42, 0.20);
+            --border-strong: rgba(2, 132, 199, 0.55);
             --text: #0f172a;
-            --text-muted: #475569;
+            --text-muted: #334155;
             --accent: #0284c7;
             --accent-indigo: #4f46e5;
             --accent-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
@@ -51,7 +61,7 @@
             --danger: #dc2626;
             --danger-bg: rgba(220, 38, 38, 0.1);
             --code-bg: #0f172a;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
         }
 
         * {
@@ -304,7 +314,7 @@
             gap: 12px;
             justify-content: center;
             flex-wrap: wrap;
-            margin-bottom: 32px;
+            margin-bottom: 0;
         }
 
         .btn {
@@ -351,46 +361,9 @@
             border-radius: 7px;
         }
 
-        /* Metric Strip */
-        .metrics-strip {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            max-width: 860px;
-            margin: 0 auto;
-        }
-
-        @media (max-width: 720px) {
-            .metrics-strip {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        .metric-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 16px;
-            text-align: left;
-        }
-
-        .metric-value {
-            font-family: var(--font-display);
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--text);
-            line-height: 1.2;
-        }
-
-        .metric-label {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
         /* Section Containers */
         .section {
-            margin-top: 36px;
+            margin-top: 44px;
         }
 
         .card {
@@ -398,8 +371,7 @@
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 28px;
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .section-header {
@@ -408,6 +380,8 @@
             justify-content: space-between;
             gap: 16px;
             margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
             flex-wrap: wrap;
         }
 
@@ -446,8 +420,20 @@
             }
         }
 
+        .platforms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 860px) {
+            .platforms-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .standard-card {
-            background: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
+            background: var(--bg-elevated);
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 16px;
@@ -515,6 +501,32 @@
             font-size: 11px;
             color: var(--accent);
             opacity: 0.9;
+        }
+
+        .standard-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .standard-spec-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 5px;
+            color: var(--text-muted);
+            text-decoration: none;
+            flex-shrink: 0;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .standard-spec-link:hover {
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
         }
 
         /* Tabs */
@@ -592,13 +604,14 @@
         .form-input,
         .form-select {
             width: 100%;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
+            background: var(--control-bg);
+            border: 1px solid var(--control-border);
             border-radius: 9px;
             padding: 10px 12px;
             color: var(--text);
             font-family: inherit;
             font-size: 13px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
             transition: border-color 0.15s;
         }
 
@@ -624,18 +637,20 @@
         .chip {
             background: var(--bg-elevated);
             border: 1px solid var(--border);
-            color: var(--text-muted);
+            color: var(--text);
+            opacity: 0.85;
             font-size: 11px;
             font-weight: 600;
             padding: 4px 10px;
             border-radius: 999px;
             cursor: pointer;
-            transition: border-color 0.15s, color 0.15s;
+            transition: border-color 0.15s, color 0.15s, opacity 0.15s;
         }
 
         .chip:hover {
             border-color: var(--accent);
             color: var(--accent);
+            opacity: 1;
         }
 
         /* Contextual Options Bar */
@@ -643,8 +658,8 @@
             margin-top: 14px;
             padding: 14px 16px;
             border-radius: 10px;
-            background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
-            border: 1px dashed var(--border);
+            background: var(--options-bg);
+            border: 1px solid var(--border);
             display: flex;
             flex-wrap: wrap;
             gap: 16px;
@@ -666,9 +681,10 @@
 
         .opt-inline select,
         .opt-inline input[type="number"],
-        .opt-inline input[type="text"] {
-            background: var(--bg);
-            border: 1px solid var(--border);
+        .opt-inline input[type="text"],
+        .opt-inline input[type="password"] {
+            background: var(--control-bg);
+            border: 1px solid var(--control-border);
             color: var(--text);
             border-radius: 6px;
             padding: 4px 8px;
@@ -676,10 +692,100 @@
             font-family: var(--font-mono);
         }
 
+        .opt-inline select:focus,
+        .opt-inline input[type="number"]:focus,
+        .opt-inline input[type="text"]:focus,
+        .opt-inline input[type="password"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
         .opt-inline input[type="checkbox"] {
             accent-color: var(--accent);
             width: 14px;
             height: 14px;
+        }
+
+        .multi-select {
+            position: relative;
+            display: inline-block;
+        }
+
+        .multi-select summary {
+            background: var(--control-bg);
+            border: 1px solid var(--control-border);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 4px 26px 4px 8px;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            list-style: none;
+            min-width: 220px;
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: relative;
+        }
+
+        .multi-select summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .multi-select summary::after {
+            content: '▾';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .multi-select[open] summary {
+            border-color: var(--accent);
+        }
+
+        .multi-select-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            z-index: 40;
+            min-width: 260px;
+            max-height: 260px;
+            overflow-y: auto;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 6px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .multi-select-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .multi-select-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .multi-select-desc {
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 11px;
+            margin-left: auto;
         }
 
         /* URL Preview Bar */
@@ -719,8 +825,10 @@
             font-family: var(--font-mono);
             font-size: 12px;
             color: #e2e8f0;
-            overflow-x: auto;
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.45;
         }
 
         .url-actions {
@@ -733,18 +841,26 @@
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: #e2e8f0;
-            padding: 5px 10px;
+            width: 30px;
+            height: 30px;
+            padding: 0;
             border-radius: 6px;
-            font-size: 11px;
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             text-decoration: none;
-            transition: background 0.15s, border-color 0.15s;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
         }
 
         .code-action-btn:hover {
             background: rgba(56, 189, 248, 0.2);
             border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        .code-action-btn.copied {
+            color: var(--ok);
+            border-color: color-mix(in srgb, var(--ok) 55%, transparent);
         }
 
         /* Results Pane */
@@ -801,6 +917,447 @@
             font-size: 12.5px;
             line-height: 1.55;
             color: #e2e8f0;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .view-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .view-toggle-btn.active {
+            background: var(--accent-gradient);
+            color: #ffffff;
+        }
+
+        .view-toggle-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .raw-format-note {
+            padding: 9px 14px;
+            font-size: 12px;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            border-bottom: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+        }
+
+        .raw-format-note code {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+        }
+
+        .html-viewer {
+            background: var(--viewer-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            max-height: 440px;
+            overflow: auto;
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .viewer-banner {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            border: 1px solid var(--border);
+        }
+
+        .viewer-banner-error {
+            background: var(--danger-bg);
+            border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+            color: var(--danger);
+        }
+
+        .viewer-banner-info {
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+            border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+            color: var(--accent);
+        }
+
+        .viewer-banner-title {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .viewer-banner-url {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            word-break: break-all;
+        }
+
+        .viewer-banner-msg {
+            margin-top: 6px;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .viewer-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--surface) 75%, transparent);
+            border: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .viewer-kv {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .viewer-kv strong {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .viewer-json {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .viewer-json details {
+            padding-left: 14px;
+        }
+
+        .viewer-json summary {
+            cursor: pointer;
+            list-style: none;
+            user-select: text;
+        }
+
+        .viewer-json summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .viewer-json summary::before {
+            content: '▸ ';
+            color: var(--text-muted);
+            display: inline-block;
+            width: 14px;
+        }
+
+        .viewer-json details[open] > summary::before {
+            content: '▾ ';
+        }
+
+        .j-row {
+            padding-left: 14px;
+            word-break: break-word;
+        }
+
+        .j-key {
+            color: var(--accent);
+        }
+
+        .j-str {
+            color: #4ade80;
+        }
+
+        [data-theme="light"] .j-str {
+            color: #15803d;
+        }
+
+        .j-num {
+            color: #f59e0b;
+        }
+
+        [data-theme="light"] .j-num {
+            color: #b45309;
+        }
+
+        .j-bool {
+            color: var(--accent-indigo);
+            font-weight: 600;
+        }
+
+        .j-null,
+        .j-meta {
+            color: var(--text-muted);
+        }
+
+        .j-link {
+            color: var(--accent);
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        .viewer-md h1,
+        .viewer-md h2,
+        .viewer-md h3,
+        .viewer-md h4 {
+            font-family: var(--font-display);
+            margin: 12px 0 6px;
+            color: var(--text);
+        }
+
+        .viewer-md h1:first-child,
+        .viewer-md h2:first-child,
+        .viewer-md h3:first-child {
+            margin-top: 0;
+        }
+
+        .viewer-md p {
+            margin: 6px 0;
+        }
+
+        .viewer-md ul,
+        .viewer-md ol {
+            margin: 6px 0 6px 20px;
+        }
+
+        .viewer-md code {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+        }
+
+        .viewer-md pre,
+        .viewer-code {
+            margin: 8px 0 0;
+            max-height: none;
+            background: var(--code-bg);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .viewer-md table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+
+        .viewer-md th,
+        .viewer-md td {
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .viewer-md th {
+            background: color-mix(in srgb, var(--surface) 80%, transparent);
+        }
+
+        .viewer-md a {
+            color: var(--accent);
+        }
+
+        .tok-tag {
+            color: #38bdf8;
+        }
+
+        .tok-attr {
+            color: #a5b4fc;
+        }
+
+        .tok-val {
+            color: #86efac;
+        }
+
+        .tok-comment {
+            color: #64748b;
+        }
+
+        .tok-iri {
+            color: #7dd3fc;
+        }
+
+        .viewer-iframe {
+            width: 100%;
+            height: 380px;
+            border: 0;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .viewer-note {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .spec-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .spec-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .spec-card-title {
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .spec-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .spec-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+            color: var(--accent);
+            border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+        }
+
+        .spec-badge-ok {
+            background: var(--ok-bg);
+            color: var(--ok);
+            border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+        }
+
+        .spec-badge-err {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+        }
+
+        .spec-badge-warn {
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.32);
+        }
+
+        [data-theme="light"] .spec-badge-warn {
+            color: #b45309;
+        }
+
+        .spec-card-desc {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin: 6px 0 10px;
+        }
+
+        .spec-meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 18px;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .spec-meta-item {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .spec-meta-item strong {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .spec-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            margin: 12px 0 6px;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .spec-table th,
+        .spec-table td {
+            border: 1px solid var(--border);
+            padding: 5px 9px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .spec-table th {
+            background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .spec-issue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .spec-issue-item {
+            padding: 6px 10px;
+            border-radius: 7px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .viewer-subhead {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            margin: 4px 0 6px;
         }
 
         /* Endpoint Directory Table */
@@ -924,11 +1481,14 @@
 
             <div class="topbar-actions">
                 <a href="#standards" class="nav-link">Standards</a>
+                <a href="#platforms" class="nav-link">Platforms</a>
                 <a href="#sandbox" class="nav-link">Playground</a>
                 <a href="#endpoints" class="nav-link">Endpoints</a>
                 <a href="https://www.dataartifex.org/dartfx-fairproxy-api/" target="_blank" class="nav-link">Docs</a>
                 <a href="crosswalk/report" class="nav-link" id="nav-crosswalk">Crosswalk Explorer</a>
                 <a href="docs" class="nav-link" id="nav-swagger">Swagger UI</a>
+                <a href="https://github.com/DataArtifex/dartfx-fairproxy-api/issues" target="_blank"
+                    rel="noopener noreferrer" class="nav-link" id="nav-feedback">Feedback</a>
                 <div class="status-pill" id="system-status-badge">
                     <span class="status-dot"></span>
                     <span id="system-status-text">ONLINE</span>
@@ -959,14 +1519,14 @@
         <!-- Hero Section -->
         <section class="hero">
             <div class="hero-eyebrow">
-                <span>CDIF 2.0</span> · <span>DCAT-US 3.0</span> · <span>Croissant</span> · <span>DDI</span> ·
-                <span>SKOS FAIR</span>
+                <span>CDIF 2.0</span> · <span>DCAT-3</span> · <span>Croissant</span> · <span>FAIRSchema</span> ·
+                <span>DDI</span> · <span>SKOS FAIR</span>
             </div>
             <h1><span>FAIRification Proxy API</span></h1>
             <p class="hero-desc">
                 Transform open data catalogs into standards-compliant, machine-actionable FAIR metadata on the fly —
                 bridging open data portals and microdata archives (Socrata, IHSN NADA, Dataverse) with CDIF 2.0 profiles,
-                DCAT-3, MLCommons Croissant, DDI Codebook, and DDI-CDI.
+                DCAT-3, MLCommons Croissant, FAIRSchema, and the DDI family (Codebook, Lifecycle, DDI-CDI).
             </p>
             <div class="hero-actions">
                 <a href="#sandbox" class="btn btn-primary">
@@ -983,25 +1543,6 @@
                     class="btn btn-secondary">Developer Docs</a>
                 <a href="status" class="btn btn-secondary" target="_blank" id="link-status">Health Status</a>
             </div>
-
-            <div class="metrics-strip">
-                <div class="metric-card">
-                    <div class="metric-value">CDIF 2.0</div>
-                    <div class="metric-label">Discovery, Data Desc &amp; Combined</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value">4 Profiles</div>
-                    <div class="metric-label">DCAT-US, W3C, AP &amp; AP-HVD</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="metric-portals">120+</div>
-                    <div class="metric-label">Registered Data Portals</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="metric-platforms">3 Platforms</div>
-                    <div class="metric-label">Socrata, NADA &amp; Dataverse</div>
-                </div>
-            </div>
         </section>
 
         <!-- Supported Standards Section -->
@@ -1016,7 +1557,7 @@
                 </div>
 
                 <div class="standards-grid">
-                    <button type="button" class="standard-card featured" data-try-format="cdif">
+                    <div role="button" tabindex="0" class="standard-card featured" data-try-format="cdif">
                         <div class="standard-head">
                             <span class="standard-name">CDIF 2.0 Profiles</span>
                             <span class="pill">JSON-LD · RDF</span>
@@ -1025,45 +1566,135 @@
                             Native Cross-Domain Interoperability Framework metadata via <code>dartfx-cdif</code>:
                             <code>discovery</code>, <code>data_description</code>, or combined.
                         </div>
-                        <div class="standard-route">/cdif · /cdif/{profile}</div>
-                    </button>
+                        <div class="standard-foot">
+                            <span class="standard-route">/cdif · /cdif/{profile}</span>
+                            <a href="https://cdif.codata.org/" target="_blank" rel="noopener noreferrer"
+                                class="standard-spec-link" title="CDIF 2.0 Homepage" aria-label="CDIF 2.0 Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
 
-                    <button type="button" class="standard-card" data-try-format="dcat">
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="dcat">
                         <div class="standard-head">
                             <span class="standard-name">DCAT-3 Profiles</span>
                             <span class="pill">RDF</span>
                         </div>
                         <div class="standard-desc">
-                            W3C Data Catalog Vocabulary supporting DCAT-US 3.0 (default), W3C DCAT 3, DCAT-AP, and
-                            DCAT-AP HVD.
+                            W3C Data Catalog Vocabulary supporting DCAT-AP HVD (default), DCAT-AP, DCAT-US 3.0, and
+                            W3C DCAT 3.
                         </div>
-                        <div class="standard-route">/dcat?profile=us|w3c|ap|ap-hvd</div>
-                    </button>
+                        <div class="standard-foot">
+                            <span class="standard-route">/dcat?profile=ap-hvd|ap|us|w3c</span>
+                            <a href="https://www.w3.org/TR/vocab-dcat-3/" target="_blank" rel="noopener noreferrer"
+                                class="standard-spec-link" title="W3C DCAT-3 Specification"
+                                aria-label="W3C DCAT-3 Specification">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
 
-                    <button type="button" class="standard-card" data-try-format="croissant">
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="croissant">
                         <div class="standard-head">
                             <span class="standard-name">ML Croissant</span>
                             <span class="pill">JSON-LD</span>
                         </div>
                         <div class="standard-desc">
-                            MLCommons dataset format with RecordSets, column typing, and optional top-value code lists.
+                            MLCommons Croissant 1.1 / 1.0 dataset format with RecordSets, column typing, and optional
+                            top-value code lists.
                         </div>
-                        <div class="standard-route">/croissant</div>
-                    </button>
+                        <div class="standard-foot">
+                            <span class="standard-route">/croissant</span>
+                            <a href="https://mlcommons.org/working-groups/data/croissant/" target="_blank"
+                                rel="noopener noreferrer" class="standard-spec-link" title="MLCommons Croissant Homepage"
+                                aria-label="MLCommons Croissant Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
 
-                    <button type="button" class="standard-card" data-try-format="ddi/codebook">
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="fairschema">
                         <div class="standard-head">
-                            <span class="standard-name">DDI Codebook 2.5</span>
+                            <span class="standard-name">FAIRSchema</span>
+                            <span class="pill">JSON SCHEMA</span>
+                        </div>
+                        <div class="standard-desc">
+                            FAIR JSON Schema (<code>DataSchema</code> / <code>FileSchema</code>) describing tabular
+                            files, variables, types, and code lists.
+                        </div>
+                        <div class="standard-foot">
+                            <span class="standard-route">/fairschema</span>
+                            <a href="https://github.com/DataArtifex/fairschema-toolkit" target="_blank"
+                                rel="noopener noreferrer" class="standard-spec-link" title="FAIRSchema Toolkit Homepage"
+                                aria-label="FAIRSchema Toolkit Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="ddi/codebook">
+                        <div class="standard-head">
+                            <span class="standard-name">DDI Codebook</span>
                             <span class="pill pill-indigo">XML</span>
                         </div>
                         <div class="standard-desc">
-                            Native DDI-Codebook XML (NADA, Dataverse) or synthesized survey metadata with SKOS FAIR
-                            mappings (Socrata).
+                            DDI-Codebook 2.6 (default) and 2.5 XML — native (NADA, Dataverse) or synthesized with SKOS
+                            FAIR mappings (Socrata).
                         </div>
-                        <div class="standard-route">/ddi/codebook</div>
-                    </button>
+                        <div class="standard-foot">
+                            <span class="standard-route">/ddi/codebook</span>
+                            <a href="https://ddialliance.org/create-a-codebook" target="_blank"
+                                rel="noopener noreferrer" class="standard-spec-link" title="DDI Codebook Homepage"
+                                aria-label="DDI Codebook Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
 
-                    <button type="button" class="standard-card" data-try-format="ddi/cdif">
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="ddi/lifecycle">
+                        <div class="standard-head">
+                            <span class="standard-name">DDI-Lifecycle</span>
+                            <span class="pill pill-indigo">JSON · XML</span>
+                        </div>
+                        <div class="standard-desc">
+                            DDI-Lifecycle 4.0 (JSON) and 3.3 (multi-namespace XML) with Instance or ResourcePackage
+                            packaging.
+                        </div>
+                        <div class="standard-foot">
+                            <span class="standard-route">/ddi/lifecycle</span>
+                            <a href="https://ddialliance.org/Specification/DDI-Lifecycle/" target="_blank"
+                                rel="noopener noreferrer" class="standard-spec-link" title="DDI-Lifecycle Homepage"
+                                aria-label="DDI-Lifecycle Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="ddi/cdif">
                         <div class="standard-head">
                             <span class="standard-name">DDI-CDI (CDIF DDI)</span>
                             <span class="pill pill-indigo">RDF</span>
@@ -1071,10 +1702,31 @@
                         <div class="standard-desc">
                             DDI-CDI graph following the DDI profile recommended by CDIF, generated from DDI Codebook.
                         </div>
-                        <div class="standard-route">/ddi/cdif</div>
-                    </button>
+                        <div class="standard-foot">
+                            <span class="standard-route">/ddi/cdif</span>
+                            <a href="https://ddialliance.org/ddi-cdi" target="_blank" rel="noopener noreferrer"
+                                class="standard-spec-link" title="DDI-CDI Homepage" aria-label="DDI-CDI Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
 
-                    <button type="button" class="standard-card" data-try-format="fair-concepts">
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="validate">
+                        <div class="standard-head">
+                            <span class="standard-name">Validation &amp; QA</span>
+                            <span class="pill">JSON · MD</span>
+                        </div>
+                        <div class="standard-desc">
+                            Two-level schema + profile validation across DCAT, CDIF, Croissant, DDI, and FAIRSchema.
+                        </div>
+                        <div class="standard-route">/validate · /{std}/validate</div>
+                    </div>
+
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="fair-concepts">
                         <div class="standard-head">
                             <span class="standard-name">FAIR Concepts</span>
                             <span class="pill">JSON</span>
@@ -1084,9 +1736,9 @@
                             (NADA), or core citation/geospatial/socialscience blocks (Dataverse).
                         </div>
                         <div class="standard-route">/fair-concepts</div>
-                    </button>
+                    </div>
 
-                    <button type="button" class="standard-card" data-try-format="syntax">
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="syntax">
                         <div class="standard-head">
                             <span class="standard-name">Code Snippets</span>
                             <span class="pill">MULTI-ENV</span>
@@ -1096,18 +1748,29 @@
                             Python/R, cURL, SAS, Stata, and more.
                         </div>
                         <div class="standard-route">/syntax/{environment}</div>
-                    </button>
+                    </div>
 
-                    <button type="button" class="standard-card" data-try-format="markdown">
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="markdown">
                         <div class="standard-head">
-                            <span class="standard-name">Markdown &amp; Native</span>
-                            <span class="pill">MD · JSON</span>
+                            <span class="standard-name">Markdown Summary</span>
+                            <span class="pill">MARKDOWN</span>
                         </div>
                         <div class="standard-desc">
-                            Clean Markdown dataset documentation summaries and raw platform-native JSON payloads.
+                            Clean Markdown dataset documentation summaries with optional section filtering.
                         </div>
-                        <div class="standard-route">/markdown · /native</div>
-                    </button>
+                        <div class="standard-route">/markdown</div>
+                    </div>
+
+                    <div role="button" tabindex="0" class="standard-card" data-try-format="native">
+                        <div class="standard-head">
+                            <span class="standard-name">Native Metadata</span>
+                            <span class="pill">JSON</span>
+                        </div>
+                        <div class="standard-desc">
+                            Raw platform-native JSON payloads plus NADA/Dataverse repository-specific endpoints.
+                        </div>
+                        <div class="standard-route">/native</div>
+                    </div>
                 </div>
 
                 <div class="callout">
@@ -1115,6 +1778,90 @@
                     native CDIF 2.0 profiles (<code>discovery</code>, <code>data_description</code>, or combined). Use
                     <code>/ddi/cdif</code> for the DDI-CDI RDF profile recommended by CDIF (converted from DDI
                     Codebook).
+                </div>
+            </div>
+        </section>
+
+        <!-- Supported Platforms Section -->
+        <section class="section" id="platforms">
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Supported Data Platforms</h2>
+                        <p class="section-subtitle">Click any platform to load an example dataset directly in the
+                            Interactive Playground below.</p>
+                    </div>
+                </div>
+
+                <div class="platforms-grid">
+                    <div role="button" tabindex="0" class="standard-card" data-try-platform="dataverse">
+                        <div class="standard-head">
+                            <span class="standard-name">Dataverse</span>
+                            <span class="pill">RESEARCH REPOS</span>
+                        </div>
+                        <div class="standard-desc">
+                            Open-source research data repository software powering Harvard Dataverse, Borealis,
+                            DataverseNL, DataverseNO, and Recherche Data Gouv, with native DDI/DCAT exports and optional
+                            <code>X-Dataverse-key</code> forwarding.
+                        </div>
+                        <div class="standard-foot">
+                            <span class="standard-route">/dataverse/{host}/...</span>
+                            <a href="https://dataverse.org/" target="_blank" rel="noopener noreferrer"
+                                class="standard-spec-link" title="Dataverse Homepage" aria-label="Dataverse Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div role="button" tabindex="0" class="standard-card" data-try-platform="nada">
+                        <div class="standard-head">
+                            <span class="standard-name">IHSN NADA</span>
+                            <span class="pill pill-indigo">MICRODATA ARCHIVES</span>
+                        </div>
+                        <div class="standard-desc">
+                            National Data Archive cataloging software used by the World Bank, IHSN, FAO, UNHCR, and
+                            national statistical offices for DDI-Codebook survey metadata, files, and variables.
+                        </div>
+                        <div class="standard-foot">
+                            <span class="standard-route">/nada/{host}/...</span>
+                            <a href="https://www.ihsn.org/software" target="_blank" rel="noopener noreferrer"
+                                class="standard-spec-link" title="IHSN NADA Homepage" aria-label="IHSN NADA Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div role="button" tabindex="0" class="standard-card" data-try-platform="socrata">
+                        <div class="standard-head">
+                            <span class="standard-name">Socrata</span>
+                            <span class="pill">OPEN DATA PORTALS</span>
+                        </div>
+                        <div class="standard-desc">
+                            Tyler Technologies Data &amp; Insights portals (SF, NYC, Chicago, Seattle, CDC, and 120+
+                            registered portals) with SKOS custom-field crosswalks and 13 client code snippet
+                            environments.
+                        </div>
+                        <div class="standard-foot">
+                            <span class="standard-route">/socrata/{host}/...</span>
+                            <a href="https://dev.socrata.com/" target="_blank" rel="noopener noreferrer"
+                                class="standard-spec-link" title="Socrata Developers Homepage"
+                                aria-label="Socrata Developers Homepage">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1140,19 +1887,18 @@
                         <div class="form-group">
                             <label class="form-label" for="dataset-platform-select">Platform</label>
                             <select class="form-select" id="dataset-platform-select">
-                                <option value="socrata">Socrata</option>
-                                <option value="nada">IHSN NADA</option>
                                 <option value="dataverse">Dataverse</option>
+                                <option value="nada">IHSN NADA</option>
+                                <option value="socrata">Socrata</option>
                             </select>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="dataset-uri-input">Dataset FAIR URI
-                                (<code>socrata:&lt;host&gt;:&lt;id&gt;</code>,
-                                <code>nada:&lt;host&gt;:&lt;idno&gt;</code>, or
-                                <code>dataverse:&lt;host&gt;:&lt;pid&gt;</code>)</label>
+                                (<code>&lt;platform&gt;:&lt;host&gt;:&lt;id&gt;</code>)</label>
                             <input type="text" class="form-input mono" id="dataset-uri-input"
-                                value="socrata:data.sfgov.org:wg3w-h783" placeholder="socrata:data.sfgov.org:wg3w-h783">
+                                value="dataverse:dataverse.harvard.edu:doi:10.7910/DVN/TJCLKP"
+                                placeholder="dataverse:dataverse.harvard.edu:doi:10.7910/DVN/TJCLKP">
                         </div>
 
                         <div class="form-group">
@@ -1234,9 +1980,9 @@
                         <div class="form-group">
                             <label class="form-label" for="catalog-platform-select">Platform</label>
                             <select class="form-select" id="catalog-platform-select">
-                                <option value="socrata">Socrata</option>
-                                <option value="nada">IHSN NADA</option>
                                 <option value="dataverse">Dataverse</option>
+                                <option value="nada">IHSN NADA</option>
+                                <option value="socrata">Socrata</option>
                             </select>
                         </div>
 
@@ -1310,8 +2056,31 @@
                         <span class="url-text" id="live-url-preview"></span>
                     </div>
                     <div class="url-actions">
-                        <button type="button" class="code-action-btn" id="copy-curl-btn">Copy cURL</button>
-                        <a href="#" target="_blank" class="code-action-btn" id="open-raw-btn">Open Raw ↗</a>
+                        <button type="button" class="code-action-btn" id="copy-curl-btn" title="Copy cURL"
+                            aria-label="Copy cURL">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                        <a href="#" target="_blank" rel="noopener noreferrer" class="code-action-btn" id="open-raw-btn"
+                            title="Open Raw" aria-label="Open Raw">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                            </svg>
+                        </a>
+                        <a href="#" target="_blank" rel="noopener noreferrer" class="code-action-btn"
+                            id="open-source-btn" title="Dataset Page" aria-label="Dataset Page" style="display:none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                        </a>
                     </div>
                 </div>
 
@@ -1326,12 +2095,20 @@
                             <span id="response-extra-badge" class="meta-muted"></span>
                         </div>
                         <div class="url-actions">
+                            <div class="view-toggle" role="tablist" aria-label="Response view">
+                                <button type="button" class="view-toggle-btn active" id="view-html-btn" data-view="html"
+                                    role="tab" aria-selected="true">HTML</button>
+                                <button type="button" class="view-toggle-btn" id="view-raw-btn" data-view="raw"
+                                    role="tab" aria-selected="false">Raw</button>
+                            </div>
                             <button type="button" class="btn btn-secondary btn-sm" id="copy-response-btn">Copy</button>
                             <button type="button" class="btn btn-secondary btn-sm"
                                 id="download-response-btn">Download</button>
                         </div>
                     </div>
-                    <div class="pre-wrapper">
+                    <div class="html-viewer" id="sandbox-html-viewer"></div>
+                    <div class="pre-wrapper" id="sandbox-raw-wrapper" style="display:none;">
+                        <div class="raw-format-note" id="sandbox-raw-note" style="display:none;"></div>
                         <pre><code id="sandbox-response-code"></code></pre>
                     </div>
                 </div>
@@ -1391,21 +2168,34 @@
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/dcat</td>
-                                <td>DCAT RDF graph with profile selection (<code>?profile=us|w3c|ap|ap-hvd</code>,
-                                    default <code>us</code>) and RDF content negotiation.</td>
+                                <td>DCAT RDF graph with profile selection (<code>?profile=ap-hvd|ap|us|w3c</code>,
+                                    default <code>ap-hvd</code>) and RDF content negotiation.</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/croissant</td>
-                                <td>MLCommons Croissant JSON-LD (<code>include_computed</code>,
-                                    <code>include_codes</code>, <code>max_codes</code>, NADA
-                                    <code>source=ddi|native|auto</code>, <code>files</code>).</td>
+                                <td>MLCommons Croissant JSON-LD (<code>croissant_version=1.1|1.0</code>,
+                                    <code>include_computed</code>, <code>include_codes</code>, <code>max_codes</code>,
+                                    NADA <code>source=ddi|native|auto</code>, <code>files</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/fairschema</td>
+                                <td>FAIR JSON Schema (<code>DataSchema</code> / <code>FileSchema</code>;
+                                    <code>file_id</code>, <code>include_variables</code>, <code>max_variables</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
                                 <td class="path-mono">/datasets/{uri}/ddi/codebook</td>
-                                <td>DDI Codebook 2.5 XML (<code>pretty</code>, <code>category_count_threshold</code>,
-                                    <code>codebook_version</code>).</td>
+                                <td>DDI Codebook XML (<code>codebook_version=2.6|2.5</code>, <code>pretty</code>,
+                                    <code>category_count_threshold</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="method-badge">GET</span></td>
+                                <td class="path-mono">/datasets/{uri}/ddi/lifecycle</td>
+                                <td>DDI-Lifecycle metadata (<code>version=4.0|3.3</code>,
+                                    <code>packaging=instance|resource_package</code>, <code>include_variables</code>,
+                                    <code>max_variables</code>).</td>
                             </tr>
                             <tr>
                                 <td><span class="method-badge">GET</span></td>
@@ -1491,7 +2281,9 @@
                 Hosted by <a href="https://highvaluedata.net/" target="_blank">High-Value Data Network</a> ·
                 Powered by <a href="https://github.com/DataArtifex/dartfx-fairproxy-api" target="_blank">Data Artifex ·
                     dartfx-fairproxy-api</a> ·
-                <a href="https://www.dataartifex.org/dartfx-fairproxy-api/" target="_blank">Documentation</a>.
+                <a href="https://www.dataartifex.org/dartfx-fairproxy-api/" target="_blank">Documentation</a> ·
+                <a href="https://github.com/DataArtifex/dartfx-fairproxy-api/issues" target="_blank"
+                    rel="noopener noreferrer">Feedback &amp; Issues</a>.
             </div>
             <div>Open source under the MIT License.</div>
         </footer>
@@ -1747,12 +2539,6 @@
                         ? 'nada'
                         : (s.platform || 'socrata').toLowerCase()
                 }));
-                document.getElementById('metric-portals').innerText = String(registeredServers.length);
-                const distinctPlatforms = new Set(registeredServers.map(s => s.platform).filter(Boolean));
-                if (distinctPlatforms.size > 0) {
-                    document.getElementById('metric-platforms').innerText =
-                        `${distinctPlatforms.size} Platform${distinctPlatforms.size === 1 ? '' : 's'}`;
-                }
                 populateCatalogHosts(catalogPlatformSelect.value);
                 updateUrlPreview();
             })
@@ -1814,15 +2600,49 @@
         });
 
         // Click standard card to jump to playground
+        function activateStandardCard(card) {
+            activeTab = 'dataset';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'dataset'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-dataset'));
+            formatSelect.value = card.dataset.tryFormat;
+            renderDatasetOptions();
+            updateUrlPreview();
+            document.getElementById('sandbox').scrollIntoView({ behavior: 'smooth' });
+        }
+
         document.querySelectorAll('.standard-card[data-try-format]').forEach(card => {
-            card.addEventListener('click', () => {
-                activeTab = 'dataset';
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'dataset'));
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-dataset'));
-                formatSelect.value = card.dataset.tryFormat;
-                renderDatasetOptions();
-                updateUrlPreview();
-                document.getElementById('sandbox').scrollIntoView({ behavior: 'smooth' });
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a')) return;
+                activateStandardCard(card);
+            });
+            card.addEventListener('keydown', (e) => {
+                if (e.target.closest('a')) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activateStandardCard(card);
+                }
+            });
+        });
+
+        function activatePlatformCard(card) {
+            activeTab = 'dataset';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'dataset'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-dataset'));
+            syncDatasetPlatformUi(card.dataset.tryPlatform, true);
+            document.getElementById('sandbox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.standard-card[data-try-platform]').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a')) return;
+                activatePlatformCard(card);
+            });
+            card.addEventListener('keydown', (e) => {
+                if (e.target.closest('a')) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activatePlatformCard(card);
+                }
             });
         });
 
@@ -1879,10 +2699,10 @@
                 html += `
                     <label class="opt-inline">DCAT Profile
                         <select id="opt-dcat-profile">
+                            <option value="ap-hvd">ap-hvd (DCAT-AP HVD, default)</option>
+                            <option value="ap">ap (DCAT-AP 3.0.1)</option>
                             <option value="us">us (DCAT-US 3.0)</option>
                             <option value="w3c">w3c (DCAT 3)</option>
-                            <option value="ap">ap (DCAT-AP 3.0.1)</option>
-                            <option value="ap-hvd">ap-hvd (DCAT-AP HVD)</option>
                         </select>
                     </label>
                     <label class="opt-inline">Format
@@ -1914,7 +2734,14 @@
                         <label class="opt-inline"><input type="checkbox" id="opt-strict-limit"> strict_limit</label>`;
                 }
             } else if (fmt === 'ddi/codebook') {
-                html += `<label class="opt-inline"><input type="checkbox" id="opt-pretty" checked> pretty XML</label>`;
+                html += `
+                    <label class="opt-inline">Version
+                        <select id="opt-codebook-version">
+                            <option value="2.6">2.6 (default)</option>
+                            <option value="2.5">2.5</option>
+                        </select>
+                    </label>
+                    <label class="opt-inline"><input type="checkbox" id="opt-pretty" checked> pretty XML</label>`;
                 if (plat === 'nada' || plat === 'dataverse') {
                     html += `
                         <label class="opt-inline">Source
@@ -1925,7 +2752,39 @@
                             </select>
                         </label>`;
                 }
+            } else if (fmt === 'ddi/lifecycle') {
+                html += `
+                    <label class="opt-inline">Version
+                        <select id="opt-ddil-version">
+                            <option value="4.0">4.0 (JSON, default)</option>
+                            <option value="3.3">3.3 (XML)</option>
+                        </select>
+                    </label>
+                    <label class="opt-inline">Packaging
+                        <select id="opt-ddil-packaging">
+                            <option value="instance">instance (default)</option>
+                            <option value="resource_package">resource_package</option>
+                        </select>
+                    </label>`;
+            } else if (fmt === 'fairschema') {
+                if (plat === 'nada' || plat === 'dataverse') {
+                    html += `
+                        <label class="opt-inline">file_id
+                            <input type="text" id="opt-file-id" placeholder="e.g. F1" style="width:92px;">
+                        </label>`;
+                }
+                html += `
+                    <label class="opt-inline">max_variables
+                        <input type="number" id="opt-max-variables" placeholder="auto" min="1" max="5000" style="width:74px;">
+                    </label>`;
             } else if (fmt === 'croissant') {
+                html += `
+                    <label class="opt-inline">Version
+                        <select id="opt-croissant-version">
+                            <option value="1.1">1.1 (default)</option>
+                            <option value="1.0">1.0</option>
+                        </select>
+                    </label>`;
                 if (plat === 'nada') {
                     html += `
                         <label class="opt-inline">Source
@@ -1972,10 +2831,34 @@
                         </label>`;
                 }
             } else if (fmt === 'validate') {
+                const validateSpecChoices = [
+                    { value: 'dcat:ap-hvd', label: 'DCAT-AP HVD', checked: true },
+                    { value: 'dcat:ap', label: 'DCAT-AP', checked: false },
+                    { value: 'dcat:us', label: 'DCAT-US 3.0', checked: false },
+                    { value: 'dcat:w3c', label: 'W3C DCAT 3', checked: false },
+                    { value: 'cdif', label: 'CDIF 2.0', checked: true },
+                    { value: 'cdif:discovery', label: 'CDIF Discovery', checked: false },
+                    { value: 'cdif:data_description', label: 'CDIF Data Desc', checked: false },
+                    { value: 'croissant', label: 'ML Croissant', checked: true },
+                    { value: 'fairschema', label: 'FAIRSchema', checked: false },
+                    { value: 'ddi-c', label: 'DDI Codebook', checked: false },
+                    { value: 'ddi-l', label: 'DDI-Lifecycle', checked: false },
+                    { value: 'ddi-cdi', label: 'DDI-CDI', checked: false }
+                ];
+                const specItems = validateSpecChoices.map(s => `
+                    <label class="multi-select-item">
+                        <input type="checkbox" class="opt-validate-spec-cb" value="${s.value}"${s.checked ? ' checked' : ''}>
+                        <span>${s.value}</span>
+                        <span class="multi-select-desc">${s.label}</span>
+                    </label>`).join('');
                 html += `
-                    <label class="opt-inline">Specs
-                        <input type="text" id="opt-validate-specs" value="dcat:ap-hvd,cdif,croissant" style="width:200px;">
-                    </label>
+                    <div class="opt-inline">
+                        <span>Specs</span>
+                        <details class="multi-select" id="opt-validate-specs">
+                            <summary id="opt-validate-specs-summary">dcat:ap-hvd, cdif, croissant</summary>
+                            <div class="multi-select-menu">${specItems}</div>
+                        </details>
+                    </div>
                     <label class="opt-inline">Report
                         <select id="opt-validate-format">
                             <option value="json">json</option>
@@ -2007,13 +2890,13 @@
             if (validatableFormats.includes(fmt)) {
                 html += `
                     <label class="opt-inline"><input type="checkbox" id="opt-validate-toggle"> Validate (/validate)</label>
-                    <label class="opt-inline">Report
+                    <label class="opt-inline opt-validate-subopt" style="display:none;">Report
                         <select id="opt-validate-format">
                             <option value="json">json</option>
                             <option value="markdown">markdown</option>
                         </select>
                     </label>
-                    <label class="opt-inline">Mode
+                    <label class="opt-inline opt-validate-subopt" style="display:none;">Mode
                         <select id="opt-validate-mode">
                             <option value="sync">sync</option>
                             <option value="auto">auto</option>
@@ -2026,14 +2909,42 @@
                 optionsBar.innerHTML = html;
                 optionsBar.classList.remove('hidden');
                 optionsBar.querySelectorAll('select, input').forEach(el => {
-                    el.addEventListener('change', updateUrlPreview);
+                    el.addEventListener('change', () => {
+                        if (el.classList.contains('opt-validate-spec-cb')) getSelectedValidateSpecs();
+                        if (el.id === 'opt-validate-toggle') {
+                            optionsBar.querySelectorAll('.opt-validate-subopt').forEach(sub => {
+                                sub.style.display = el.checked ? 'inline-flex' : 'none';
+                            });
+                        }
+                        updateUrlPreview();
+                    });
                     el.addEventListener('input', updateUrlPreview);
                 });
+                if (fmt === 'validate') getSelectedValidateSpecs();
             } else {
                 optionsBar.innerHTML = '';
                 optionsBar.classList.add('hidden');
             }
         }
+
+        function getSelectedValidateSpecs() {
+            const cbs = [...document.querySelectorAll('.opt-validate-spec-cb:checked')];
+            const values = cbs.map(cb => cb.value);
+            const summary = document.getElementById('opt-validate-specs-summary');
+            if (summary) {
+                if (values.length === 0) summary.textContent = 'Select specs...';
+                else if (values.length <= 3) summary.textContent = values.join(', ');
+                else summary.textContent = `${values.slice(0, 2).join(', ')} +${values.length - 2} more`;
+            }
+            return values;
+        }
+
+        document.addEventListener('click', (e) => {
+            const ms = document.getElementById('opt-validate-specs');
+            if (ms && ms.open && !ms.contains(e.target)) {
+                ms.open = false;
+            }
+        });
 
         function buildCurrentTargetPath() {
             if (activeTab === 'dataset') {
@@ -2079,7 +2990,22 @@
                 if (cdifProfiles) params.set('profiles', cdifProfiles);
 
                 const dcatProfile = document.getElementById('opt-dcat-profile')?.value;
-                if (dcatProfile && dcatProfile !== 'us') params.set('profile', dcatProfile);
+                if (dcatProfile && dcatProfile !== 'ap-hvd') params.set('profile', dcatProfile);
+
+                const cbVersion = document.getElementById('opt-codebook-version')?.value;
+                if (cbVersion && cbVersion !== '2.6') params.set('codebook_version', cbVersion);
+
+                const ddilVersion = document.getElementById('opt-ddil-version')?.value;
+                if (ddilVersion && ddilVersion !== '4.0') params.set('version', ddilVersion);
+
+                const ddilPackaging = document.getElementById('opt-ddil-packaging')?.value;
+                if (ddilPackaging && ddilPackaging !== 'instance') params.set('packaging', ddilPackaging);
+
+                const croissantVersion = document.getElementById('opt-croissant-version')?.value;
+                if (croissantVersion && croissantVersion !== '1.1') params.set('croissant_version', croissantVersion);
+
+                const fairschemaFileId = fmt === 'fairschema' ? document.getElementById('opt-file-id')?.value.trim() : '';
+                if (fairschemaFileId) params.set('file_id', fairschemaFileId);
 
                 const ddiSource = document.getElementById('opt-ddi-source')?.value;
                 if (ddiSource && ddiSource !== 'xml') params.set('source', ddiSource);
@@ -2123,7 +3049,7 @@
                     suffix = suffix + '/validate';
                 }
                 if (isValidating) {
-                    const valSpecs = document.getElementById('opt-validate-specs')?.value.trim();
+                    const valSpecs = fmt === 'validate' ? getSelectedValidateSpecs().join(',') : '';
                     if (fmt === 'validate' && valSpecs) params.set('specs', valSpecs);
                     const valFmt = document.getElementById('opt-validate-format')?.value;
                     if (valFmt && valFmt !== 'json') params.set('format', valFmt);
@@ -2185,11 +3111,53 @@
             document.getElementById('catalog-rdf-wrap').style.display = (action === 'search-cdif' || isDcat) ? 'inline-flex' : 'none';
         }
 
+        function buildBackendLandingUrl() {
+            const getBase = (host, platform) => {
+                const srv = registeredServers.find(s => (s.host || s.id) === host && (!platform || s.platform === platform));
+                if (srv && isSafeHttpUrl(srv.url)) return srv.url.replace(/\/+$/, '');
+                return `https://${host}`;
+            };
+            if (activeTab === 'dataset') {
+                const { platform, host, id } = parseFairUri(uriInput.value);
+                if (!host || !id) return null;
+                const base = getBase(host, platform);
+                if (platform === 'socrata') {
+                    return { href: `${base}/d/${encodeURIComponent(id)}`, label: 'Dataset Page ↗' };
+                }
+                if (platform === 'dataverse') {
+                    return { href: `${base}/dataset.xhtml?persistentId=${encodeURIComponent(id)}`, label: 'Dataset Page ↗' };
+                }
+                if (platform === 'nada') {
+                    return { href: `${base}/index.php/catalog/study/${encodeURIComponent(id)}`, label: 'Dataset Page ↗' };
+                }
+                return null;
+            }
+            const plat = catalogPlatformSelect.value || 'socrata';
+            const host = catalogHostSelect.value;
+            const action = catalogActionSelect.value;
+            if (!host || action === 'servers-all' || action === 'servers-platform') return null;
+            return { href: getBase(host, plat), label: 'Portal ↗' };
+        }
+
         function updateUrlPreview() {
             const rel = buildCurrentTargetPath();
             const fullPath = basePath + rel;
             document.getElementById('live-url-preview').textContent = fullPath;
             document.getElementById('open-raw-btn').href = fullPath;
+            const srcBtn = document.getElementById('open-source-btn');
+            if (srcBtn) {
+                const backend = buildBackendLandingUrl();
+                if (backend && isSafeHttpUrl(backend.href)) {
+                    const cleanLabel = backend.label.replace(/\s*↗$/, '');
+                    srcBtn.href = backend.href;
+                    srcBtn.title = cleanLabel;
+                    srcBtn.setAttribute('aria-label', cleanLabel);
+                    srcBtn.style.display = 'inline-flex';
+                } else {
+                    srcBtn.removeAttribute('href');
+                    srcBtn.style.display = 'none';
+                }
+            }
         }
 
         formatSelect.addEventListener('change', () => {
@@ -2239,6 +3207,11 @@
 
         // Initial render
         syncDatasetPlatformUi(detectPlatformFromUri(uriInput.value), false);
+        const initCatalogCfg = PLATFORMS[catalogPlatformSelect.value];
+        if (initCatalogCfg) {
+            catalogQueryInput.placeholder = initCatalogCfg.queryPlaceholder;
+            catalogQueryInput.value = initCatalogCfg.defaultQuery;
+        }
         populateCatalogHosts(catalogPlatformSelect.value);
         populateCatalogActions(catalogPlatformSelect.value);
         updateCatalogControlsVisibility();
@@ -2247,6 +3220,659 @@
         // Execute Query
         let lastRawText = '';
         let lastContentType = 'text/plain';
+        let preferredResultView = 'html';
+        let activeResultView = 'html';
+
+        const htmlViewerEl = document.getElementById('sandbox-html-viewer');
+        const rawWrapperEl = document.getElementById('sandbox-raw-wrapper');
+        const rawNoteEl = document.getElementById('sandbox-raw-note');
+        const viewHtmlBtn = document.getElementById('view-html-btn');
+        const viewRawBtn = document.getElementById('view-raw-btn');
+
+        function setResultView(view) {
+            activeResultView = view === 'raw' ? 'raw' : 'html';
+            const isHtml = activeResultView === 'html';
+            htmlViewerEl.style.display = isHtml ? 'block' : 'none';
+            rawWrapperEl.style.display = isHtml ? 'none' : 'block';
+            viewHtmlBtn.classList.toggle('active', isHtml);
+            viewHtmlBtn.setAttribute('aria-selected', String(isHtml));
+            viewRawBtn.classList.toggle('active', !isHtml);
+            viewRawBtn.setAttribute('aria-selected', String(!isHtml));
+        }
+
+        viewHtmlBtn.addEventListener('click', () => {
+            if (viewHtmlBtn.disabled) return;
+            preferredResultView = 'html';
+            setResultView('html');
+        });
+        viewRawBtn.addEventListener('click', () => {
+            preferredResultView = 'raw';
+            setResultView('raw');
+        });
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isSafeHttpUrl(val) {
+            return typeof val === 'string' && /^https?:\/\/\S+$/i.test(val.trim());
+        }
+
+        function renderJsonScalar(val) {
+            if (val === null) return '<span class="j-null">null</span>';
+            if (typeof val === 'boolean') return `<span class="j-bool">${val}</span>`;
+            if (typeof val === 'number') return `<span class="j-num">${val}</span>`;
+            const str = String(val);
+            if (isSafeHttpUrl(str)) {
+                const escaped = escapeHtml(str.trim());
+                return `<span class="j-str">"<a class="j-link" href="${escaped}" target="_blank" rel="noopener noreferrer">${escaped}</a>"</span>`;
+            }
+            const clipped = str.length > 500 ? str.slice(0, 500) + '…' : str;
+            return `<span class="j-str">"${escapeHtml(clipped)}"</span>`;
+        }
+
+        function renderJsonNode(val, depth, state, keyLabel) {
+            if (state.count >= state.limit) {
+                state.truncated = true;
+                return '';
+            }
+            state.count += 1;
+            const prefix = keyLabel !== undefined ? `<span class="j-key">"${escapeHtml(keyLabel)}"</span>: ` : '';
+
+            if (val === null || typeof val !== 'object') {
+                return `<div class="j-row">${prefix}${renderJsonScalar(val)}</div>`;
+            }
+
+            const isArr = Array.isArray(val);
+            const entries = isArr ? val.map((v, i) => [String(i), v]) : Object.entries(val);
+            const openBracket = isArr ? '[' : '{';
+            const closeBracket = isArr ? ']' : '}';
+
+            if (entries.length === 0) {
+                return `<div class="j-row">${prefix}<span class="j-meta">${openBracket}${closeBracket}</span></div>`;
+            }
+
+            const openAttr = (depth < 2 && entries.length <= 10) ? ' open' : '';
+            const countLabel = isArr ? `${entries.length} item${entries.length === 1 ? '' : 's'}` : `${entries.length} key${entries.length === 1 ? '' : 's'}`;
+            let childrenHtml = '';
+            for (const [k, child] of entries) {
+                if (state.count >= state.limit) {
+                    state.truncated = true;
+                    break;
+                }
+                childrenHtml += renderJsonNode(child, depth + 1, state, isArr ? undefined : k);
+            }
+            return `<details${openAttr}><summary>${prefix}<span class="j-meta">${openBracket} ${countLabel} ${closeBracket}</span></summary>${childrenHtml}</details>`;
+        }
+
+        function renderInlineMd(escapedText) {
+            return escapedText
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+                .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        }
+
+        function renderMarkdownLite(md) {
+            const lines = String(md).replace(/\r\n/g, '\n').split('\n');
+            let out = '';
+            let inCode = false;
+            let codeLines = [];
+            let listTag = null;
+            let tableRows = [];
+
+            const flushList = () => {
+                if (listTag) {
+                    out += `</${listTag}>`;
+                    listTag = null;
+                }
+            };
+            const flushTable = () => {
+                if (!tableRows.length) return;
+                const parseCells = row => row.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+                const header = parseCells(tableRows[0]);
+                const hasSep = tableRows.length > 1 && /^[\s|:-]+$/.test(tableRows[1]);
+                const bodyRows = tableRows.slice(hasSep ? 2 : 1);
+                out += '<table><thead><tr>' + header.map(c => `<th>${renderInlineMd(escapeHtml(c))}</th>`).join('') + '</tr></thead>';
+                if (bodyRows.length) {
+                    out += '<tbody>' + bodyRows.map(r => '<tr>' + parseCells(r).map(c => `<td>${renderInlineMd(escapeHtml(c))}</td>`).join('') + '</tr>').join('') + '</tbody>';
+                }
+                out += '</table>';
+                tableRows = [];
+            };
+
+            for (const line of lines) {
+                if (line.trim().startsWith('```')) {
+                    flushList();
+                    flushTable();
+                    if (inCode) {
+                        out += `<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`;
+                        codeLines = [];
+                        inCode = false;
+                    } else {
+                        inCode = true;
+                    }
+                    continue;
+                }
+                if (inCode) {
+                    codeLines.push(line);
+                    continue;
+                }
+                if (/^\s*\|.*\|\s*$/.test(line)) {
+                    flushList();
+                    tableRows.push(line.trim());
+                    continue;
+                }
+                flushTable();
+
+                const heading = line.match(/^(#{1,4})\s+(.*)$/);
+                if (heading) {
+                    flushList();
+                    const lvl = heading[1].length;
+                    out += `<h${lvl}>${renderInlineMd(escapeHtml(heading[2]))}</h${lvl}>`;
+                    continue;
+                }
+                const ul = line.match(/^\s*[-*]\s+(.*)$/);
+                if (ul) {
+                    if (listTag !== 'ul') {
+                        flushList();
+                        listTag = 'ul';
+                        out += '<ul>';
+                    }
+                    out += `<li>${renderInlineMd(escapeHtml(ul[1]))}</li>`;
+                    continue;
+                }
+                const ol = line.match(/^\s*\d+\.\s+(.*)$/);
+                if (ol) {
+                    if (listTag !== 'ol') {
+                        flushList();
+                        listTag = 'ol';
+                        out += '<ol>';
+                    }
+                    out += `<li>${renderInlineMd(escapeHtml(ol[1]))}</li>`;
+                    continue;
+                }
+                flushList();
+                if (line.trim() === '') continue;
+                out += `<p>${renderInlineMd(escapeHtml(line))}</p>`;
+            }
+            if (inCode) {
+                out += `<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`;
+            }
+            flushList();
+            flushTable();
+            return `<div class="viewer-md">${out}</div>`;
+        }
+
+        function highlightXmlLite(xml) {
+            const capped = xml.length > 35000;
+            const src = capped ? xml.slice(0, 35000) : xml;
+            let escaped = escapeHtml(src);
+            escaped = escaped.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-comment">$1</span>');
+            escaped = escaped.replace(/(&lt;\/?[A-Za-z0-9_:-]+)([\s\S]*?)(\/?&gt;)/g, (_, open, attrs, close) => {
+                const coloredAttrs = attrs.replace(/([A-Za-z0-9_:-]+)=(&quot;.*?&quot;)/g, '<span class="tok-attr">$1</span>=<span class="tok-val">$2</span>');
+                return `<span class="tok-tag">${open}</span>${coloredAttrs}<span class="tok-tag">${close}</span>`;
+            });
+            return `<pre class="viewer-code"><code>${escaped}</code></pre>` + (capped ? `<div class="viewer-note">Preview truncated (${xml.length.toLocaleString()} chars total). Switch to Raw or Download for full payload.</div>` : '');
+        }
+
+        function highlightRdfLite(text) {
+            const capped = text.length > 35000;
+            const src = capped ? text.slice(0, 35000) : text;
+            const escaped = escapeHtml(src)
+                .replace(/(^|\n)(#[^\n]*)/g, '$1<span class="tok-comment">$2</span>')
+                .replace(/(&lt;https?:\/\/[^&\s]+&gt;)/g, '<span class="tok-iri">$1</span>')
+                .replace(/(^|\s)(@prefix|@base|PREFIX|BASE)(\s)/g, '$1<span class="tok-tag">$2</span>$3')
+                .replace(/(&quot;[^&\n]*&quot;)/g, '<span class="tok-val">$1</span>');
+            return `<pre class="viewer-code"><code>${escaped}</code></pre>` + (capped ? `<div class="viewer-note">Preview truncated (${text.length.toLocaleString()} chars total). Switch to Raw or Download for full payload.</div>` : '');
+        }
+
+        function renderErrorHtml(container, { status, statusText, url, contentType, rawText, networkError }) {
+            if (networkError) {
+                const msg = escapeHtml(networkError.message || String(networkError));
+                container.innerHTML = `
+                    <div class="viewer-banner viewer-banner-error">
+                        <div class="viewer-banner-title"><span>Network Error</span></div>
+                        <div class="viewer-banner-url">${escapeHtml(url || '')}</div>
+                        <div class="viewer-banner-msg">${msg}</div>
+                    </div>
+                    <div class="viewer-note">Could not reach the API endpoint. Check that the server is running and accessible.</div>`;
+                return;
+            }
+
+            let detailHtml = '';
+            let extraJsonHtml = '';
+            const ct = (contentType || '').toLowerCase();
+
+            if (ct.includes('json')) {
+                try {
+                    const parsed = JSON.parse(rawText);
+                    if (typeof parsed.detail === 'string') {
+                        detailHtml = `<div class="viewer-banner-msg">${escapeHtml(parsed.detail)}</div>`;
+                    } else if (Array.isArray(parsed.detail)) {
+                        const items = parsed.detail.map(err => {
+                            const loc = Array.isArray(err.loc) ? err.loc.join('.') : '';
+                            const msg = err.msg || JSON.stringify(err);
+                            return `<li>${loc ? `<code>${escapeHtml(loc)}</code>: ` : ''}${escapeHtml(msg)}</li>`;
+                        }).join('');
+                        detailHtml = `<div class="viewer-banner-msg"><ul style="margin:4px 0 0 18px;">${items}</ul></div>`;
+                    } else if (parsed.detail && typeof parsed.detail === 'object') {
+                        detailHtml = `<div class="viewer-banner-msg">${escapeHtml(JSON.stringify(parsed.detail))}</div>`;
+                    } else if (parsed.message || parsed.error) {
+                        detailHtml = `<div class="viewer-banner-msg">${escapeHtml(parsed.message || parsed.error)}</div>`;
+                    }
+                    const state = { count: 0, limit: 400, truncated: false };
+                    extraJsonHtml = `<div class="viewer-json">${renderJsonNode(parsed, 0, state)}</div>`;
+                } catch (_) {
+                    detailHtml = `<pre class="viewer-code"><code>${escapeHtml(rawText.slice(0, 4000))}</code></pre>`;
+                }
+            } else if (ct.includes('html')) {
+                const doc = new DOMParser().parseFromString(rawText, 'text/html');
+                const plain = (doc.body ? doc.body.textContent : rawText).replace(/\s+/g, ' ').trim().slice(0, 1000);
+                detailHtml = `<div class="viewer-banner-msg">${escapeHtml(plain || 'Upstream returned an HTML error page.')}</div>`;
+            } else if (rawText) {
+                detailHtml = `<pre class="viewer-code"><code>${escapeHtml(rawText.slice(0, 4000))}</code></pre>`;
+            }
+
+            container.innerHTML = `
+                <div class="viewer-banner viewer-banner-error">
+                    <div class="viewer-banner-title"><span>HTTP ${escapeHtml(status)} ${escapeHtml(statusText || '')}</span></div>
+                    <div class="viewer-banner-url">${escapeHtml(url || '')}</div>
+                    ${detailHtml}
+                </div>
+                ${extraJsonHtml}`;
+        }
+
+        function stripHtmlText(str) {
+            if (typeof str !== 'string') return '';
+            if (!/[<>]/.test(str)) return str.trim();
+            const doc = new DOMParser().parseFromString(str, 'text/html');
+            return (doc.body ? doc.body.textContent : str).replace(/\s+/g, ' ').trim();
+        }
+
+        function extractText(val) {
+            if (val == null) return '';
+            if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') return String(val).trim();
+            if (Array.isArray(val)) return val.map(extractText).filter(Boolean).slice(0, 5).join(', ');
+            if (typeof val === 'object') {
+                return extractText(val['@value'] ?? val.name ?? val['schema:name'] ?? val['dct:title'] ?? val['foaf:name'] ?? val.label ?? val['skos:prefLabel'] ?? val['@id'] ?? '');
+            }
+            return '';
+        }
+
+        function extractLink(val) {
+            if (!val) return '';
+            if (typeof val === 'string') return isSafeHttpUrl(val) ? val.trim() : '';
+            if (Array.isArray(val)) {
+                for (const item of val) {
+                    const found = extractLink(item);
+                    if (found) return found;
+                }
+                return '';
+            }
+            if (typeof val === 'object') {
+                return extractLink(val.contentUrl ?? val.url ?? val['dcat:downloadURL'] ?? val['dcat:accessURL'] ?? val['schema:contentUrl'] ?? val['schema:url'] ?? val['@id']);
+            }
+            return '';
+        }
+
+        function formatLinkOrText(val) {
+            const url = extractLink(val);
+            const label = extractText(val) || url;
+            if (!label) return '';
+            if (url) {
+                const u = escapeHtml(url);
+                return `<a class="j-link" href="${u}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+            }
+            return escapeHtml(label);
+        }
+
+        function renderValidationCard(parsed) {
+            if (!parsed || typeof parsed !== 'object') return '';
+            const renderIssueRow = (issue, specLabel) => {
+                const lvl = String(issue.level || issue.severity || 'info').toLowerCase();
+                const cls = lvl.includes('err') || lvl.includes('viol') ? 'spec-badge-err' : (lvl.includes('warn') ? 'spec-badge-warn' : '');
+                const loc = issue.location ? ` <span class="j-meta">(${escapeHtml(issue.location)})</span>` : '';
+                const specTag = specLabel ? `<span class="spec-badge">${escapeHtml(specLabel)}</span> ` : '';
+                return `<div class="spec-issue-item">${specTag}<span class="spec-badge ${cls}">${escapeHtml(lvl.toUpperCase())}</span> ${issue.code ? `<code>${escapeHtml(issue.code)}</code> ` : ''}${escapeHtml(issue.message || '')}${loc}</div>`;
+            };
+
+            if (parsed.reports && typeof parsed.reports === 'object' && !Array.isArray(parsed.reports)) {
+                const entries = Object.entries(parsed.reports);
+                if (!entries.length) return '';
+                const rows = entries.map(([specKey, rep]) => {
+                    const s = rep?.summary || {};
+                    const ok = Boolean(s.valid);
+                    const badge = `<span class="spec-badge ${ok ? 'spec-badge-ok' : 'spec-badge-err'}">${ok ? 'PASS' : 'FAIL'}</span>`;
+                    const score = s.grade ? `${s.grade}${s.score != null ? ` (${s.score})` : ''}` : (s.score != null ? String(s.score) : '—');
+                    return `<tr><td><code>${escapeHtml(specKey)}</code></td><td>${badge}</td><td>${escapeHtml(score)}</td><td>${s.errors_count ?? 0}</td><td>${s.warnings_count ?? 0}</td></tr>`;
+                }).join('');
+                const issues = [];
+                for (const [specKey, rep] of entries) {
+                    for (const iss of (rep?.issues || [])) {
+                        issues.push(renderIssueRow(iss, specKey));
+                        if (issues.length >= 15) break;
+                    }
+                    if (issues.length >= 15) break;
+                }
+                return `
+                    <div class="spec-card">
+                        <div class="spec-card-head">
+                            <span class="spec-card-title">Multi-Standard Validation Report</span>
+                            <span class="spec-badges"><span class="spec-badge">${entries.length} specs</span></span>
+                        </div>
+                        <table class="spec-table" style="margin-top:10px;">
+                            <thead><tr><th>Spec</th><th>Status</th><th>Grade</th><th>Errors</th><th>Warnings</th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                        ${issues.length ? `<div class="spec-section-label">Top Issues</div><div class="spec-issue-list">${issues.join('')}</div>` : ''}
+                    </div>`;
+            }
+
+            if (parsed.spec && parsed.summary && Array.isArray(parsed.issues)) {
+                const s = parsed.summary;
+                const ok = Boolean(s.valid);
+                const statusBadge = `<span class="spec-badge ${ok ? 'spec-badge-ok' : 'spec-badge-err'}">${ok ? 'PASS' : 'FAIL'}</span>`;
+                const gradeBadge = s.grade ? `<span class="spec-badge">Grade ${escapeHtml(s.grade)}${s.score != null ? ` · ${s.score}` : ''}</span>` : '';
+                const issues = parsed.issues.slice(0, 15).map(iss => renderIssueRow(iss, '')).join('');
+                const more = parsed.issues.length > 15 ? `<div class="viewer-note">Showing 15 of ${parsed.issues.length} issues.</div>` : '';
+                return `
+                    <div class="spec-card">
+                        <div class="spec-card-head">
+                            <span class="spec-card-title">Validation: ${escapeHtml(parsed.spec)}${parsed.profile ? ` (${escapeHtml(parsed.profile)})` : ''}</span>
+                            <span class="spec-badges">${statusBadge}${gradeBadge}<span class="spec-badge">Errors: ${s.errors_count ?? 0}</span><span class="spec-badge">Warnings: ${s.warnings_count ?? 0}</span></span>
+                        </div>
+                        ${issues ? `<div class="spec-section-label">Issues</div><div class="spec-issue-list">${issues}</div>${more}` : '<div class="spec-card-desc">No validation issues reported.</div>'}
+                    </div>`;
+            }
+            return '';
+        }
+
+        function renderFairConceptsCard(parsed, url) {
+            if (!(url || '').toLowerCase().includes('/fair-concepts') || !parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return '';
+            const rows = Object.entries(parsed)
+                .filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0))
+                .slice(0, 20)
+                .map(([k, v]) => {
+                    const valStr = typeof v === 'object' ? (extractText(v) || JSON.stringify(v).slice(0, 140)) : String(v);
+                    return `<tr><td><code>${escapeHtml(k)}</code></td><td>${escapeHtml(valStr.slice(0, 220))}</td></tr>`;
+                }).join('');
+            if (!rows) return '';
+            return `
+                <div class="spec-card">
+                    <div class="spec-card-head">
+                        <span class="spec-card-title">Resolved FAIR Concepts</span>
+                        <span class="spec-badges"><span class="spec-badge">FAIR Concepts</span></span>
+                    </div>
+                    <table class="spec-table" style="margin-top:10px;">
+                        <thead><tr><th>Concept</th><th>Value</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+        }
+
+        function renderMetadataCard(parsed, url) {
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return '';
+            if (!parsed['@context'] && !parsed['@type'] && !parsed['@graph']) return '';
+            const graph = Array.isArray(parsed['@graph']) ? parsed['@graph'] : null;
+            let main = parsed;
+            if (graph) {
+                main = graph.find(n => {
+                    const t = Array.isArray(n?.['@type']) ? n['@type'].join(' ') : String(n?.['@type'] || '');
+                    return /Dataset|Catalog/i.test(t);
+                }) || graph[0] || parsed;
+            }
+
+            const title = extractText(main.name ?? main['schema:name'] ?? main.title ?? main['dct:title']) || 'Untitled Dataset';
+            const rawDesc = extractText(main.description ?? main['schema:description'] ?? main['dct:description']);
+            const desc = stripHtmlText(rawDesc).slice(0, 280) + (rawDesc.length > 280 ? '…' : '');
+            const lowerUrl = (url || '').toLowerCase();
+            let specLabel = 'JSON-LD';
+            if (main.recordSet || main['cr:recordSet'] || lowerUrl.includes('/croissant')) specLabel = 'Croissant';
+            else if (lowerUrl.includes('/cdif') || main['schema:variableMeasured'] || main.variableMeasured) specLabel = 'CDIF 2.0';
+            else if (lowerUrl.includes('/dcat') || String(main['@type'] || '').includes('dcat:')) specLabel = 'DCAT-3';
+
+            const metaItems = [];
+            const pub = main.publisher ?? main['schema:publisher'] ?? main['dct:publisher'] ?? main.creator ?? main['schema:creator'];
+            if (pub) metaItems.push(['Publisher', formatLinkOrText(pub)]);
+            const lic = main.license ?? main['schema:license'] ?? main['dct:license'];
+            if (lic) metaItems.push(['License', formatLinkOrText(lic)]);
+            const modified = extractText(main.dateModified ?? main['schema:dateModified'] ?? main['dct:modified'] ?? main.datePublished ?? main['schema:datePublished']);
+            if (modified) metaItems.push(['Date', escapeHtml(modified.slice(0, 32))]);
+            const kw = extractText(main.keywords ?? main['schema:keywords'] ?? main['dcat:keyword']);
+            if (kw) metaItems.push(['Keywords', escapeHtml(kw.slice(0, 140))]);
+
+            const distsRaw = main.distribution ?? main['schema:distribution'] ?? main['dcat:distribution'];
+            const dists = Array.isArray(distsRaw) ? distsRaw : (distsRaw ? [distsRaw] : []);
+            const distRows = dists.slice(0, 6).map(d => {
+                const actionRaw = d?.['schema:potentialAction'] ?? d?.potentialAction;
+                const action = Array.isArray(actionRaw) ? actionRaw[0] : actionRaw;
+                const target = action?.['schema:target'] ?? action?.target;
+                const name = extractText(
+                    d?.name ?? d?.['schema:name'] ?? d?.['dct:title'] ??
+                    target?.['schema:name'] ?? target?.name ??
+                    d?.['schema:serviceType'] ?? d?.serviceType
+                ) || 'Distribution';
+                const fmt = extractText(
+                    d?.encodingFormat ?? d?.['schema:encodingFormat'] ?? d?.['dcat:mediaType'] ??
+                    target?.['schema:encodingFormat'] ?? target?.encodingFormat ??
+                    target?.['schema:contentType'] ?? target?.contentType
+                ) || '—';
+                const link = extractLink(d) || extractLink(
+                    target?.['schema:urlTemplate'] ?? target?.urlTemplate ??
+                    d?.['schema:termsOfService'] ?? d?.termsOfService
+                );
+                return `<tr><td>${escapeHtml(name)}</td><td><code>${escapeHtml(fmt)}</code></td><td>${link ? `<a class="j-link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">Open</a>` : '—'}</td></tr>`;
+            }).join('');
+
+            const vars = [];
+            const rsRaw = main.recordSet ?? main['cr:recordSet'];
+            const rsList = Array.isArray(rsRaw) ? rsRaw : (rsRaw ? [rsRaw] : []);
+            for (const rs of rsList) {
+                for (const f of (rs?.field || rs?.['cr:field'] || [])) {
+                    vars.push({ name: extractText(f?.name ?? f?.['@id']), type: extractText(f?.dataType ?? f?.['cr:dataType']), desc: extractText(f?.description) });
+                }
+            }
+            const vmRaw = main.variableMeasured ?? main['schema:variableMeasured'];
+            for (const v of (Array.isArray(vmRaw) ? vmRaw : (vmRaw ? [vmRaw] : []))) {
+                if (typeof v === 'object') {
+                    vars.push({
+                        name: extractText(v?.name ?? v?.['schema:name'] ?? v?.['@id']),
+                        physicalType: extractText(v?.['cdif:physicalDataType'] ?? v?.['cdi:physicalDataType'] ?? v?.physicalDataType),
+                        type: extractText(v?.measurementTechnique ?? v?.['schema:measurementTechnique'] ?? v?.['@type']),
+                        desc: extractText(v?.description ?? v?.['schema:description'])
+                    });
+                }
+            }
+            if (!vars.length && graph) {
+                for (const node of graph) {
+                    const t = Array.isArray(node?.['@type']) ? node['@type'].join(' ') : String(node?.['@type'] || '');
+                    if (/PropertyValue|InstanceVariable|Variable/i.test(t)) {
+                        vars.push({
+                            name: extractText(node.name ?? node['schema:name'] ?? node['@id']),
+                            physicalType: extractText(node['cdif:physicalDataType'] ?? node['cdi:physicalDataType'] ?? node.physicalDataType),
+                            type: extractText(node['schema:unitText'] ?? node.dataType ?? t),
+                            desc: extractText(node.description ?? node['schema:description'])
+                        });
+                    }
+                }
+            }
+            const showPhysicalType = specLabel === 'CDIF 2.0' || vars.some(v => v.physicalType);
+            const varHeader = showPhysicalType
+                ? '<tr><th>Name</th><th>Physical Data Type</th><th>Type</th><th>Description</th></tr>'
+                : '<tr><th>Name</th><th>Type</th><th>Description</th></tr>';
+            const varRows = vars.slice(0, 15).map(v => {
+                const physCell = showPhysicalType ? `<td>${v.physicalType ? `<code>${escapeHtml(v.physicalType)}</code>` : '—'}</td>` : '';
+                return `<tr><td><code>${escapeHtml(v.name || '—')}</code></td>${physCell}<td>${escapeHtml(v.type || '—')}</td><td>${escapeHtml(stripHtmlText(v.desc).slice(0, 120))}</td></tr>`;
+            }).join('');
+
+            const landingUrl = extractLink(main.url ?? main['schema:url'] ?? main['dcat:landingPage'] ?? main['foaf:page'])
+                || (activeTab === 'dataset' ? (buildBackendLandingUrl()?.href || '') : '');
+            const landingBadge = isSafeHttpUrl(landingUrl)
+                ? `<a class="spec-badge" href="${escapeHtml(landingUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Landing Page ↗</a>`
+                : '';
+
+            return `
+                <div class="spec-card">
+                    <div class="spec-card-head">
+                        <span class="spec-card-title">${escapeHtml(title)}</span>
+                        <span class="spec-badges">
+                            <span class="spec-badge">${escapeHtml(specLabel)}</span>
+                            ${vars.length ? `<span class="spec-badge">${vars.length} variables</span>` : ''}
+                            ${landingBadge}
+                        </span>
+                    </div>
+                    ${desc ? `<div class="spec-card-desc">${escapeHtml(desc)}</div>` : ''}
+                    ${metaItems.length ? `<div class="spec-meta-grid">${metaItems.map(([k, v]) => `<span class="spec-meta-item"><strong>${escapeHtml(k)}:</strong><span>${v}</span></span>`).join('')}</div>` : ''}
+                    ${distRows ? `<div class="spec-section-label">Distributions (${dists.length})</div><table class="spec-table"><thead><tr><th>Name</th><th>Format</th><th>Link</th></tr></thead><tbody>${distRows}</tbody></table>` : ''}
+                    ${varRows ? `<div class="spec-section-label">Variables / Fields (${vars.length > 15 ? `first 15 of ${vars.length}` : vars.length})</div><table class="spec-table"><thead>${varHeader}</thead><tbody>${varRows}</tbody></table>` : ''}
+                </div>`;
+        }
+
+        function renderDdiCodebookCard(xmlText) {
+            if (!xmlText || !xmlText.includes('<codeBook')) return '';
+            const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+            if (doc.querySelector('parsererror')) return '';
+            const firstText = (sel) => doc.querySelector(sel)?.textContent?.trim() || '';
+            const title = firstText('stdyDscr citation titlStmt titl') || firstText('titl') || 'DDI Codebook Study';
+            const idno = firstText('stdyDscr citation titlStmt IDNo') || firstText('IDNo');
+            const abs = firstText('stdyDscr stdyInfo abstract').replace(/\s+/g, ' ');
+            const nation = firstText('stdyDscr stdyInfo sumDscr nation');
+            const producer = firstText('stdyDscr citation prodStmt producer');
+            const files = [...doc.querySelectorAll('fileDscr')];
+            const vars = [...doc.querySelectorAll('dataDscr var')];
+            const fileRows = files.slice(0, 6).map(f => {
+                const fname = f.querySelector('fileTxt fileName')?.textContent?.trim() || f.getAttribute('ID') || 'File';
+                const cases = f.querySelector('fileTxt dimensn caseQnty')?.textContent?.trim() || '—';
+                const vcnt = f.querySelector('fileTxt dimensn varQnty')?.textContent?.trim() || '—';
+                return `<tr><td><code>${escapeHtml(fname)}</code></td><td>${escapeHtml(cases)}</td><td>${escapeHtml(vcnt)}</td></tr>`;
+            }).join('');
+            const varRows = vars.slice(0, 15).map(v => {
+                const name = v.getAttribute('name') || v.getAttribute('ID') || '—';
+                const labl = v.querySelector('labl')?.textContent?.trim() || '';
+                const vtype = v.querySelector('varFormat')?.getAttribute('type') || '—';
+                return `<tr><td><code>${escapeHtml(name)}</code></td><td>${escapeHtml(vtype)}</td><td>${escapeHtml(labl.slice(0, 120))}</td></tr>`;
+            }).join('');
+            const xmlHoldingsUri = doc.querySelector('stdyDscr citation holdings')?.getAttribute('URI')?.trim() || '';
+            const ddiLandingUrl = isSafeHttpUrl(xmlHoldingsUri)
+                ? xmlHoldingsUri
+                : (activeTab === 'dataset' ? (buildBackendLandingUrl()?.href || '') : '');
+            const ddiLandingBadge = isSafeHttpUrl(ddiLandingUrl)
+                ? `<a class="spec-badge" href="${escapeHtml(ddiLandingUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Landing Page ↗</a>`
+                : '';
+            return `
+                <div class="spec-card">
+                    <div class="spec-card-head">
+                        <span class="spec-card-title">${escapeHtml(title)}</span>
+                        <span class="spec-badges">
+                            <span class="spec-badge">DDI Codebook</span>
+                            ${files.length ? `<span class="spec-badge">${files.length} files</span>` : ''}
+                            ${vars.length ? `<span class="spec-badge">${vars.length} variables</span>` : ''}
+                            ${ddiLandingBadge}
+                        </span>
+                    </div>
+                    ${abs ? `<div class="spec-card-desc">${escapeHtml(abs.slice(0, 280))}${abs.length > 280 ? '…' : ''}</div>` : ''}
+                    <div class="spec-meta-grid">
+                        ${idno ? `<span class="spec-meta-item"><strong>ID:</strong><code>${escapeHtml(idno)}</code></span>` : ''}
+                        ${nation ? `<span class="spec-meta-item"><strong>Nation:</strong><span>${escapeHtml(nation)}</span></span>` : ''}
+                        ${producer ? `<span class="spec-meta-item"><strong>Producer:</strong><span>${escapeHtml(producer)}</span></span>` : ''}
+                    </div>
+                    ${fileRows ? `<div class="spec-section-label">Data Files (${files.length})</div><table class="spec-table"><thead><tr><th>File</th><th>Cases</th><th>Variables</th></tr></thead><tbody>${fileRows}</tbody></table>` : ''}
+                    ${varRows ? `<div class="spec-section-label">Variables (${vars.length > 15 ? `first 15 of ${vars.length}` : vars.length})</div><table class="spec-table"><thead><tr><th>Name</th><th>Type</th><th>Label</th></tr></thead><tbody>${varRows}</tbody></table>` : ''}
+                </div>`;
+        }
+
+        function renderSuccessHtml(container, { status, statusText, url, contentType, rawText, truncatedHeader }) {
+            let banners = '';
+            if (status === 202) {
+                banners += `<div class="viewer-banner viewer-banner-info"><div class="viewer-banner-title">HTTP 202 Accepted — Async Validation Job</div><div class="viewer-banner-msg">Poll the returned job URL for completion.</div></div>`;
+            }
+            if (truncatedHeader === 'true') {
+                banners += `<div class="viewer-banner viewer-banner-info"><div class="viewer-banner-title">Response Truncated by Server Limit</div><div class="viewer-banner-msg">Increase <code>max_variables</code> or filter <code>files</code> to inspect more items.</div></div>`;
+            }
+
+            const ct = (contentType || '').toLowerCase();
+            const lowerUrl = (url || '').toLowerCase();
+
+            if (ct.includes('json')) {
+                try {
+                    const parsed = JSON.parse(rawText);
+                    const specCard = renderValidationCard(parsed) || renderFairConceptsCard(parsed, url) || renderMetadataCard(parsed, url);
+                    let summaryHtml = '';
+                    if (!specCard) {
+                        if (Array.isArray(parsed)) {
+                            summaryHtml = `<div class="viewer-summary"><span class="viewer-kv"><strong>Items</strong><span>${parsed.length}</span></span></div>`;
+                        } else if (parsed && typeof parsed === 'object') {
+                            const kvs = [];
+                            const typeVal = parsed['@type'];
+                            if (typeVal) kvs.push(['@type', Array.isArray(typeVal) ? typeVal.join(', ') : String(typeVal)]);
+                            const titleVal = parsed.name || parsed.title || parsed['dct:title'];
+                            if (typeof titleVal === 'string') kvs.push(['Title', titleVal.slice(0, 120)]);
+                            if (typeof parsed.valid === 'boolean') kvs.push(['Valid', String(parsed.valid)]);
+                            else if (typeof parsed.conforms === 'boolean') kvs.push(['Conforms', String(parsed.conforms)]);
+                            if (typeof parsed.status === 'string') kvs.push(['Status', parsed.status]);
+                            if (kvs.length) {
+                                summaryHtml = `<div class="viewer-summary">${kvs.map(([k, v]) => `<span class="viewer-kv"><strong>${escapeHtml(k)}</strong><span>${escapeHtml(v)}</span></span>`).join('')}</div>`;
+                            }
+                        }
+                    }
+                    const state = { count: 0, limit: 1200, truncated: false };
+                    const treeHtml = renderJsonNode(parsed, 0, state);
+                    const note = state.truncated ? '<div class="viewer-note">Large JSON tree capped at 1,200 nodes for responsiveness. Switch to Raw or Download for the full payload.</div>' : '';
+                    const subhead = specCard ? '<div class="viewer-subhead">Full Payload</div>' : '';
+                    container.innerHTML = banners + specCard + summaryHtml + subhead + `<div class="viewer-json">${treeHtml}</div>` + note;
+                    return;
+                } catch (_) { }
+            }
+
+            if (ct.includes('markdown') || lowerUrl.endsWith('/markdown') || lowerUrl.includes('format=markdown')) {
+                container.innerHTML = banners + renderMarkdownLite(rawText);
+                return;
+            }
+
+            if (ct.includes('html')) {
+                container.innerHTML = banners;
+                const iframe = document.createElement('iframe');
+                iframe.className = 'viewer-iframe';
+                iframe.setAttribute('sandbox', '');
+                iframe.setAttribute('title', 'HTML response preview');
+                iframe.srcdoc = rawText;
+                container.appendChild(iframe);
+                return;
+            }
+
+            if (ct.includes('xml')) {
+                const ddiCard = renderDdiCodebookCard(rawText);
+                const subhead = ddiCard ? '<div class="viewer-subhead">XML Source</div>' : '';
+                container.innerHTML = banners + ddiCard + subhead + highlightXmlLite(rawText);
+                return;
+            }
+
+            if (ct.includes('turtle') || ct.includes('n3') || ct.includes('n-triples')) {
+                container.innerHTML = banners + highlightRdfLite(rawText);
+                return;
+            }
+
+            const capped = rawText.length > 35000;
+            const body = capped ? rawText.slice(0, 35000) : rawText;
+            container.innerHTML = banners + `<pre class="viewer-code"><code>${escapeHtml(body)}</code></pre>` + (capped ? `<div class="viewer-note">Preview truncated (${rawText.length.toLocaleString()} chars total). Switch to Raw or Download for full payload.</div>` : '');
+        }
+
+        function isNonCanonicalRdfResponse(contentType, url, rawText) {
+            const ct = (contentType || '').toLowerCase();
+            const lowerUrl = (url || '').toLowerCase();
+            if (ct.includes('turtle') || ct.includes('n3') || ct.includes('n-triples')) return true;
+            if (ct.includes('xml')) {
+                const isRdfEndpoint = lowerUrl.includes('/cdif') || lowerUrl.includes('/dcat') || lowerUrl.includes('/ddi/cdif') || lowerUrl.includes('output=cdif');
+                if (isRdfEndpoint && !(rawText || '').includes('<codeBook')) return true;
+            }
+            return false;
+        }
 
         async function executeQuery() {
             const fullPath = basePath + buildCurrentTargetPath();
@@ -2259,6 +3885,11 @@
             const extraBadge = document.getElementById('response-extra-badge');
 
             resultsPanel.style.display = 'block';
+            viewHtmlBtn.disabled = false;
+            viewHtmlBtn.title = '';
+            rawNoteEl.style.display = 'none';
+            rawNoteEl.innerHTML = '';
+            setResultView(preferredResultView);
             statusBadge.textContent = 'LOADING...';
             statusBadge.className = 'meta-muted';
             typeBadge.textContent = '';
@@ -2266,6 +3897,7 @@
             timeBadge.textContent = '';
             extraBadge.textContent = '';
             codeBlock.textContent = 'Fetching GET ' + fullPath + ' ...';
+            htmlViewerEl.innerHTML = `<div class="viewer-note">Fetching GET <code>${escapeHtml(fullPath)}</code> ...</div>`;
 
             const t0 = performance.now();
             try {
@@ -2305,35 +3937,103 @@
                 } else {
                     codeBlock.textContent = text;
                 }
+
+                if (response.ok) {
+                    if (isNonCanonicalRdfResponse(contentType, fullPath, text)) {
+                        viewHtmlBtn.disabled = true;
+                        viewHtmlBtn.title = 'Available for canonical formats (json-ld/json, DDI Codebook xml, markdown)';
+                        rawNoteEl.innerHTML = 'Structured summary cards are available for canonical formats (<code>json-ld</code>/<code>json</code> and DDI Codebook <code>xml</code>). Switch Format to <code>json-ld</code> for the HTML view.';
+                        rawNoteEl.style.display = 'block';
+                        setResultView('raw');
+                    } else {
+                        renderSuccessHtml(htmlViewerEl, {
+                            status: response.status,
+                            statusText: response.statusText,
+                            url: fullPath,
+                            contentType,
+                            rawText: text,
+                            truncatedHeader: truncated
+                        });
+                    }
+                } else {
+                    renderErrorHtml(htmlViewerEl, {
+                        status: response.status,
+                        statusText: response.statusText,
+                        url: fullPath,
+                        contentType,
+                        rawText: text
+                    });
+                }
             } catch (err) {
+                const errText = 'Failed to reach API:\n' + String(err);
+                lastRawText = errText;
+                lastContentType = 'text/plain';
                 statusBadge.textContent = 'NETWORK ERROR';
                 statusBadge.className = 'status-err';
-                codeBlock.textContent = 'Failed to reach API:\n' + String(err);
+                codeBlock.textContent = errText;
+                renderErrorHtml(htmlViewerEl, { networkError: err, url: fullPath });
             }
         }
 
         document.getElementById('run-sandbox-btn').addEventListener('click', executeQuery);
         document.getElementById('run-catalog-btn').addEventListener('click', executeQuery);
 
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (_) { }
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (_) {
+                ok = false;
+            }
+            document.body.removeChild(ta);
+            return ok;
+        }
+
         // Copy cURL
         const copyCurlBtn = document.getElementById('copy-curl-btn');
-        copyCurlBtn.addEventListener('click', () => {
+        const copyCurlDefaultSvg = copyCurlBtn.innerHTML;
+        const copyCheckSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        copyCurlBtn.addEventListener('click', async () => {
             const absUrl = window.location.origin + basePath + buildCurrentTargetPath();
             const dvKey = document.getElementById('opt-dataverse-key')?.value.trim();
             const headerFlag = (activeTab === 'dataset' && dvKey) ? ` -H "X-Dataverse-key: ${dvKey}"` : '';
-            navigator.clipboard.writeText(`curl -s${headerFlag} "${absUrl}"`).then(() => {
-                copyCurlBtn.textContent = 'Copied!';
-                setTimeout(() => copyCurlBtn.textContent = 'Copy cURL', 1800);
-            });
+            const ok = await copyTextToClipboard(`curl -s${headerFlag} "${absUrl}"`);
+            if (ok) {
+                copyCurlBtn.innerHTML = copyCheckSvg;
+                copyCurlBtn.classList.add('copied');
+                copyCurlBtn.title = 'Copied!';
+                setTimeout(() => {
+                    copyCurlBtn.innerHTML = copyCurlDefaultSvg;
+                    copyCurlBtn.classList.remove('copied');
+                    copyCurlBtn.title = 'Copy cURL';
+                }, 1800);
+            } else {
+                copyCurlBtn.title = 'Copy failed';
+                setTimeout(() => { copyCurlBtn.title = 'Copy cURL'; }, 1800);
+            }
         });
 
         // Copy Response
         const copyRespBtn = document.getElementById('copy-response-btn');
-        copyRespBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(lastRawText || document.getElementById('sandbox-response-code').textContent).then(() => {
-                copyRespBtn.textContent = 'Copied!';
-                setTimeout(() => copyRespBtn.textContent = 'Copy', 1800);
-            });
+        copyRespBtn.addEventListener('click', async () => {
+            const ok = await copyTextToClipboard(lastRawText || document.getElementById('sandbox-response-code').textContent);
+            copyRespBtn.textContent = ok ? 'Copied!' : 'Failed';
+            setTimeout(() => copyRespBtn.textContent = 'Copy', 1800);
         });
 
         // Download Response

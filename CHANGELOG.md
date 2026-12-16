@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-16
+
+### Added
+- **Playground Lightweight HTML Response Viewer**: Added an `HTML | Raw` toggle in `templates/index.html` with structured spec-aware summary cards for Validation reports, CDIF 2.0 (including `cdif:physicalDataType` and `WebAPI` distributions), DCAT-3, ML Croissant, FAIR Concepts, and DDI Codebook XML, plus collapsible JSON trees, Markdown/XML/RDF/sandboxed-HTML previews, and HTTP/network error cards. Non-canonical RDF serializations (`ttl`, `n3`, `n-triples`, RDF `xml`) disable the HTML toggle and show an info banner above the Raw payload.
+- **Supported Data Platforms & Standards Cards**: Added a **Supported Data Platforms** card section (`Dataverse`, `IHSN NADA`, `Socrata`) and expanded **Supported Metadata Standards & Profiles** to 12 cards (including `FAIRSchema`, `DDI Codebook` 2.6/2.5, `DDI-Lifecycle` 4.0/3.3, and `Validation & QA`) with home-icon links to standard/platform homepages.
+- **Playground UX Improvements**: Added a multi-select checkbox dropdown for `/validate` specs, conditional visibility of `Report`/`Mode` options, backend Dataset Page / Portal links (`#open-source-btn`), iconized Copy/Raw/Home URL-bar actions with HTTP-origin clipboard fallback, alphabetical platform dropdowns defaulting to Dataverse, higher-contrast dark/light themes, URL wrapping, and a GitHub Issues Feedback link.
+
+### Fixed
+- **CDIF Validation `complete` Profile Alias**: Added `"complete"` and `"combined"` to `_CDIF_PROFILE_ALIASES` across `SocrataAdapter`, `NadaAdapter`, and `DataverseAdapter`, resolving `Unsupported CDIF profile 'complete'` when `/validate?specs=...,cdif,...` resolves `cdif` to `cdif@2.0:complete`.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added

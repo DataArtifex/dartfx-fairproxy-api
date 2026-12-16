@@ -75,6 +75,7 @@ services:
 - **`repositories/`**: Houses abstract interfaces (`ServerRepository`) and implementations (`YamlServerRepository`) to load data server registry configurations.
 - **`adapters/`**: Platform-specific client wrappers matching the `DatasetProvider` and `CatalogProvider` interfaces.
 - **`routers/`**: Handles request mapping to the corresponding adapters.
+- **`templates/index.html`**: Developer portal and Interactive API Playground featuring platform/standard cards, live URL/cURL builder, multi-standard `/validate` spec selector, backend landing page links, and a lightweight zero-dependency HTML response viewer (`HTML | Raw` toggle with spec summary cards for canonical formats and structured error views).
 
 ## Metadata Validation & QA Endpoints
 
