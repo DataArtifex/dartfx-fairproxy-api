@@ -154,3 +154,28 @@ def test_preflight_422_and_async_202_job_lifecycle(tmp_path: Path) -> None:
         assert "# Validation Report:" in res_md.text
     finally:
         app.dependency_overrides.clear()
+
+
+def test_validation_level_defaults_to_warning_and_filters_issues() -> None:
+    dummy = _DummyAdapter(var_count=5)
+    app.dependency_overrides[get_dataset_adapter] = lambda: dummy
+    try:
+        client = TestClient(app)
+        # Default level=warning omits info issues
+        res_default = client.get("/datasets/mock://ds/1/dcat/validate?profile=w3c")
+        assert res_default.status_code == 200
+        severities_default = {i["severity"] for i in res_default.json()["issues"]}
+        assert "info" not in severities_default
+
+        # Explicit level=error keeps only error issues
+        res_err = client.get("/datasets/mock://ds/1/dcat/validate?profile=w3c&level=error")
+        assert res_err.status_code == 200
+        severities_err = {i["severity"] for i in res_err.json()["issues"]}
+        assert severities_err <= {"error"}
+
+        # Explicit level=info allows info issues through
+        res_info = client.get("/datasets/mock://ds/1/dcat/validate?profile=w3c&level=info")
+        assert res_info.status_code == 200
+        assert res_info.json()["summary"]["valid"] is True
+    finally:
+        app.dependency_overrides.clear()

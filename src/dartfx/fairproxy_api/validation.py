@@ -25,6 +25,7 @@ logger = logging.getLogger("fairproxy_api.validation")
 
 ValidationMode = Literal["sync", "async", "auto"]
 ValidationFormat = Literal["json", "markdown"]
+ValidationMinSeverity = Literal["error", "warning", "info"]
 
 _DEFAULT_MAX_BYTES = 25 * 1024 * 1024  # 25 MiB
 _DEFAULT_SYNC_MAX_VARS_SHACL = 250
@@ -364,6 +365,7 @@ async def run_adapter_validation(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: ValidationFormat | None = None,
@@ -385,6 +387,7 @@ async def run_adapter_validation(
                     include_shacl=include_shacl,
                     include_profile=include_profile,
                     max_issues=max_issues,
+                    min_severity=level,
                 )
             )
             return _apply_truncation_from_adapter(rep, adapter)
@@ -409,6 +412,7 @@ async def run_adapter_validation(
                     strict=strict,
                     include_profile=include_profile,
                     max_issues=max_issues,
+                    min_severity=level,
                 )
             )
             return _apply_truncation_from_adapter(rep, adapter)
@@ -429,6 +433,7 @@ async def run_adapter_validation(
                     strict=strict,
                     include_profile=include_profile,
                     max_issues=max_issues,
+                    min_severity=level,
                 )
             )
             return _apply_truncation_from_adapter(rep, adapter)
@@ -448,6 +453,7 @@ async def run_adapter_validation(
                     strict=strict,
                     include_profile=include_profile,
                     max_issues=max_issues,
+                    min_severity=level,
                 )
             )
             return _apply_truncation_from_adapter(rep, adapter)
@@ -468,6 +474,7 @@ async def run_adapter_validation(
                     strict=strict,
                     include_profile=include_profile,
                     max_issues=max_issues,
+                    min_severity=level,
                 )
             )
             return _apply_truncation_from_adapter(rep, adapter)
@@ -488,6 +495,7 @@ async def run_adapter_validation(
                     include_shacl=include_shacl,
                     include_profile=include_profile,
                     max_issues=max_issues,
+                    min_severity=level,
                 )
             )
             return _apply_truncation_from_adapter(rep, adapter)
@@ -507,6 +515,7 @@ async def run_adapter_validation(
                     strict=strict,
                     include_profile=include_profile,
                     max_issues=max_issues,
+                    min_severity=level,
                 )
             )
             return _apply_truncation_from_adapter(rep, adapter)
@@ -544,6 +553,7 @@ async def run_multi_adapter_validation(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: ValidationFormat | None = None,
@@ -572,6 +582,7 @@ async def run_multi_adapter_validation(
                         include_variables=include_variables,
                         max_variables=max_variables,
                         max_issues=max_issues,
+                        level=level,
                         force=True,
                         mode="sync",
                         fmt="json",
@@ -648,6 +659,7 @@ async def run_payload_validation(
     include_profile: bool = True,
     include_shacl: bool = True,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     mode: ValidationMode = "sync",
     fmt: ValidationFormat | None = None,
 ) -> Response:
@@ -676,6 +688,7 @@ async def run_payload_validation(
                 include_profile=include_profile,
                 include_shacl=include_shacl,
                 max_issues=max_issues,
+                min_severity=level,
             )
         )
 

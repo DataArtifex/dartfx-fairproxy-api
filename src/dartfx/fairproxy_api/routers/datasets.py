@@ -3,12 +3,14 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
+from dartfx.dcat import serialize_dcat_graph
 from fairproxy_api.adapters.base import DatasetProvider
 from fairproxy_api.adapters.nada import build_truncation_headers
 from fairproxy_api.dependencies import get_dataset_adapter
 from fairproxy_api.utils import get_rdf_format
 from fairproxy_api.validation import (
     ValidationFormat,
+    ValidationMinSeverity,
     ValidationMode,
     run_adapter_validation,
     run_multi_adapter_validation,
@@ -52,6 +54,7 @@ async def validate_ddi_cdif(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -76,6 +79,7 @@ async def validate_ddi_cdif(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -93,6 +97,7 @@ async def validate_ddi_codebook(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -111,6 +116,7 @@ async def validate_ddi_codebook(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -130,6 +136,7 @@ async def validate_ddi_lifecycle(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -146,6 +153,7 @@ async def validate_ddi_lifecycle(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -162,6 +170,7 @@ async def validate_cdif_discovery(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -180,6 +189,7 @@ async def validate_cdif_discovery(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -195,6 +205,7 @@ async def validate_cdif_data_description(
     include_profile: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -213,6 +224,7 @@ async def validate_cdif_data_description(
         include_variables=True,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -230,6 +242,7 @@ async def validate_cdif_profile(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -248,6 +261,7 @@ async def validate_cdif_profile(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -265,6 +279,7 @@ async def validate_cdif_unified(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -287,6 +302,7 @@ async def validate_cdif_unified(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -304,6 +320,7 @@ async def validate_croissant_endpoint(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -321,6 +338,7 @@ async def validate_croissant_endpoint(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -337,6 +355,7 @@ async def validate_dcat_endpoint(
     include_profile: bool = True,
     include_shacl: bool = True,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -353,6 +372,7 @@ async def validate_dcat_endpoint(
         include_variables=False,
         max_variables=None,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -369,6 +389,7 @@ async def validate_fairschema_endpoint(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -387,6 +408,7 @@ async def validate_fairschema_endpoint(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -409,6 +431,7 @@ async def validate_dataset_multi(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -425,6 +448,7 @@ async def validate_dataset_multi(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -476,14 +500,14 @@ async def get_ddi_codebook(
     include_variables: bool = True,
     max_variables: int | None = None,
     source: Annotated[
-        Literal["xml", "json", "auto"],
+        Literal["xml", "json", "auto"] | None,
         Query(
             description=(
-                "Metadata source (NADA): 'xml' (default, official NADA server XML), "
-                "'json' (synthesized from NADA JSON), or 'auto'."
+                "Metadata source: 'json' (default for NADA), 'xml' (default for Dataverse), "
+                "or 'auto' (upstream XML with JSON synthesis fallback)."
             )
         ),
-    ] = "xml",
+    ] = None,
 ) -> Response:
     """DDI Codebook XML metadata for this dataset."""
     xml_content = await adapter.get_ddi_codebook_xml(
@@ -512,13 +536,18 @@ async def get_ddi_lifecycle(
     ] = "instance",
     include_variables: bool = True,
     max_variables: int | None = None,
+    format: Annotated[
+        Literal["json", "xml"] | None,
+        Query(description="Serialization format: 'json' (default for 4.0) or 'xml' (4.0 COGS XML or 3.3 XML)."),
+    ] = None,
 ) -> Response:
-    """DDI-Lifecycle metadata for this dataset (4.0 JSON or 3.3 multi-namespace XML)."""
+    """DDI-Lifecycle metadata for this dataset (4.0 JSON/XML or 3.3 multi-namespace XML)."""
     content, media_type = await adapter.get_ddi_lifecycle(
         version=version,
         packaging=packaging,
         include_variables=include_variables,
         max_variables=max_variables,
+        format=format,
     )
     return Response(content=content, media_type=media_type)
 
@@ -704,7 +733,7 @@ async def get_dcat(
     graph = await adapter.get_dcat_graph(profile=profile)
     rdf_format, mimetype = get_rdf_format(request)
 
-    response_data = graph.serialize(format=rdf_format, indent=4)
+    response_data = serialize_dcat_graph(graph, rdf_format)
     return Response(content=response_data, media_type=mimetype)
 
 

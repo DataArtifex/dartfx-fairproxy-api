@@ -405,7 +405,7 @@ class SocrataAdapter(DatasetProvider):
         codebook_version: str = "2.6",
         include_variables: bool = True,
         max_variables: int | None = None,
-        source: str = "xml",
+        source: str | None = None,
     ) -> str:
         del source
         try:
@@ -443,11 +443,11 @@ class SocrataAdapter(DatasetProvider):
         packaging: str = "instance",
         include_variables: bool = True,
         max_variables: int | None = None,
+        format: str | None = None,
     ) -> tuple[str, str]:
         try:
-            import json as _json
-
             from fairproxy_api.routers.crosswalk import get_crosswalk_engine
+            from fairproxy_api.utils import serialize_ddi_lifecycle_output
 
             xml_content = self.dataset.get_ddi_codebook()
             engine = get_crosswalk_engine()
@@ -458,12 +458,7 @@ class SocrataAdapter(DatasetProvider):
             if max_variables is not None:
                 convert_kwargs["max_variables"] = max_variables
             result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}", **convert_kwargs)
-            output = result.output
-            if isinstance(output, str):
-                return output, "application/xml"
-            if hasattr(output, "model_dump_json"):
-                return str(output.model_dump_json(indent=2, by_alias=True, exclude_none=True)), "application/json"
-            return _json.dumps(output, indent=2, default=str), "application/json"
+            return serialize_ddi_lifecycle_output(result.output, version, format)
         except HTTPException:
             raise
         except ValueError as err:

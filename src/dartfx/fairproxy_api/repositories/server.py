@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import Any
 
 from fairproxy_api.models import Platform, ServerInfo
 
@@ -18,3 +19,7 @@ class ServerRepository(ABC):
     def get_by_id(self, server_id: str) -> ServerInfo | None:
         """Fetch a specific ServerInfo via its ID."""
         pass
+
+    def get_health_polling_config(self) -> dict[str, Any]:
+        """Return optional global/platform health polling configuration from the repository."""
+        return {}

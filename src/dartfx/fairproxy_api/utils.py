@@ -1,9 +1,43 @@
+import json
 import re
+from typing import Any
 
 import uritools
 from fastapi import HTTPException, Request
 
 from .models import Platform, ResourceInfo
+
+
+def serialize_ddi_lifecycle_output(output: Any, version: str, fmt: str | None = None) -> tuple[str, str]:
+    """Serialize a DDI-Lifecycle model or XML string to ``json`` or ``xml``."""
+    norm_fmt = (fmt or ("xml" if version.strip().startswith("3") else "json")).strip().lower()
+    if norm_fmt not in {"json", "xml"}:
+        raise HTTPException(status_code=406, detail="DDI-Lifecycle format must be 'json' or 'xml'.")
+    if version.strip().startswith("3") and norm_fmt == "json":
+        raise HTTPException(status_code=406, detail="DDI-Lifecycle 3.3 only supports 'xml' format.")
+
+    if isinstance(output, str):
+        return output, "application/xml"
+
+    if norm_fmt == "xml":
+        if hasattr(output, "to_xml"):
+            xml_str = str(output.to_xml())
+            try:
+                from lxml import etree  # type: ignore[import-untyped]
+
+                parser = etree.XMLParser(remove_blank_text=True)
+                root = etree.fromstring(xml_str.encode("utf-8"), parser=parser)
+                etree.indent(root, space="  ")
+                return str(etree.tostring(root, encoding="unicode")), "application/xml"
+            except Exception:
+                return xml_str, "application/xml"
+        raise HTTPException(status_code=500, detail="DDI-Lifecycle output does not support XML serialization.")
+
+    if hasattr(output, "_cogs_type") and hasattr(output, "to_json"):
+        return str(output.to_json(indent=2)), "application/json"
+    if hasattr(output, "model_dump_json"):
+        return str(output.model_dump_json(indent=2, by_alias=True, exclude_none=True)), "application/json"
+    return json.dumps(output, indent=2, default=str), "application/json"
 
 
 def get_rdf_format(request: Request) -> tuple[str, str]:

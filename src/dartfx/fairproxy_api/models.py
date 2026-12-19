@@ -1,7 +1,16 @@
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
+
+
+class ServerHealthPolicy(BaseModel):
+    """Per-server health polling policy overrides."""
+
+    enabled: bool | None = Field(default=None)
+    interval_minutes: int | None = Field(default=None, ge=1)
+    level: Literal["liveness", "health", "status"] | None = Field(default=None)
+    strategy: Literal["spread", "stalest_first", "adaptive_backoff"] | None = Field(default=None)
 
 
 class PlatformInfo(BaseModel):
@@ -37,6 +46,7 @@ class ServerInfo(BaseModel):
     spatial: list[str] = Field(default_factory=list)
     version: str | None = Field(default=None)
     postman: dict[str, Any] | None = Field(default=None)
+    health: ServerHealthPolicy | None = Field(default=None)
 
     @model_validator(mode="before")
     @classmethod

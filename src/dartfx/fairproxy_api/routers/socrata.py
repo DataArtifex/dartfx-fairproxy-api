@@ -3,16 +3,20 @@ from typing import Annotated, Any, Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 
+from dartfx.dcat import serialize_dcat_graph
 from fairproxy_api.adapters.socrata import (
     SocrataAdapter,
     get_socrata_server_profile,
     search_socrata_catalog,
 )
 from fairproxy_api.dependencies import get_socrata_server
+from fairproxy_api.health import get_health_service, health_json_response, verify_admin_key
 from fairproxy_api.utils import get_rdf_format
 from fairproxy_api.validation import (
     ValidationFormat,
+    ValidationMinSeverity,
     ValidationMode,
     run_adapter_validation,
     run_multi_adapter_validation,
@@ -84,6 +88,43 @@ async def get_server_profile(host: str) -> Response:
     return Response(content=json.dumps(profile, default=str), media_type="application/json")
 
 
+@router.get("/{host}/healthz")
+async def get_host_healthz(host: str, request: Request, refresh: bool = False, force: bool = False) -> JSONResponse:
+    """Fast liveness check for a Socrata portal (200 when healthy/warn, 503 on fail)."""
+    if force:
+        verify_admin_key(request)
+    report = await get_health_service().check_server(
+        platform="socrata", host=host, server_id=host, level="liveness", refresh=refresh, force=force
+    )
+    return health_json_response(report, is_liveness=True)
+
+
+@router.get("/{host}/health")
+async def get_host_health(
+    host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
+) -> JSONResponse:
+    """Harmonized health report for a Socrata portal."""
+    if force:
+        verify_admin_key(request)
+    report = await get_health_service().check_server(
+        platform="socrata", host=host, server_id=host, level="health", refresh=refresh, force=force
+    )
+    return health_json_response(report, strict_http=strict_http)
+
+
+@router.get("/{host}/status")
+async def get_host_status(
+    host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
+) -> JSONResponse:
+    """Detailed operational status report for a Socrata portal."""
+    if force:
+        verify_admin_key(request)
+    report = await get_health_service().check_server(
+        platform="socrata", host=host, server_id=host, level="status", refresh=refresh, force=force
+    )
+    return health_json_response(report, strict_http=strict_http)
+
+
 # --- Validation endpoints (declared before greedy dataset/path routes) ---
 
 
@@ -99,6 +140,7 @@ async def validate_ddi_cdif(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -116,6 +158,7 @@ async def validate_ddi_cdif(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -134,6 +177,7 @@ async def validate_ddi_codebook(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -151,6 +195,7 @@ async def validate_ddi_codebook(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -171,6 +216,7 @@ async def validate_ddi_lifecycle(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -187,6 +233,7 @@ async def validate_ddi_lifecycle(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -204,6 +251,7 @@ async def validate_cdif_discovery(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -220,6 +268,7 @@ async def validate_cdif_discovery(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -235,6 +284,7 @@ async def validate_cdif_data_description(
     include_profile: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -251,6 +301,7 @@ async def validate_cdif_data_description(
         include_variables=True,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -268,6 +319,7 @@ async def validate_cdif_profile(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -284,6 +336,7 @@ async def validate_cdif_profile(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -301,6 +354,7 @@ async def validate_cdif_unified(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -318,6 +372,7 @@ async def validate_cdif_unified(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -336,6 +391,7 @@ async def validate_croissant_endpoint(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -353,6 +409,7 @@ async def validate_croissant_endpoint(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -370,6 +427,7 @@ async def validate_dcat_endpoint(
     include_profile: bool = True,
     include_shacl: bool = True,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -386,6 +444,7 @@ async def validate_dcat_endpoint(
         include_variables=False,
         max_variables=None,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -403,6 +462,7 @@ async def validate_fairschema_endpoint(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -419,6 +479,7 @@ async def validate_fairschema_endpoint(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -437,6 +498,7 @@ async def validate_socrata_multi(
     include_variables: bool = True,
     max_variables: int | None = None,
     max_issues: int = 200,
+    level: ValidationMinSeverity = "warning",
     force: bool = False,
     mode: ValidationMode = "sync",
     fmt: Annotated[ValidationFormat | None, Query(alias="format")] = None,
@@ -453,6 +515,7 @@ async def validate_socrata_multi(
         include_variables=include_variables,
         max_variables=max_variables,
         max_issues=max_issues,
+        level=level,
         force=force,
         mode=mode,
         fmt=fmt,
@@ -615,7 +678,7 @@ async def get_dcat(
     graph = await adapter.get_dcat_graph(profile=profile)
     rdf_format, mimetype = get_rdf_format(request)
 
-    response_data = graph.serialize(format=rdf_format, indent=4)
+    response_data = serialize_dcat_graph(graph, rdf_format)
     return Response(content=response_data, media_type=mimetype)
 
 
@@ -632,7 +695,7 @@ async def get_ddi_cdif(
     graph = await adapter.get_ddi_cdif_graph(use_skos=use_skos, include_variables=include_variables)
     rdf_format, mimetype = get_rdf_format(request)
 
-    response_data = graph.serialize(format=rdf_format, indent=4)
+    response_data = serialize_dcat_graph(graph, rdf_format)
     return Response(content=response_data, media_type=mimetype)
 
 
@@ -674,14 +737,19 @@ async def get_ddi_lifecycle(
     ] = "instance",
     include_variables: bool = True,
     max_variables: int | None = None,
+    format: Annotated[
+        Literal["json", "xml"] | None,
+        Query(description="Serialization format: 'json' (default for 4.0) or 'xml' (4.0 COGS XML or 3.3 XML)."),
+    ] = None,
 ) -> Response:
-    """DDI-Lifecycle metadata for this dataset (4.0 JSON or 3.3 multi-namespace XML)."""
+    """DDI-Lifecycle metadata for this dataset (4.0 JSON/XML or 3.3 multi-namespace XML)."""
     adapter = get_socrata_adapter(host, dataset_id)
     content, media_type = await adapter.get_ddi_lifecycle(
         version=version,
         packaging=packaging,
         include_variables=include_variables,
         max_variables=max_variables,
+        format=format,
     )
     return Response(content=content, media_type=media_type)
 

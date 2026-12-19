@@ -363,9 +363,10 @@ class DataverseAdapter(DatasetProvider):
         codebook_version: str = "2.6",
         include_variables: bool = True,
         max_variables: int | None = None,
-        source: str = "xml",
+        source: str | None = None,
     ) -> str:
-        del category_count_threshold, codebook_version
+        del category_count_threshold
+        resolved_source = (source or "xml").strip().lower()
         self.last_allocation_stats = {}
         try:
             return cast(
@@ -374,7 +375,8 @@ class DataverseAdapter(DatasetProvider):
                     pretty=pretty,
                     include_variables=include_variables,
                     max_variables=max_variables,
-                    source=cast(Literal["xml", "json", "auto"], source),
+                    source=cast(Literal["xml", "json", "auto"], resolved_source),
+                    codebook_version=codebook_version,
                 ),
             )
         except HTTPException:
@@ -388,10 +390,12 @@ class DataverseAdapter(DatasetProvider):
         packaging: str = "instance",
         include_variables: bool = True,
         max_variables: int | None = None,
+        format: str | None = None,
     ) -> tuple[str, str]:
         self.last_allocation_stats = {}
         try:
             from fairproxy_api.routers.crosswalk import get_crosswalk_engine
+            from fairproxy_api.utils import serialize_ddi_lifecycle_output
 
             self.dataset._ensure_exists()
             engine = get_crosswalk_engine()
@@ -416,11 +420,7 @@ class DataverseAdapter(DatasetProvider):
                 ir = DataverseCrosswalkReader().read(self.dataset, include_variables=include_variables)
                 output = engine.write(ir, f"ddi-l@{version}", **convert_kwargs)
 
-            if isinstance(output, str):
-                return output, "application/xml"
-            if hasattr(output, "model_dump_json"):
-                return str(output.model_dump_json(indent=2, by_alias=True, exclude_none=True)), "application/json"
-            return json.dumps(output, indent=2, default=str), "application/json"
+            return serialize_ddi_lifecycle_output(output, version, format)
         except HTTPException:
             raise
         except Exception as err:

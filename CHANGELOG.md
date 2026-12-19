@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-19
+
+### Added
+- **Harmonized Server Health & Status API (`src/dartfx/fairproxy_api/health.py`)**:
+  - Added API-level `GET /health` and fleet endpoints `GET /servers/health`, `GET /servers/status`, `GET /servers/health/poller`, `POST /servers/health/poll` (`202` async, `?wait=true` for `200`, `409 Conflict` when already running), `POST /servers/health/poll/cancel`, `GET /servers/health/poll/{run_id}`, and `POST /servers/health/poll/{run_id}/cancel`.
+  - Added per-server `/healthz`, `/health`, `/status` (with `force`), and `/status/history` routes under `/servers/...` and `/{host}/...` across `/socrata`, `/nada`, and `/dataverse` routers.
+  - Added SQLite WAL-mode `HealthStatusStore` (`server_health_latest` with `next_check_at`, `server_health_history`, `health_poller_lease`, `health_poll_runs`) and `HealthMonitorService` with single-flight coalescing, bounded concurrency, `auto`/`cached`/`live` modes, strict 2-letter ISO `country_code` filtering vs >2-char spatial substring matching, sorting, paging, `spread`/`stalest_first`/`adaptive_backoff` polling strategies, hierarchical global → platform → per-server policies (60m default), and error-category-aware `next_check_at` backoff delays.
+  - Added backend `FAIRPROXY_ADMIN_API_KEY` protection for forced repolls (not exposed in the web UI).
+  - Added `fairproxy-poll-health` CLI script and `.env.example` documenting all environment variables and defaults (moved `python-dotenv>=1.0.0` to runtime dependencies and called `load_dotenv()` on startup).
+- **Monitoring Dashboard (`GET /monitor`, `templates/monitor.html`)**:
+  - Added standalone dark/light server monitoring dashboard with auto-updating single-row filters, combined Platforms/Issues rollup pills, clickable KPIs, compact table layout with `Ctry` column, refresh icon probe button, pulsing `Polling…` / `Queued` badges, external home-page `↗` links, sortable columns, poll progress bar with Cancel Poll button, and Inspector Drawer with `Next Check`, `Country`, sub-checks, `extended` metadata, and 24h SVG sparkline.
+- **Developer Portal & Full Registry Expansion**:
+  - Added `Server Health & Status` Playground tab, `Monitor` nav link, and updated API Endpoint Directory in `templates/index.html`.
+  - Updated `YamlServerRepository` to merge `fetch_dataverse_installations()` and load `fetch_ckan_installations()` (948 total servers: 666 CKAN, 154 Dataverse, 64 Socrata, 64 NADA).
+  - Added `ServerHealthPolicy` and `ServerInfo.health` models, `get_health_polling_config()`, `tests/test_health_endpoints.py`, and updated `IMPLEMENTATION.md`.
+
+### Changed
+- Updated metadata adapters (`adapters/base.py`, `dataverse.py`, `nada.py`, `socrata.py`), routers (`crosswalk.py`, `datasets.py`), `utils.py`, `validation.py`, and corresponding tests (`tests/test_api.py`, `tests/test_validation_endpoints.py`).
+
 ## [0.7.1] - 2026-12-16
 
 ### Added

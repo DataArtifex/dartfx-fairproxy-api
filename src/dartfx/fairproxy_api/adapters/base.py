@@ -80,7 +80,7 @@ class DatasetProvider(ABC):
         codebook_version: str = "2.6",
         include_variables: bool = True,
         max_variables: int | None = None,
-        source: str = "xml",
+        source: str | None = None,
     ) -> str:
         """Return the DDI Codebook metadata as raw XML."""
         pass
@@ -99,8 +99,9 @@ class DatasetProvider(ABC):
         packaging: str = "instance",
         include_variables: bool = True,
         max_variables: int | None = None,
+        format: str | None = None,
     ) -> tuple[str, str]:
-        """Return DDI-Lifecycle metadata (4.0 JSON or 3.3 multi-namespace XML) and its media type."""
+        """Return DDI-Lifecycle metadata (4.0 JSON/XML or 3.3 multi-namespace XML) and its media type."""
         pass
 
     @abstractmethod

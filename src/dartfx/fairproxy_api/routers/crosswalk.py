@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse
 from dartfx.crosswalk import CrosswalkEngine, SpecRef
 from fairproxy_api.validation import (
     ValidationFormat,
+    ValidationMinSeverity,
     ValidationMode,
     build_validation_headers,
     run_payload_validation,
@@ -51,6 +52,9 @@ def _serialize_crosswalk_output(output: Any, target_spec: str, rdf_format: str =
             "nt": "application/n-triples",
         }
         return serialized, media_map.get(rdf_format, "text/turtle")
+
+    if hasattr(output, "_cogs_type") and hasattr(output, "to_json"):
+        return str(output.to_json(indent=2)), "application/json"
 
     if hasattr(output, "model_dump_json"):
         return str(output.model_dump_json(indent=2, by_alias=True, exclude_none=True)), "application/json"
@@ -208,6 +212,10 @@ async def validate_metadata_payload(
     include_profile: Annotated[bool, Query(description="Run Level 2 profile & quality checks.")] = True,
     include_shacl: Annotated[bool, Query(description="Run SHACL checks where supported.")] = True,
     max_issues: Annotated[int, Query(ge=1, le=1000, description="Maximum issues returned.")] = 200,
+    level: Annotated[
+        ValidationMinSeverity,
+        Query(description="Minimum issue severity included in report: 'error', 'warning' (default), or 'info'."),
+    ] = "warning",
     mode: Annotated[
         ValidationMode,
         Query(description="Execution mode: 'sync' (default), 'async' (202 job), or 'auto'."),
@@ -228,6 +236,7 @@ async def validate_metadata_payload(
         include_profile=include_profile,
         include_shacl=include_shacl,
         max_issues=max_issues,
+        level=level,
         mode=mode,
         fmt=fmt,
     )

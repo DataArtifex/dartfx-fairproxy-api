@@ -57,27 +57,82 @@ def _load_nada_known_servers() -> dict[str, dict[str, Any]]:
 
 
 def _load_dataverse_known_servers() -> dict[str, dict[str, Any]]:
-    """Load known Dataverse portals bundled in dartfx-dataverse, if installed."""
+    """Load known Dataverse portals from bundled snapshot and full IQSS registry."""
+    out: dict[str, dict[str, Any]] = {}
     try:
         module = import_module("dartfx.dataverse")
         known = module.get_known_servers()
         if isinstance(known, dict):
-            out: dict[str, dict[str, Any]] = {}
             for host, inst in known.items():
+                key = (inst.clean_hostname or host).strip()
+                if not key:
+                    continue
                 spatial: list[str] = [inst.country] if inst.country else []
-                out[host] = {
+                out[key] = {
                     "platform": "dataverse",
-                    "name": inst.name or host,
+                    "name": inst.name or key,
                     "description": inst.description,
-                    "host": inst.clean_hostname or host,
-                    "home": inst.about_url or inst.url or f"https://{host}",
+                    "host": key,
+                    "home": inst.about_url or inst.url or f"https://{key}",
                     "country_code": inst.country_code,
                     "spatial": spatial,
                 }
-            return out
+        fetch_fn = getattr(module, "fetch_dataverse_installations", None)
+        if callable(fetch_fn):
+            try:
+                installations = fetch_fn(timeout=5.0)
+                if isinstance(installations, list):
+                    for inst in installations:
+                        key = (getattr(inst, "clean_hostname", None) or getattr(inst, "hostname", None) or "").strip()
+                        if not key or key in out:
+                            continue
+                        country = getattr(inst, "country", None)
+                        spatial = [country] if country else []
+                        out[key] = {
+                            "platform": "dataverse",
+                            "name": getattr(inst, "name", None) or key,
+                            "description": getattr(inst, "description", None),
+                            "host": key,
+                            "home": getattr(inst, "about_url", None) or getattr(inst, "url", None) or f"https://{key}",
+                            "country_code": getattr(inst, "country_code", None),
+                            "spatial": spatial,
+                        }
+            except Exception:
+                pass
     except Exception:
         pass
-    return {}
+    return out
+
+
+def _load_ckan_known_servers() -> dict[str, dict[str, Any]]:
+    """Load known CKAN portals from dartfx-ckan if installed."""
+    out: dict[str, dict[str, Any]] = {}
+    try:
+        module = import_module("dartfx.ckan.ckan")
+        fetch_fn = getattr(module, "fetch_ckan_installations", None)
+        if not callable(fetch_fn):
+            return out
+        installations = fetch_fn()
+        if isinstance(installations, list):
+            for inst in installations:
+                key = (getattr(inst, "clean_hostname", None) or getattr(inst, "hostname", None) or "").strip()
+                if not key or key in out:
+                    continue
+                country = getattr(inst, "country", None)
+                spatial = [country] if country else []
+                out[key] = {
+                    "platform": "ckan",
+                    "name": getattr(inst, "name", None) or key,
+                    "description": getattr(inst, "description", None),
+                    "host": key,
+                    "home": getattr(inst, "url", None) or f"https://{key}",
+                    "country_code": getattr(inst, "country_code", None),
+                    "spatial": spatial,
+                    "version": getattr(inst, "version", None),
+                }
+    except Exception:
+        pass
+    return out
 
 
 class YamlServerRepository(ServerRepository):
@@ -113,6 +168,7 @@ class YamlServerRepository(ServerRepository):
             self.file_path = file_path
 
         self._cache: list[ServerInfo] = []
+        self._health_polling_config: dict[str, Any] = {}
         self._loaded = False
 
     def _load_if_needed(self) -> None:
@@ -141,9 +197,15 @@ class YamlServerRepository(ServerRepository):
             for host, entry in _load_dataverse_known_servers().items():
                 if host not in merged:
                     merged[host] = entry
+            for host, entry in _load_ckan_known_servers().items():
+                if host not in merged:
+                    merged[host] = entry
 
         with open(self.file_path) as file:
             data = yaml.safe_load(file) or {}
+
+        raw_hp = data.get("health_polling")
+        self._health_polling_config = dict(raw_hp) if isinstance(raw_hp, dict) else {}
 
         servers_data = data.get("servers", {}) or {}
         for key, value in servers_data.items():
@@ -170,3 +232,7 @@ class YamlServerRepository(ServerRepository):
             if server.id == server_id:
                 return server
         return None
+
+    def get_health_polling_config(self) -> dict[str, Any]:
+        self._load_if_needed()
+        return dict(self._health_polling_config)

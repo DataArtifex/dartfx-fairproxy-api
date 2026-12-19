@@ -1,16 +1,35 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
 from fairproxy_api.__about__ import __version__
 from fairproxy_api.cache import setup_cache
-from fairproxy_api.landing import get_landing_page
+from fairproxy_api.health import get_health_service
+from fairproxy_api.landing import get_landing_page, get_monitor_page
 from fairproxy_api.routers import get_router
+
+# Load local .env file if present (existing environment variables take precedence)
+load_dotenv()
 
 # Initialize cache configuration
 setup_cache()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Start and stop the optional background server health poller."""
+    health_service = get_health_service()
+    health_service.start_background_poller()
+    try:
+        yield
+    finally:
+        await health_service.stop_background_poller()
+
 
 app = FastAPI(
     title="FAIRification API",
@@ -20,6 +39,7 @@ app = FastAPI(
         "datastores (Socrata, IHSN NADA, Dataverse)."
     ),
     version=__version__,
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -39,6 +59,12 @@ async def root() -> HTMLResponse:
     return HTMLResponse(content=get_landing_page())
 
 
+@app.get("/monitor", response_class=HTMLResponse)
+async def monitor() -> HTMLResponse:
+    """Server health & connectivity monitoring dashboard."""
+    return HTMLResponse(content=get_monitor_page())
+
+
 @app.get("/status")
 async def status() -> dict[str, str]:
     """Health status API."""
@@ -55,6 +81,12 @@ async def status() -> dict[str, str]:
         "version": __version__,
         "releaseId": release_id,
     }
+
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    """Proxy health endpoint."""
+    return await status()
 
 
 @app.get("/healthz")

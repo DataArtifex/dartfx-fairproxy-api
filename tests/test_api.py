@@ -43,9 +43,18 @@ def test_landing_page_playground_html_viewer() -> None:
     assert "renderSuccessHtml" in html
     assert "renderErrorHtml" in html
     assert "renderValidationCard" in html
+    assert "renderCatalogSearchCard" in html
+    assert "renderDcatCard" in html
     assert "renderMetadataCard" in html
     assert "renderFairConceptsCard" in html
+    assert "renderFairSchemaCard" in html
     assert "renderDdiCodebookCard" in html
+    assert "renderDdiLifecycleJsonCard" in html
+    assert "renderDdiLifecycleXmlCard" in html
+    assert "syncCodebookVersionState" in html
+    assert "syncCroissantVersionState" in html
+    assert "json (synthesized, default)" in html
+    assert "raw from backend" in html
     assert 'data-try-format="fairschema"' in html
     assert 'data-try-format="ddi/lifecycle"' in html
     assert 'data-try-format="validate"' in html
@@ -61,6 +70,18 @@ def test_landing_page_playground_html_viewer() -> None:
     assert 'data-try-platform="socrata"' in html
     assert "open-source-btn" in html
     assert "buildBackendLandingUrl" in html
+    assert 'id="link-status"' not in html
+    assert "ALPHA" in html
+    assert "dataverse:{host}:{pid}" in html
+    assert "nada:{host}:{idno}" in html
+    assert "socrata:{host}:{id}" in html
+    assert "opt-validate-level" in html
+    assert "opt-ddil-format" in html
+    assert "syncDdilFormatState" in html
+    assert (
+        '<select id="opt-validate-format">\n                            <option value="markdown">markdown</option>'
+        in html
+    )
 
 
 def test_socrata_dcat() -> None:
@@ -159,3 +180,108 @@ servers:
         mock_exists.side_effect = lambda p: p == "/etc/fairproxy/servers.yaml"
         repo = YamlServerRepository()
         assert repo.file_path == "/etc/fairproxy/servers.yaml"
+
+
+def test_serialize_dcat_graph_natural_order() -> None:
+    import json
+
+    from rdflib import DCAT, DCTERMS, FOAF, RDF, Graph, Literal, URIRef
+
+    from dartfx.dcat import serialize_dcat_graph
+
+    g = Graph()
+    g.bind("dcat", DCAT)
+    g.bind("dct", DCTERMS)
+    g.bind("foaf", FOAF)
+
+    agent = URIRef("https://example.org/org")
+    dist = URIRef("https://example.org/dist.csv")
+    svc = URIRef("https://example.org/api")
+    ds = URIRef("https://example.org/dataset/1")
+    cat = URIRef("https://example.org/catalog")
+
+    # Insert in reverse/scrambled order
+    g.add((agent, RDF.type, FOAF.Agent))
+    g.add((agent, FOAF.name, Literal("Example Org")))
+    g.add((dist, RDF.type, DCAT.Distribution))
+    g.add((dist, DCAT.downloadURL, URIRef("https://example.org/data.csv")))
+    g.add((svc, RDF.type, DCAT.DataService))
+    g.add((svc, DCAT.endpointURL, URIRef("https://example.org/api")))
+    g.add((ds, RDF.type, DCAT.Dataset))
+    g.add((ds, DCTERMS.title, Literal("Test Dataset")))
+    g.add((cat, RDF.type, DCAT.Catalog))
+    g.add((cat, DCTERMS.title, Literal("Test Catalog")))
+
+    nodes = json.loads(serialize_dcat_graph(g, "json-ld"))
+    assert isinstance(nodes, list)
+    ordered_types = [t for node in nodes for t in node.get("@type", [])]
+    assert ordered_types == [
+        str(DCAT.Catalog),
+        str(DCAT.Dataset),
+        str(DCAT.DataService),
+        str(DCAT.Distribution),
+        str(FOAF.Agent),
+    ]
+
+    expected_subjects = [
+        "https://example.org/catalog",
+        "https://example.org/dataset/1",
+        "https://example.org/api",
+        "https://example.org/dist.csv",
+        "https://example.org/org",
+    ]
+
+    for fmt in ("turtle", "n3", "trig"):
+        text = serialize_dcat_graph(g, fmt)
+        positions = [text.index(f"<{uri}> a ") for uri in expected_subjects]
+        assert positions == sorted(positions), f"{fmt} not in DCAT order: {positions}"
+
+    xml_text = serialize_dcat_graph(g, "xml")
+    xml_positions = [xml_text.index(f'rdf:about="{uri}"') for uri in expected_subjects]
+    assert xml_positions == sorted(xml_positions)
+
+    pretty_xml_text = serialize_dcat_graph(g, "pretty-xml")
+    pretty_positions = [pretty_xml_text.index(f'rdf:about="{uri}"') for uri in expected_subjects]
+    assert pretty_positions == sorted(pretty_positions)
+
+    nt_text = serialize_dcat_graph(g, "ntriples")
+    nt_positions = [nt_text.index(f"<{uri}> <") for uri in expected_subjects]
+    assert nt_positions == sorted(nt_positions)
+
+
+def test_serialize_ddi_lifecycle_output_json_and_xml() -> None:
+    import json
+
+    import pytest
+    from fairproxy_api.utils import serialize_ddi_lifecycle_output
+    from fastapi import HTTPException
+
+    from dartfx.ddi.ddicodebook.converters.ddil_converter import CodebookToLifecycleConverter
+    from dartfx.ddi.ddicodebook.model import loadxmlstring
+
+    cb_xml = (
+        '<codeBook version="2.5" ID="S1" xmlns="ddi:codebook:2_5">'
+        "<stdyDscr><citation><titlStmt><titl>Study 1</titl></titlStmt></citation></stdyDscr>"
+        "</codeBook>"
+    )
+    inst = CodebookToLifecycleConverter(
+        codebook=loadxmlstring(cb_xml),
+        agency="org.example",
+        version="1.0.0",
+    ).to_ddi4_instance(packaging="instance")
+
+    json_body, json_ct = serialize_ddi_lifecycle_output(inst, "4.0", None)
+    assert json_ct == "application/json"
+    parsed = json.loads(json_body)
+    assert parsed["$type"] == "DDIInstance"
+    assert "StudyUnitReference" in parsed
+
+    xml_body, xml_ct = serialize_ddi_lifecycle_output(inst, "4.0", "xml")
+    assert xml_ct == "application/xml"
+    assert "<DDIInstance" in xml_body
+    assert "https://ddialliance.org/ddi" in xml_body
+    assert "<StudyUnitReference" in xml_body
+
+    with pytest.raises(HTTPException) as exc_info:
+        serialize_ddi_lifecycle_output("<DDIInstance/>", "3.3", "json")
+    assert exc_info.value.status_code == 406

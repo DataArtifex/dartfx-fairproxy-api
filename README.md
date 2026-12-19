@@ -18,7 +18,8 @@
 
 `fairproxy-api` is a FastAPI service that exposes FAIR-oriented metadata and native
 payloads for heterogeneous data platforms behind a single API surface, including an
-interactive Developer Portal & Playground at `/` with a lightweight HTML response viewer.
+interactive Developer Portal & Playground at `/` with a lightweight HTML response viewer
+and a Server Monitoring Dashboard at `/monitor` (`/servers/health`, `/servers/status`).
 
 ## Supported Platforms
 
@@ -111,7 +112,7 @@ Versions are managed dynamically in `src/dartfx/fairproxy_api/__about__.py`.
 
 ### Secret Management
 
-For local development, create a `.env` file in the root directory. This file is git-ignored and can be used to store local API keys or configuration. These are automatically loaded by the test suite.
+For local development, copy `.env.example` to `.env` in the root directory. This file is git-ignored and can be used to store local API keys or configuration (including `FAIRPROXY_ADMIN_API_KEY` for forced health repolls). These are automatically loaded on API startup and by the test suite.
 
 ### Run API Locally
 

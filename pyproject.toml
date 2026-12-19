@@ -32,6 +32,7 @@ dependencies = [
   "httpx>=0.28.1",
   "lxml>=6.0.2",
   "pydantic>=2.12.5",
+  "python-dotenv>=1.0.0",
   "pyyaml>=6.0.3",
   "rdflib>=7.1.0",
   "requests-cache>=1.3.1",
@@ -41,6 +42,9 @@ dependencies = [
   "uvicorn>=0.41.0",
   "gunicorn>=23.0.0",
 ]
+
+[project.scripts]
+fairproxy-poll-health = "fairproxy_api.health:main_poll"
 
 [project.urls]
 Documentation = "https://github.com/DataArtifex/dartfx-fairproxy-api#readme"
