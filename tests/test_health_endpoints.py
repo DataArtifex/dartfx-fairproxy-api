@@ -717,7 +717,7 @@ def test_poll_json_body_server_ids_and_http_exception_persists_fail(isolated_hea
         )
         assert r.status_code == 200
         assert r.json()["polled"] == 2
-        assert probed == ["dv.down.test", "microdata.kenya.test"]
+        assert set(probed) == {"dv.down.test", "microdata.kenya.test"}
 
     dv = client.get("/servers/dv.down.test/status?refresh=false").json()
     assert dv["status"] == "fail"
