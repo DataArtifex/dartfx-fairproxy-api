@@ -339,7 +339,9 @@ def test_include_variables_max_variables_and_ddil_packaging_across_endpoints() -
     nada_server = _build_mock_nada_server()
     get_nada_server.cache_clear()
     with patch("fairproxy_api.adapters.nada.create_nada_server", return_value=nada_server):
-        res_n_cb = client.get("/nada/microdata.worldbank.org/AFG_2021_WBCS_v01_M/ddi/codebook?include_variables=false")
+        res_n_cb = client.get(
+            "/nada/microdata.worldbank.org/AFG_2021_WBCS_v01_M/ddi/codebook?source=xml&include_variables=false"
+        )
         assert res_n_cb.status_code == 200
         assert "dataDscr" not in res_n_cb.text
 

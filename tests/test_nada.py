@@ -220,10 +220,14 @@ def test_unified_and_native_nada_endpoints() -> None:
         assert r_cr_nat.status_code == 200
         assert r_cr_nat.json()["name"] == "Native NADA Croissant"
 
-        # DDI Codebook
-        r_ddi = client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/ddi/codebook")
+        # DDI Codebook (mock study is XML-only, so test source=xml and source=auto)
+        r_ddi = client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/ddi/codebook?source=xml")
         assert r_ddi.status_code == 200
         assert "<codeBook" in r_ddi.text
+
+        r_ddi_auto = client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/ddi/codebook?source=auto")
+        assert r_ddi_auto.status_code == 200
+        assert "<codeBook" in r_ddi_auto.text
 
         # DDI-CDI water-filling + strict_limit=true -> 413
         r_cdi = client.get("/datasets/nada:microdata.worldbank.org:AFG_2021_WBCS_v01_M/ddi/cdif?max_variables=5")
@@ -374,8 +378,13 @@ def test_nada_json_source_of_truth_and_ddi_json_endpoint() -> None:
         assert r_native_no_vars.status_code == 200
         assert "variables" not in r_native_no_vars.json()
 
-        # Default /ddi/codebook uses upstream XML (422 when absent); ?source=json and ?source=auto synthesize
-        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook").status_code == 422
+        # Default /ddi/codebook synthesizes DDI 2.6 from NADA JSON; ?source=xml returns 422 when XML is absent
+        r_default = client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook")
+        assert r_default.status_code == 200
+        assert "<codeBook" in r_default.text
+        assert 'version="2.6"' in r_default.text
+        assert "JSON Source Survey 2026" in r_default.text
+        assert client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook?source=xml").status_code == 422
         r_syn = client.get("/nada/microdata.worldbank.org/KEN_2026_JSON_v01/ddi/codebook?source=json")
         assert r_syn.status_code == 200
         assert "<codeBook" in r_syn.text

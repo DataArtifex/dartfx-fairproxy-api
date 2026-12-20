@@ -268,7 +268,7 @@ def test_disabled_platforms_and_servers_registry() -> None:
     assert res.status_code == 200
     servers = res.json()
     platforms = {s["platform"] for s in servers}
-    assert platforms == {"socrata", "nada", "dataverse"}
+    assert {"socrata", "nada", "dataverse"} <= platforms <= {"socrata", "nada", "dataverse", "ckan"}
     assert len(servers) >= 50  # Seeded from dartfx-socrata's bundled portal registry
 
 

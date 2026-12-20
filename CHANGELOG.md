@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.2] - 2026-12-19
+
+### Fixed
+- **NADA XML Fallback in DDI-Lifecycle & FAIRSchema**: Passed `source="xml"` in `NadaAdapter.get_ddi_lifecycle()` and `NadaAdapter.get_fairschema()` when `ddi_json` is unavailable, so XML-only NADA studies no longer fail with HTTP `422` after the default `source="json"` switch.
+- **NADA Codebook Test Alignment**: Updated `tests/test_nada.py` and `tests/test_crosswalk_router.py` to match the `source="json"` default on `/ddi/codebook` (explicit `?source=xml` for XML-only mocks, `?source=auto` coverage, and `200` with DDI `2.6` on JSON-only studies).
+
 ## [0.8.1] - 2026-12-19
 
 ### Added

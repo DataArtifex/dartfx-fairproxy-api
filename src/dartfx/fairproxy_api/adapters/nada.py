@@ -462,7 +462,7 @@ class NadaAdapter(DatasetProvider):
                     ir = NadaCrosswalkReader().read(self.study)
                     output = engine.write(ir, f"ddi-l@{version}", **convert_kwargs)
             else:
-                xml_content = self.study.get_ddi_codebook()
+                xml_content = self.study.get_ddi_codebook(source="xml")
                 result = engine.convert(
                     xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}", **convert_kwargs
                 )
@@ -505,7 +505,7 @@ class NadaAdapter(DatasetProvider):
                 ir = NadaCrosswalkReader().read(self.study)
                 return cast(dict[str, Any], engine.write(ir, "fairschema", **kwargs))
 
-            xml_content = self.study.get_ddi_codebook()
+            xml_content = self.study.get_ddi_codebook(source="xml")
             result = engine.convert(xml_content, source_spec="ddi-c", target_spec="fairschema", **kwargs)
             return cast(dict[str, Any], result.output)
         except HTTPException:
