@@ -16,7 +16,7 @@ from fairproxy_api.adapters.nada import (
     search_nada_catalog,
 )
 from fairproxy_api.dependencies import get_nada_server
-from fairproxy_api.health import get_health_service, health_json_response, verify_admin_key
+from fairproxy_api.health import authorize_host_probe, get_health_service, health_json_response
 from fairproxy_api.utils import get_rdf_format
 from fairproxy_api.validation import (
     ValidationFormat,
@@ -108,10 +108,15 @@ async def get_catalog_dcat(
 @router.get("/{host}/healthz")
 async def get_host_healthz(host: str, request: Request, refresh: bool = False, force: bool = False) -> JSONResponse:
     """Fast liveness check for an IHSN NADA server (200 when healthy/warn, 503 on fail)."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
-        platform="nada", host=host, server_id=host, level="liveness", refresh=refresh, force=force
+        platform="nada",
+        host=host,
+        server_id=host,
+        level="liveness",
+        refresh=refresh,
+        force=force,
+        allow_live=allow_live,
     )
     return health_json_response(report, is_liveness=True)
 
@@ -121,10 +126,9 @@ async def get_host_health(
     host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
 ) -> JSONResponse:
     """Harmonized health report for an IHSN NADA server."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
-        platform="nada", host=host, server_id=host, level="health", refresh=refresh, force=force
+        platform="nada", host=host, server_id=host, level="health", refresh=refresh, force=force, allow_live=allow_live
     )
     return health_json_response(report, strict_http=strict_http)
 
@@ -134,10 +138,9 @@ async def get_host_status(
     host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
 ) -> JSONResponse:
     """Detailed operational status report for an IHSN NADA server."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
-        platform="nada", host=host, server_id=host, level="status", refresh=refresh, force=force
+        platform="nada", host=host, server_id=host, level="status", refresh=refresh, force=force, allow_live=allow_live
     )
     return health_json_response(report, strict_http=strict_http)
 

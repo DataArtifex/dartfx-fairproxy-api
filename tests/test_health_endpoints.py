@@ -99,7 +99,7 @@ def isolated_health(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     ]
     app.dependency_overrides[get_server_repository] = lambda: _FakeServerRepo(fake_servers)
     try:
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000)) as client:
             yield client, db_path
     finally:
         app.dependency_overrides.pop(get_server_repository, None)
@@ -217,7 +217,7 @@ def test_fleet_filtering_paging_and_modes(isolated_health) -> None:
 def test_poll_token_protection(isolated_health, monkeypatch: pytest.MonkeyPatch) -> None:
     client, _ = isolated_health
     monkeypatch.setenv("FAIRPROXY_HEALTH_POLL_TOKEN", "topsecret")
-    assert client.post("/servers/health/poll").status_code == 401
+    assert client.post("/servers/health/poll", headers={"Host": "public.example.org"}).status_code == 401
     with patch(
         "fairproxy_api.health._probe_platform_sync",
         side_effect=lambda platform, host, **kw: _make_report(platform, host, level=kw["level"]),
@@ -545,11 +545,12 @@ def test_error_aware_repoll_delays_and_admin_key(isolated_health, monkeypatch: p
         rep = client.get("/servers/data.chicago.test/status").json()
         assert rep["next_check_at"] is not None
 
-        # Admin key protects poll, cancel, and ?force=true
+        # Admin key protects poll, cancel, and ?force=true on non-localhost requests
+        pub_hdr = {"Host": "public.example.org"}
         monkeypatch.setenv("FAIRPROXY_ADMIN_API_KEY", "adm-secret")
-        assert client.post("/servers/health/poll?force=true&wait=true").status_code == 401
-        assert client.get("/servers/data.chicago.test/status?force=true").status_code == 401
-        assert client.post("/servers/health/poll/cancel").status_code == 401
+        assert client.post("/servers/health/poll?force=true&wait=true", headers=pub_hdr).status_code == 401
+        assert client.get("/servers/data.chicago.test/status?force=true", headers=pub_hdr).status_code == 401
+        assert client.post("/servers/health/poll/cancel", headers=pub_hdr).status_code == 401
 
         r_forced = client.post(
             "/servers/health/poll?force=true&wait=true",
@@ -563,3 +564,214 @@ def test_error_aware_repoll_delays_and_admin_key(isolated_health, monkeypatch: p
             headers={"X-Admin-Key": "adm-secret"},
         )
         assert r_single_forced.status_code == 200
+
+
+def test_poll_targets_explicit_server_ids_and_persists_errors(isolated_health) -> None:
+    client, _ = isolated_health
+    probed: list[str] = []
+
+    def _probe(platform: str, host: str, *, level: str, **_kwargs: object):
+        probed.append(host)
+        if host == "dv.down.test":
+            raise RuntimeError("boom unexpected error")
+        return _make_report(platform, host, status="pass", level=level)
+
+    with patch("fairproxy_api.health._probe_platform_sync", side_effect=_probe):
+        r = client.post("/servers/health/poll?server_ids=microdata.kenya.test,dv.down.test&wait=true")
+        assert r.status_code == 200
+        body = r.json()
+        assert body["polled"] == 2
+        assert probed == ["microdata.kenya.test", "dv.down.test"]
+
+    # Unexpected exception must persist as fail instead of remaining unknown
+    dv = client.get("/servers/dv.down.test/status?refresh=false").json()
+    assert dv["status"] == "fail"
+    assert dv["error"] == "boom unexpected error"
+    # Untargeted server remains unknown
+    chi = client.get("/servers/status?mode=cached&q=chicago").json()
+    assert chi["servers"][0]["status"] == "unknown"
+
+
+def test_read_only_public_mode_and_localhost_waiver(isolated_health, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from fairproxy_api.health import is_localhost_admin_allowed
+
+    client, _ = isolated_health
+    monkeypatch.delenv("FAIRPROXY_ADMIN_API_KEY", raising=False)
+    monkeypatch.delenv("FAIRPROXY_HEALTH_POLL_TOKEN", raising=False)
+    monkeypatch.delenv("FAIRPROXY_ALLOW_LOCALHOST_ADMIN", raising=False)
+
+    # 1. Non-localhost with no admin key -> fail-closed 403
+    pub_hdr = {"Host": "public.example.org"}
+    assert client.get("/servers/health/poller", headers=pub_hdr).json()["admin_actions_allowed"] is False
+    assert client.post("/servers/health/poll", headers=pub_hdr).status_code == 403
+    assert client.post("/servers/health/poll/cancel", headers=pub_hdr).status_code == 403
+    assert client.get("/servers/status?mode=live", headers=pub_hdr).status_code == 403
+    assert client.get("/servers/data.chicago.test/status?refresh=true", headers=pub_hdr).status_code == 403
+
+    # 2. Non-localhost with FAIRPROXY_ADMIN_API_KEY -> 401 without key, 200 with key
+    monkeypatch.setenv("FAIRPROXY_ADMIN_API_KEY", "pub-secret")
+    assert client.post("/servers/health/poll?wait=true", headers=pub_hdr).status_code == 401
+    with patch(
+        "fairproxy_api.health._probe_platform_sync",
+        side_effect=lambda platform, host, *, level, **_kw: _make_report(platform, host, status="pass", level=level),
+    ):
+        assert (
+            client.post(
+                "/servers/health/poll?limit=1&wait=true", headers={**pub_hdr, "X-Admin-Key": "pub-secret"}
+            ).status_code
+            == 200
+        )
+        assert (
+            client.get("/servers/health/poller", headers={**pub_hdr, "X-Admin-Key": "pub-secret"}).json()[
+                "admin_actions_allowed"
+            ]
+            is True
+        )
+
+    # 3. Direct localhost without key -> allowed
+    monkeypatch.delenv("FAIRPROXY_ADMIN_API_KEY", raising=False)
+    local_hdr = {"Host": "localhost:8000"}
+    assert client.get("/servers/health/poller", headers=local_hdr).json()["admin_actions_allowed"] is True
+    with patch(
+        "fairproxy_api.health._probe_platform_sync",
+        side_effect=lambda platform, host, *, level, **_kw: _make_report(platform, host, status="pass", level=level),
+    ):
+        assert client.post("/servers/health/poll?limit=1&wait=true", headers=local_hdr).status_code == 200
+
+    # 4. Localhost WITH reverse-proxy header -> blocked
+    proxied_hdr = {"Host": "localhost:8000", "X-Forwarded-For": "203.0.113.5"}
+    assert client.get("/servers/health/poller", headers=proxied_hdr).json()["admin_actions_allowed"] is False
+    assert client.post("/servers/health/poll", headers=proxied_hdr).status_code == 403
+
+    # 5. Localhost with FAIRPROXY_ALLOW_LOCALHOST_ADMIN=false -> blocked
+    monkeypatch.setenv("FAIRPROXY_ALLOW_LOCALHOST_ADMIN", "false")
+    assert client.get("/servers/health/poller", headers=local_hdr).json()["admin_actions_allowed"] is False
+    assert client.post("/servers/health/poll", headers=local_hdr).status_code == 403
+
+    # Unit check for non-loopback client IP even with Host: localhost
+    monkeypatch.delenv("FAIRPROXY_ALLOW_LOCALHOST_ADMIN", raising=False)
+    fake_req = SimpleNamespace(client=SimpleNamespace(host="203.0.113.9"), headers={"host": "localhost:8000"})
+    assert is_localhost_admin_allowed(fake_req) is False  # type: ignore[arg-type]
+
+
+def test_recover_orphaned_poll_runs(isolated_health) -> None:
+    from fairproxy_api.health import get_health_service
+
+    client, _ = isolated_health
+    svc = get_health_service()
+
+    svc.store.create_poll_run(
+        run_id="orphan-1",
+        source="live",
+        level="status",
+        strategy="spread",
+        filters={},
+        total=21,
+        status="running",
+    )
+    assert svc.store.get_active_poll_run() is not None
+
+    # Recover clears stale active run
+    recovered = svc.store.recover_orphaned_runs()
+    assert recovered == 1
+    assert svc.store.get_active_poll_run() is None
+    assert svc.store.get_poll_run("orphan-1")["status"] == "failed"
+
+    # Calling cancel twice on an orphaned run (no live task) finalizes it as cancelled
+    svc.store.create_poll_run(
+        run_id="orphan-2",
+        source="live",
+        level="status",
+        strategy="spread",
+        filters={},
+        total=5,
+        status="running",
+    )
+    r1 = client.post("/servers/health/poll/cancel")
+    assert r1.status_code == 200
+    assert r1.json()["cancel_requested"] is True
+    r2 = client.post("/servers/health/poll/cancel")
+    assert r2.status_code == 200
+    assert r2.json()["status"] == "cancelled"
+    assert svc.store.get_active_poll_run() is None
+
+
+def test_poll_json_body_server_ids_and_http_exception_persists_fail(isolated_health) -> None:
+    from fastapi import HTTPException
+
+    client, _ = isolated_health
+    probed: list[str] = []
+
+    def _probe(platform: str, host: str, *, level: str, **_kwargs: object):
+        probed.append(host)
+        if host == "dv.down.test":
+            raise HTTPException(status_code=501, detail="Not available")
+        return _make_report(platform, host, status="pass", level=level)
+
+    with patch("fairproxy_api.health._probe_platform_sync", side_effect=_probe):
+        r = client.post(
+            "/servers/health/poll?wait=true",
+            json={"server_ids": ["dv.down.test", "microdata.kenya.test"]},
+        )
+        assert r.status_code == 200
+        assert r.json()["polled"] == 2
+        assert probed == ["dv.down.test", "microdata.kenya.test"]
+
+    dv = client.get("/servers/dv.down.test/status?refresh=false").json()
+    assert dv["status"] == "fail"
+    assert "501" in dv["error"]
+    assert "Not available" in dv["error"]
+
+
+def test_public_auto_mode_ssrf_guard_and_atomic_poll_lock(isolated_health, monkeypatch: pytest.MonkeyPatch) -> None:
+    from fairproxy_api.health import get_health_service
+
+    client, _ = isolated_health
+    monkeypatch.delenv("FAIRPROXY_ADMIN_API_KEY", raising=False)
+    monkeypatch.delenv("FAIRPROXY_HEALTH_POLL_TOKEN", raising=False)
+    pub_hdr = {"Host": "public.example.org"}
+
+    # 1. Public default mode=auto and per-server GET never trigger outbound probing
+    with patch("fairproxy_api.health._probe_platform_sync") as mock_probe:
+        r_fleet = client.get("/servers/status", headers=pub_hdr)
+        assert r_fleet.status_code == 200
+        assert r_fleet.json()["servers"][0]["status"] == "unknown"
+        r_one = client.get("/servers/data.chicago.test/status", headers=pub_hdr)
+        assert r_one.status_code == 200
+        assert r_one.json()["status"] == "unknown"
+        mock_probe.assert_not_called()
+
+    # 2. Public unregistered host returns 403 (SSRF guard)
+    assert client.get("/socrata/169.254.169.254/status", headers=pub_hdr).status_code == 403
+
+    # 3. Atomic create_poll_run_if_idle rejects a second concurrent run
+    svc = get_health_service()
+    created, conflict = svc.store.create_poll_run_if_idle(
+        run_id="atomic-1",
+        source="live",
+        level="status",
+        strategy="spread",
+        filters={},
+        total=3,
+    )
+    assert created is not None
+    assert conflict is None
+
+    created2, conflict2 = svc.store.create_poll_run_if_idle(
+        run_id="atomic-2",
+        source="live",
+        level="status",
+        strategy="spread",
+        filters={},
+        total=3,
+    )
+    assert created2 is None
+    assert conflict2 is not None
+    assert conflict2["run_id"] == "atomic-1"
+
+    # Heartbeat-aware recovery preserves fresh runs and reaps stale ones
+    assert svc.store.recover_orphaned_runs(stale_after_seconds=60.0) == 0
+    assert svc.store.recover_orphaned_runs(stale_after_seconds=0.0) == 1
+    assert svc.store.get_active_poll_run() is None

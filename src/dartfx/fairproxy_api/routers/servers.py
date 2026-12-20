@@ -1,7 +1,8 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from dartfx.utils.health import (
     AvailabilityState,
@@ -19,8 +20,10 @@ from fairproxy_api.health import (
     SortOrder,
     _filter_servers,
     fleet_json_response,
+    get_allow_localhost_admin,
     get_health_service,
     health_json_response,
+    is_admin_authorized,
     sort_server_infos,
     verify_admin_key,
 )
@@ -28,6 +31,12 @@ from fairproxy_api.models import Platform, ServerInfo
 from fairproxy_api.repositories.server import ServerRepository
 
 router = APIRouter(prefix="/servers", tags=["Servers"])
+
+
+class HealthPollBody(BaseModel):
+    """Optional JSON body for POST /servers/health/poll."""
+
+    server_ids: list[str] | None = None
 
 
 def _verify_poll_token(request: Request) -> None:
@@ -81,6 +90,7 @@ def search_servers(
 
 @router.get("/health")
 async def get_servers_health(
+    request: Request,
     repository: Annotated[ServerRepository, Depends(get_server_repository)],
     platform: str | None = None,
     country: str | None = None,
@@ -97,6 +107,8 @@ async def get_servers_health(
     strict_http: bool = False,
 ) -> JSONResponse:
     """Retrieve harmonized health summary and per-server reports across registered backends."""
+    if mode == "live" or refresh:
+        verify_admin_key(request)
     summary = await get_health_service().get_fleet_health(
         repository,
         level="health",
@@ -112,12 +124,14 @@ async def get_servers_health(
         limit=limit,
         offset=offset,
         refresh=refresh,
+        allow_live=is_admin_authorized(request),
     )
     return fleet_json_response(summary, strict_http=strict_http)
 
 
 @router.get("/status")
 async def get_servers_status(
+    request: Request,
     repository: Annotated[ServerRepository, Depends(get_server_repository)],
     platform: str | None = None,
     country: str | None = None,
@@ -134,6 +148,8 @@ async def get_servers_status(
     strict_http: bool = False,
 ) -> JSONResponse:
     """Retrieve full operational status summary and per-server reports across registered backends."""
+    if mode == "live" or refresh:
+        verify_admin_key(request)
     summary = await get_health_service().get_fleet_health(
         repository,
         level="status",
@@ -149,25 +165,32 @@ async def get_servers_status(
         limit=limit,
         offset=offset,
         refresh=refresh,
+        allow_live=is_admin_authorized(request),
     )
     return fleet_json_response(summary, strict_http=strict_http)
 
 
 @router.get("/health/poller")
 def get_poller_status(
+    request: Request,
     repository: Annotated[ServerRepository, Depends(get_server_repository)],
 ) -> dict[str, Any]:
     """Return background health poller configuration, active run, recent runs, and coverage metrics."""
-    return get_health_service().get_poller_status(repository)
+    status = get_health_service().get_poller_status(repository)
+    status["admin_actions_allowed"] = is_admin_authorized(request)
+    status["allow_localhost_admin"] = get_allow_localhost_admin()
+    return status
 
 
 @router.post("/health/poll")
 async def trigger_health_poll(
     request: Request,
     repository: Annotated[ServerRepository, Depends(get_server_repository)],
+    body: Annotated[HealthPollBody | None, Body()] = None,
     platform: str | None = None,
     country: str | None = None,
     q: str | None = None,
+    server_ids: str | None = None,
     level: ProbeLevel = "status",
     strategy: PollStrategy | None = None,
     limit: Annotated[int | None, Query(ge=1, le=500)] = None,
@@ -178,12 +201,19 @@ async def trigger_health_poll(
 ) -> JSONResponse:
     """Start a health/status poll run (202 async by default, 200 when wait=true, 409 if already running)."""
     verify_admin_key(request)
+    raw_ids: list[str] = []
+    if server_ids:
+        raw_ids.extend(sid.strip() for sid in server_ids.split(",") if sid.strip())
+    if body and body.server_ids:
+        raw_ids.extend(sid.strip() for sid in body.server_ids if sid and sid.strip())
+    merged_ids = list(dict.fromkeys(raw_ids)) or None
     run = await get_health_service().start_poll_run(
         repository,
         level=level,
         platform=platform,
         country=country,
         q=q,
+        server_ids=merged_ids,
         limit=limit,
         stale_only=stale_only,
         respect_cooldown=respect_cooldown,
@@ -237,7 +267,7 @@ async def get_server_healthz(
     force: bool = False,
 ) -> JSONResponse:
     """Fast liveness check for a registered backend server (200 when healthy/warn, 503 on fail)."""
-    if force:
+    if refresh or force:
         verify_admin_key(request)
     server = repository.get_by_id(server_id)
     if not server:
@@ -246,9 +276,11 @@ async def get_server_healthz(
         platform=server.platform or "",
         host=server.host or server.id,
         server_id=server.id,
+        target_url=server.home,
         level="liveness",
         refresh=refresh,
         force=force,
+        allow_live=is_admin_authorized(request),
     )
     return health_json_response(report, is_liveness=True)
 
@@ -263,7 +295,7 @@ async def get_server_health(
     strict_http: bool = False,
 ) -> JSONResponse:
     """Harmonized health check report for a registered backend server."""
-    if force:
+    if refresh or force:
         verify_admin_key(request)
     server = repository.get_by_id(server_id)
     if not server:
@@ -272,9 +304,11 @@ async def get_server_health(
         platform=server.platform or "",
         host=server.host or server.id,
         server_id=server.id,
+        target_url=server.home,
         level="health",
         refresh=refresh,
         force=force,
+        allow_live=is_admin_authorized(request),
     )
     return health_json_response(report, strict_http=strict_http)
 
@@ -289,7 +323,7 @@ async def get_server_status(
     strict_http: bool = False,
 ) -> JSONResponse:
     """Detailed operational status report for a registered backend server."""
-    if force:
+    if refresh or force:
         verify_admin_key(request)
     server = repository.get_by_id(server_id)
     if not server:
@@ -298,9 +332,11 @@ async def get_server_status(
         platform=server.platform or "",
         host=server.host or server.id,
         server_id=server.id,
+        target_url=server.home,
         level="status",
         refresh=refresh,
         force=force,
+        allow_live=is_admin_authorized(request),
     )
     return health_json_response(report, strict_http=strict_http)
 

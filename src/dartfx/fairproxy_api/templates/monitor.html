@@ -327,10 +327,11 @@
         }
         .api-links a:hover { border-color: var(--accent); }
         .spark-wrap { width: 100%; height: 64px; }
+        body.read-only-mode .admin-only { display: none !important; }
     </style>
 </head>
 
-<body>
+<body class="read-only-mode">
     <nav class="topbar">
         <div class="topbar-inner">
             <div class="brand">
@@ -465,7 +466,7 @@
                 <select id="f-mode">
                     <option value="cached" selected>cached</option>
                     <option value="auto">auto</option>
-                    <option value="live">live</option>
+                    <option value="live" class="admin-only">live</option>
                 </select>
             </div>
             <div class="ctrl">
@@ -486,7 +487,7 @@
                     <option value="3600">60m</option>
                 </select>
             </div>
-            <div class="ctrl-actions">
+            <div class="ctrl-actions admin-only">
                 <button type="button" class="btn btn-primary" id="poll-btn">Poll Filtered</button>
             </div>
         </section>
@@ -496,7 +497,7 @@
         <div class="progress-bar" id="poll-progress-bar" role="status">
             <span class="mono" id="poll-progress-text">Poll running…</span>
             <div class="progress-track"><div class="progress-fill" id="poll-progress-fill" style="width:0%"></div></div>
-            <button type="button" class="btn btn-sm" id="cancel-poll-btn">Cancel Poll</button>
+            <button type="button" class="btn btn-sm admin-only" id="cancel-poll-btn">Cancel Poll</button>
         </div>
 
         <section class="table-card">
@@ -516,7 +517,7 @@
                             <th class="sortable" data-sort="latency_ms">Lat<span class="sort-ind"></span></th>
                             <th class="sortable" data-sort="uptime_24h" title="Uptime 24h">24h<span class="sort-ind"></span></th>
                             <th class="sortable" data-sort="checked_at" title="Freshness">Age<span class="sort-ind"></span></th>
-                            <th style="width:36px;text-align:center;" title="Live probe"></th>
+                            <th class="admin-only" style="width:36px;text-align:center;" title="Live probe"></th>
                         </tr>
                     </thead>
                     <tbody id="fleet-tbody">
@@ -545,7 +546,7 @@
             </div>
             <div class="api-links" id="drawer-links"></div>
             <div class="drawer-section">
-                <h3><span>Summary &amp; TLS Diagnostics</span><button type="button" class="btn btn-sm" id="drawer-live-btn">Live Probe</button></h3>
+                <h3><span>Summary &amp; TLS Diagnostics</span><button type="button" class="btn btn-sm admin-only" id="drawer-live-btn">Live Probe</button></h3>
                 <div class="kv-grid" id="drawer-kv"></div>
             </div>
             <div class="drawer-section">
@@ -569,6 +570,7 @@
                 offset: 0, matched: 0, servers: [], timer: null, selectedId: null,
                 sortBy: 'server_id', sortOrder: 'asc', activeRunId: null, pollWatchTimer: null,
                 inProgressIds: new Set(), queuedIds: new Set(), lastPollCompleted: 0,
+                adminActionsAllowed: false, watchInFlight: false,
             };
 
             const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
@@ -746,7 +748,8 @@
                 renderPollProgress(run);
                 if (state.pollWatchTimer) clearInterval(state.pollWatchTimer);
                 state.pollWatchTimer = setInterval(async () => {
-                    if (!state.activeRunId) return;
+                    if (!state.activeRunId || state.watchInFlight) return;
+                    state.watchInFlight = true;
                     try {
                         const r = await fetch(`servers/health/poll/${encodeURIComponent(state.activeRunId)}`);
                         if (!r.ok) return;
@@ -755,14 +758,27 @@
                             const progressed = (cur.completed || 0) > state.lastPollCompleted;
                             state.lastPollCompleted = cur.completed || 0;
                             renderPollProgress(cur);
-                            if (progressed) await loadFleet();
+                            if (progressed) await loadFleet({ preserveBanner: true });
                         } else {
                             renderPollProgress(null);
-                            showBanner(`Poll ${cur.run_id} ${cur.status}: ${cur.completed}/${cur.total} server(s)`, cur.status === 'failed' ? 'error' : 'ok');
-                            await loadFleet();
+                            const skippedNote = cur.skipped_fresh > 0 ? ` (${cur.skipped_fresh} skipped fresh)` : '';
+                            showBanner(`Poll ${cur.run_id} ${cur.status}: ${cur.completed}/${cur.total} server(s)${skippedNote}`, cur.status === 'failed' ? 'error' : 'ok');
+                            await loadFleet({ preserveBanner: true });
+                            await loadPollerStatus();
                         }
-                    } catch { /* ignore */ }
+                    } catch { /* ignore */ } finally {
+                        state.watchInFlight = false;
+                    }
                 }, 1500);
+            }
+
+            function applyAdminMode(allowed) {
+                state.adminActionsAllowed = Boolean(allowed);
+                document.body.classList.toggle('read-only-mode', !state.adminActionsAllowed);
+                const modeSel = document.getElementById('f-mode');
+                if (!state.adminActionsAllowed && modeSel && modeSel.value === 'live') {
+                    modeSel.value = 'cached';
+                }
             }
 
             async function loadPollerStatus() {
@@ -770,14 +786,17 @@
                     const r = await fetch('servers/health/poller');
                     if (!r.ok) return;
                     const p = await r.json();
+                    applyAdminMode(Boolean(p.admin_actions_allowed));
                     const mode = p.enabled ? `ON (${p.strategy} · ${p.interval_minutes}m / ${p.tick_minutes}m tick · ${p.batch_size}/batch)` : `OFF (${p.strategy} · ${p.interval_minutes}m · ${p.batch_size}/batch)`;
+                    const accessLabel = state.adminActionsAllowed ? 'Local/Admin' : 'Read-Only';
                     document.getElementById('last-updated').textContent =
-                        `Poller: ${mode} · Coverage: ${p.coverage_pct}% · Loaded: ${new Date().toLocaleTimeString()}`;
+                        `${accessLabel} · Poller: ${mode} · Coverage: ${p.coverage_pct}% · Loaded: ${new Date().toLocaleTimeString()}`;
                     if (p.active_run && !state.activeRunId) watchPollRun(p.active_run);
                 } catch { /* ignore */ }
             }
 
-            async function loadFleet() {
+            async function loadFleet(opts = {}) {
+                const preserveBanner = Boolean(opts && opts.preserveBanner);
                 updateSortIndicators();
                 const f = getFilters();
                 const params = new URLSearchParams();
@@ -793,7 +812,7 @@
                 params.set('limit', String(f.limit));
                 params.set('offset', String(state.offset));
 
-                showBanner('');
+                if (!preserveBanner) showBanner('');
                 try {
                     const resp = await fetch('servers/status?' + params.toString());
                     if (!resp.ok) {
@@ -868,7 +887,7 @@
                         <td class="mono">${s.latency_ms != null ? Math.round(s.latency_ms) + 'ms' : '—'}</td>
                         <td class="mono">${s.uptime_24h != null ? s.uptime_24h.toFixed(1) + '%' : '—'}</td>
                         <td class="mono">${fmtFresh(s.freshness_seconds)}</td>
-                        <td style="text-align:center;">
+                        <td class="admin-only" style="text-align:center;">
                             <button type="button" class="icon-btn" data-probe="${esc(s.server_id)}" title="Live probe ${esc(s.server_id)}" aria-label="Live probe ${esc(s.server_id)}">${probeIcon}</button>
                         </td>
                     </tr>`;
@@ -917,13 +936,25 @@
                 if (f.country) params.set('country', f.country);
                 if (f.q) params.set('q', f.q);
                 params.set('level', 'status');
-                params.set('limit', String(Math.min(f.limit, 50)));
+                let payload = undefined;
+                const fetchOpts = { method: 'POST' };
+                if (state.servers && state.servers.length > 0) {
+                    const visibleIds = state.servers.slice(0, 500).map(s => s.server_id).filter(Boolean);
+                    params.set('limit', String(Math.min(Math.max(visibleIds.length, f.limit), 500)));
+                    if (visibleIds.length > 0) {
+                        payload = { server_ids: visibleIds };
+                        fetchOpts.headers = { 'Content-Type': 'application/json' };
+                        fetchOpts.body = JSON.stringify(payload);
+                    }
+                } else {
+                    params.set('limit', String(Math.min(f.limit, 500)));
+                }
 
                 const btn = document.getElementById('poll-btn');
                 btn.disabled = true;
                 btn.textContent = 'Polling…';
                 try {
-                    const r = await fetch('servers/health/poll?' + params.toString(), { method: 'POST' });
+                    const r = await fetch('servers/health/poll?' + params.toString(), fetchOpts);
                     if (r.status === 409) {
                         const conflict = await r.json().catch(() => ({}));
                         const activeRun = conflict && conflict.detail && conflict.detail.active_run;
@@ -936,12 +967,14 @@
                         return;
                     }
                     const res = await r.json();
+                    const skippedNote = res.skipped_fresh > 0 ? ` (${res.skipped_fresh} skipped fresh)` : '';
                     if (r.status === 202 && res.status === 'running') {
-                        showBanner(`Started poll run ${res.run_id} (${res.total} server(s))`, 'ok');
+                        showBanner(`Started poll run ${res.run_id} (${res.total} server(s))${skippedNote}`, 'ok');
                         watchPollRun(res);
                     } else {
-                        showBanner(`Polled ${res.polled} server(s) in ${Math.round(res.duration_ms || 0)}ms`, 'ok');
+                        showBanner(`Polled ${res.polled} server(s) in ${Math.round(res.duration_ms || 0)}ms${skippedNote}`, 'ok');
                         await loadFleet();
+                        await loadPollerStatus();
                     }
                 } finally {
                     btn.disabled = false;

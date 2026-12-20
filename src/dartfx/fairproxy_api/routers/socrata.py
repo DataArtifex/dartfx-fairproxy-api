@@ -12,7 +12,7 @@ from fairproxy_api.adapters.socrata import (
     search_socrata_catalog,
 )
 from fairproxy_api.dependencies import get_socrata_server
-from fairproxy_api.health import get_health_service, health_json_response, verify_admin_key
+from fairproxy_api.health import authorize_host_probe, get_health_service, health_json_response
 from fairproxy_api.utils import get_rdf_format
 from fairproxy_api.validation import (
     ValidationFormat,
@@ -91,10 +91,15 @@ async def get_server_profile(host: str) -> Response:
 @router.get("/{host}/healthz")
 async def get_host_healthz(host: str, request: Request, refresh: bool = False, force: bool = False) -> JSONResponse:
     """Fast liveness check for a Socrata portal (200 when healthy/warn, 503 on fail)."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
-        platform="socrata", host=host, server_id=host, level="liveness", refresh=refresh, force=force
+        platform="socrata",
+        host=host,
+        server_id=host,
+        level="liveness",
+        refresh=refresh,
+        force=force,
+        allow_live=allow_live,
     )
     return health_json_response(report, is_liveness=True)
 
@@ -104,10 +109,15 @@ async def get_host_health(
     host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
 ) -> JSONResponse:
     """Harmonized health report for a Socrata portal."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
-        platform="socrata", host=host, server_id=host, level="health", refresh=refresh, force=force
+        platform="socrata",
+        host=host,
+        server_id=host,
+        level="health",
+        refresh=refresh,
+        force=force,
+        allow_live=allow_live,
     )
     return health_json_response(report, strict_http=strict_http)
 
@@ -117,10 +127,15 @@ async def get_host_status(
     host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
 ) -> JSONResponse:
     """Detailed operational status report for a Socrata portal."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
-        platform="socrata", host=host, server_id=host, level="status", refresh=refresh, force=force
+        platform="socrata",
+        host=host,
+        server_id=host,
+        level="status",
+        refresh=refresh,
+        force=force,
+        allow_live=allow_live,
     )
     return health_json_response(report, strict_http=strict_http)
 

@@ -16,7 +16,7 @@ from fairproxy_api.adapters.dataverse import (
     search_dataverse_catalog,
 )
 from fairproxy_api.dependencies import get_dataverse_server
-from fairproxy_api.health import get_health_service, health_json_response, verify_admin_key
+from fairproxy_api.health import authorize_host_probe, get_health_service, health_json_response
 from fairproxy_api.utils import get_rdf_format
 from fairproxy_api.validation import (
     ValidationFormat,
@@ -116,8 +116,7 @@ async def get_server_info(host: str, request: Request) -> Response:
 @router.get("/{host}/healthz")
 async def get_host_healthz(host: str, request: Request, refresh: bool = False, force: bool = False) -> JSONResponse:
     """Fast liveness check for a Dataverse server (200 when healthy/warn, 503 on fail)."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
         platform="dataverse",
         host=host,
@@ -125,6 +124,7 @@ async def get_host_healthz(host: str, request: Request, refresh: bool = False, f
         level="liveness",
         refresh=refresh,
         force=force,
+        allow_live=allow_live,
         api_key=_get_api_key(request),
     )
     return health_json_response(report, is_liveness=True)
@@ -135,8 +135,7 @@ async def get_host_health(
     host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
 ) -> JSONResponse:
     """Harmonized health report for a Dataverse server."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
         platform="dataverse",
         host=host,
@@ -144,6 +143,7 @@ async def get_host_health(
         level="health",
         refresh=refresh,
         force=force,
+        allow_live=allow_live,
         api_key=_get_api_key(request),
     )
     return health_json_response(report, strict_http=strict_http)
@@ -154,8 +154,7 @@ async def get_host_status(
     host: str, request: Request, refresh: bool = False, force: bool = False, strict_http: bool = False
 ) -> JSONResponse:
     """Detailed operational status report for a Dataverse server."""
-    if force:
-        verify_admin_key(request)
+    allow_live = authorize_host_probe(request, host, refresh=refresh, force=force)
     report = await get_health_service().check_server(
         platform="dataverse",
         host=host,
@@ -163,6 +162,7 @@ async def get_host_status(
         level="status",
         refresh=refresh,
         force=force,
+        allow_live=allow_live,
         api_key=_get_api_key(request),
     )
     return health_json_response(report, strict_http=strict_http)

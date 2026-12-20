@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1] - 2026-12-19
+
+### Added
+- **Read-Only Public Mode & Localhost Dev Waiver**: Made polling (`POST /servers/health/poll`), poll cancellation, `mode=live`, `?refresh=true`, and `?force=true` fail-closed on public deployments (`403` if `FAIRPROXY_ADMIN_API_KEY` is unset, `401` if invalid) and waived the lock only for direct, non-proxied loopback requests (`FAIRPROXY_ALLOW_LOCALHOST_ADMIN=true`). Public `mode=auto` and per-server `GET`s never fire outbound live probes.
+- **SSRF Guard on Platform Host Routes**: Added `is_registered_host()` and `authorize_host_probe()` rejecting unauthenticated health probes on unregistered hosts (`403`) across `/socrata`, `/nada`, and `/dataverse`.
+- **Page-Scoped Polling via JSON Body**: Added `HealthPollBody(server_ids=...)` on `POST /servers/health/poll` (preserving comma-separated query param compatibility) and removed the 50-server cap in `/monitor`'s `pollFiltered()`.
+
+### Fixed
+- **Subpath Preservation & Eliminating Indeterminate States**: Passed `srv.home` (`target_url`) to `nada`/`ckan` probes, persisted `fail` reports on `TimeoutError`, `HTTPException`, and unexpected exceptions, normalized indeterminate `unknown` live reports to `warn`/`fail`, and added `bypass_min_repoll=True` inside batch sweeps.
+- **Multi-Worker Queue Safety & UI Polish**: Added `updated_at` heartbeat column, atomic `create_poll_run_if_idle()` (`BEGIN IMMEDIATE`), heartbeat-aware `recover_orphaned_runs()` (with `120s` grace under `WEB_CONCURRENCY > 1`), hard wall-clock probe timeout, `anyio.to_thread.run_sync()` for `get_all_latest()`, read-only `.admin-only` UI mode in `monitor.html`, and non-overlapping `watchInFlight` polling that preserves status banners.
+
 ## [0.8.0] - 2026-12-19
 
 ### Added

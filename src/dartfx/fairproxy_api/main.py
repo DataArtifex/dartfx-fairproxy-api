@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,6 +25,8 @@ setup_cache()
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Start and stop the optional background server health poller."""
     health_service = get_health_service()
+    workers = int(os.getenv("WEB_CONCURRENCY", "1") or "1")
+    health_service.store.recover_orphaned_runs(stale_after_seconds=120.0 if workers > 1 else 0.0)
     health_service.start_background_poller()
     try:
         yield

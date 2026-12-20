@@ -119,17 +119,97 @@ def get_admin_api_key() -> str | None:
     return legacy or None
 
 
-def verify_admin_key(request: Request) -> None:
-    """Validate ``X-Admin-Key``, ``X-Poll-Token``, or ``Authorization: Bearer`` when an admin key is configured."""
+def get_allow_localhost_admin() -> bool:
+    """Return True if admin lock is waived for direct localhost dev requests (default: True)."""
+    raw = os.getenv("FAIRPROXY_ALLOW_LOCALHOST_ADMIN", "true").strip().lower()
+    return raw not in ("0", "false", "no", "off")
+
+
+_LOCALHOST_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+_PROXY_HEADERS = ("x-forwarded-for", "x-real-ip", "forwarded", "cf-connecting-ip")
+
+
+def _extract_host_header_hostname(request: Request) -> str:
+    raw = request.headers.get("host", "").strip().lower()
+    if not raw:
+        return ""
+    if raw.startswith("["):
+        end = raw.find("]")
+        return raw[1:end] if end != -1 else raw
+    return raw.rsplit(":", 1)[0] if ":" in raw else raw
+
+
+def is_localhost_admin_allowed(request: Request) -> bool:
+    """Return True only for direct, non-proxied loopback requests when the localhost waiver is enabled."""
+    if not get_allow_localhost_admin():
+        return False
+    for header in _PROXY_HEADERS:
+        if request.headers.get(header):
+            return False
+    client_host = (request.client.host if request.client else "").strip().lower()
+    header_host = _extract_host_header_hostname(request)
+    return client_host in _LOCALHOST_HOSTS and header_host in _LOCALHOST_HOSTS
+
+
+def has_valid_admin_key(request: Request) -> bool:
+    """Return True if the request carries a valid configured ``FAIRPROXY_ADMIN_API_KEY``."""
     expected = get_admin_api_key()
     if not expected:
-        return
+        return False
     admin_hdr = request.headers.get("x-admin-key", "").strip()
     poll_hdr = request.headers.get("x-poll-token", "").strip()
     auth_hdr = request.headers.get("authorization", "")
     bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
-    if expected not in (admin_hdr, poll_hdr, bearer):
+    return expected in (admin_hdr, poll_hdr, bearer)
+
+
+def is_admin_authorized(request: Request) -> bool:
+    """Return True if the caller has a valid admin key or qualifies for the localhost dev waiver."""
+    return has_valid_admin_key(request) or is_localhost_admin_allowed(request)
+
+
+def is_registered_host(host: str, repository: ServerRepository | None = None) -> bool:
+    """Return True if ``host`` matches a server ``id`` or ``host`` in the configured registry."""
+    target = host.strip().lower()
+    if not target:
+        return False
+    repo = repository or get_server_repository()
+    for srv in repo.get_all():
+        if (srv.id and srv.id.strip().lower() == target) or (srv.host and srv.host.strip().lower() == target):
+            return True
+    return False
+
+
+def authorize_host_probe(request: Request, host: str, *, refresh: bool, force: bool) -> bool:
+    """Guard platform ``/{host}/health*`` routes against SSRF and unauthenticated live probing.
+
+    Returns ``allow_live`` (True if caller is admin/localhost, False for public read-only cached view).
+    Raises 403 for unregistered hosts when unauthenticated, and 401/403 on ``refresh``/``force``.
+    """
+    if refresh or force:
+        verify_admin_key(request)
+    admin_ok = is_admin_authorized(request)
+    if not admin_ok and not is_registered_host(host):
+        raise HTTPException(
+            status_code=403,
+            detail="Probing unregistered hosts requires admin authorization.",
+        )
+    return admin_ok
+
+
+def verify_admin_key(request: Request) -> None:
+    """Allow admin actions with a valid key or on direct localhost; fail closed on public traffic."""
+    if has_valid_admin_key(request) or is_localhost_admin_allowed(request):
+        return
+    if get_admin_api_key():
         raise HTTPException(status_code=401, detail="Invalid or missing admin API key.")
+    raise HTTPException(
+        status_code=403,
+        detail=(
+            "Polling and write actions are disabled in public read-only mode. "
+            "Provide FAIRPROXY_ADMIN_API_KEY or run on localhost."
+        ),
+    )
 
 
 def compute_next_check_delay_seconds(
@@ -417,11 +497,16 @@ class HealthStatusStore:
                     counts_json TEXT NOT NULL,
                     cancel_requested INTEGER NOT NULL DEFAULT 0,
                     started_at REAL NOT NULL,
+                    updated_at REAL,
                     finished_at REAL,
                     error TEXT
                 )
                 """
             )
+            try:
+                conn.execute("ALTER TABLE health_poll_runs ADD COLUMN updated_at REAL")
+            except sqlite3.OperationalError:
+                pass
             conn.commit()
 
     def record_report(
@@ -760,11 +845,63 @@ class HealthStatusStore:
             ).fetchall()
         return [self._row_to_poll_run(r) for r in rows]
 
+    def create_poll_run_if_idle(
+        self,
+        *,
+        run_id: str,
+        source: str,
+        level: str,
+        strategy: str,
+        filters: dict[str, Any],
+        total: int,
+        skipped_fresh: int = 0,
+        status: PollRunStatus = "running",
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        """Atomically insert a poll run only if no ``queued`` or ``running`` run exists.
+
+        Returns ``(created_run, None)`` on success or ``(None, active_run)`` if busy.
+        """
+        now = time.time()
+        empty_counts = {"pass": 0, "warn": 0, "fail": 0, "unknown": 0}
+        with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            active_row = conn.execute(
+                "SELECT * FROM health_poll_runs WHERE status IN ('queued', 'running') ORDER BY started_at DESC LIMIT 1"
+            ).fetchone()
+            if active_row is not None:
+                conn.rollback()
+                return None, self._row_to_poll_run(active_row)
+            conn.execute(
+                """
+                INSERT INTO health_poll_runs (
+                    run_id, status, source, level, strategy, filters_json,
+                    total, completed, skipped_fresh, counts_json, cancel_requested, started_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?)
+                """,
+                (
+                    run_id,
+                    status,
+                    source,
+                    level,
+                    strategy,
+                    json.dumps(filters),
+                    total,
+                    skipped_fresh,
+                    json.dumps(empty_counts),
+                    now,
+                    now,
+                ),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM health_poll_runs WHERE run_id = ?", (run_id,)).fetchone()
+        return (self._row_to_poll_run(row) if row else None), None
+
     def update_poll_run_progress(self, run_id: str, completed: int, counts: dict[str, int]) -> None:
+        now = time.time()
         with self._lock, self._connect() as conn:
             conn.execute(
-                "UPDATE health_poll_runs SET completed = ?, counts_json = ? WHERE run_id = ?",
-                (completed, json.dumps(counts), run_id),
+                "UPDATE health_poll_runs SET completed = ?, counts_json = ?, updated_at = ? WHERE run_id = ?",
+                (completed, json.dumps(counts), now, run_id),
             )
             conn.commit()
 
@@ -808,6 +945,44 @@ class HealthStatusStore:
             conn.commit()
             row = conn.execute("SELECT * FROM health_poll_runs WHERE run_id = ?", (run_id,)).fetchone()
         return self._row_to_poll_run(row) if row else None
+
+    def recover_orphaned_runs(
+        self,
+        *,
+        status: PollRunStatus = "failed",
+        reason: str = "Interrupted by server restart",
+        stale_after_seconds: float = 0.0,
+    ) -> int:
+        """Finalize poll runs left in ``queued`` or ``running`` state.
+
+        When ``stale_after_seconds > 0``, only runs whose last heartbeat
+        (``COALESCE(updated_at, started_at)``) is older than the threshold are
+        recovered, protecting active sibling workers under multi-worker Gunicorn.
+        """
+        now = time.time()
+        with self._lock, self._connect() as conn:
+            if stale_after_seconds > 0:
+                cutoff = now - stale_after_seconds
+                cursor = conn.execute(
+                    """
+                    UPDATE health_poll_runs
+                    SET status = ?, finished_at = ?, updated_at = ?, error = ?
+                    WHERE status IN ('queued', 'running')
+                      AND COALESCE(updated_at, started_at) <= ?
+                    """,
+                    (status, now, now, reason, cutoff),
+                )
+            else:
+                cursor = conn.execute(
+                    """
+                    UPDATE health_poll_runs
+                    SET status = ?, finished_at = ?, updated_at = ?, error = ?
+                    WHERE status IN ('queued', 'running')
+                    """,
+                    (status, now, now, reason),
+                )
+            conn.commit()
+            return cursor.rowcount or 0
 
 
 def _filter_servers(
@@ -931,6 +1106,7 @@ def _probe_platform_sync(
     timeout: float,
     api_key: str | None = None,
     source: Literal["live", "scheduled"] = "live",
+    target_url: str | None = None,
 ) -> ServerHealthReport:
     norm = platform.strip().lower()
     if norm == "ihsnnada":
@@ -939,11 +1115,11 @@ def _probe_platform_sync(
     if norm == "socrata":
         server = get_socrata_server(host)
     elif norm == "nada":
-        server = get_nada_server(host)
+        server = get_nada_server(target_url or host)
     elif norm == "dataverse":
         server = get_dataverse_server(host, api_key=api_key)
     elif norm == "ckan":
-        server = _build_ckan_server(host)
+        server = _build_ckan_server(target_url or host)
     else:
         raise HTTPException(status_code=501, detail=f"Health checks are not implemented for platform '{platform}'.")
 
@@ -1045,9 +1221,12 @@ class HealthMonitorService:
         platform: str,
         host: str,
         server_id: str | None = None,
+        target_url: str | None = None,
         level: ProbeLevel = "health",
         refresh: bool = False,
         force: bool = False,
+        allow_live: bool = True,
+        bypass_min_repoll: bool = False,
         timeout: float | None = None,
         api_key: str | None = None,
         source: Literal["live", "scheduled"] = "live",
@@ -1058,13 +1237,30 @@ class HealthMonitorService:
         cache_ttl = get_health_cache_ttl_seconds()
         min_repoll = get_health_min_repoll_seconds()
 
+        if not allow_live:
+            cached = self.store.get_latest(resolved_id)
+            if cached is not None:
+                return cached[0]
+            return ServerHealthReport(
+                server_id=resolved_id,
+                host=host,
+                url=target_url or f"https://{host}",
+                platform=norm_platform,
+                status="unknown",
+                healthy=False,
+                level=level,
+                source="cached",
+                reachable=False,
+                error="Not yet probed (read-only mode)",
+            )
+
         if not force and not api_key and source == "live":
             cached = self.store.get_latest(resolved_id)
             if cached is not None:
                 rep, age = cached
                 if refresh:
                     # Guard against accidental immediate double-clicks even on ?refresh=true
-                    if min_repoll > 0 and age < min_repoll:
+                    if not bypass_min_repoll and min_repoll > 0 and age < min_repoll:
                         return rep
                 elif (
                     cache_ttl > 0
@@ -1089,6 +1285,7 @@ class HealthMonitorService:
                         timeout=eff_timeout,
                         api_key=api_key,
                         source=source,
+                        target_url=target_url,
                     )
                 )
                 normalized = raw.model_copy(update={"server_id": resolved_id})
@@ -1104,7 +1301,11 @@ class HealthMonitorService:
 
         task = asyncio.create_task(_run())
         self._inflight[key] = task
-        return await task
+        try:
+            return await task
+        except asyncio.CancelledError:
+            task.cancel()
+            raise
 
     async def get_fleet_health(
         self,
@@ -1123,6 +1324,7 @@ class HealthMonitorService:
         limit: int = 50,
         offset: int = 0,
         refresh: bool = False,
+        allow_live: bool = True,
     ) -> FleetHealthSummary:
         """Retrieve filtered, sorted, and paginated health/status reports across registered servers."""
         if platform:
@@ -1145,19 +1347,20 @@ class HealthMonitorService:
                 ),
             )
 
-        stored_map = self.store.get_all_latest()
+        stored_map = await anyio.to_thread.run_sync(self.store.get_all_latest)
         cache_ttl = get_health_cache_ttl_seconds()
         page_servers = filtered[offset : offset + limit]
 
         to_probe: list[ServerInfo] = []
-        if mode == "live" or refresh:
-            to_probe = page_servers[:max_live]
-        elif mode == "auto":
-            for s in page_servers:
-                rep = stored_map.get(s.id)
-                if rep is None or (rep.freshness_seconds is not None and rep.freshness_seconds > cache_ttl):
-                    to_probe.append(s)
-            to_probe = to_probe[:max_live]
+        if allow_live:
+            if mode == "live" or refresh:
+                to_probe = page_servers[:max_live]
+            elif mode == "auto":
+                for s in page_servers:
+                    rep = stored_map.get(s.id)
+                    if rep is None or (rep.freshness_seconds is not None and rep.freshness_seconds > cache_ttl):
+                        to_probe.append(s)
+                to_probe = to_probe[:max_live]
 
         if to_probe:
             sem = asyncio.Semaphore(get_health_concurrency())
@@ -1169,6 +1372,7 @@ class HealthMonitorService:
                             platform=srv.platform or "unknown",
                             host=srv.host or srv.id,
                             server_id=srv.id,
+                            target_url=srv.home,
                             level=level,
                             refresh=True,
                         )
@@ -1209,6 +1413,7 @@ class HealthMonitorService:
         platform: str | None = None,
         country: str | None = None,
         q: str | None = None,
+        server_ids: list[str] | None = None,
         limit: int | None = None,
         stale_only: bool = False,
         respect_cooldown: bool = True,
@@ -1226,7 +1431,13 @@ class HealthMonitorService:
         now_ts = time.time()
 
         filtered = _filter_servers(repository.get_all(), platform=platform, country=country, q=q)
-        eligible: list[tuple[float, str, ServerInfo, ProbeLevel]] = []
+        id_order: dict[str, int] | None = None
+        if server_ids:
+            wanted = [sid for sid in server_ids if sid]
+            if wanted:
+                id_order = {sid: idx for idx, sid in enumerate(wanted)}
+                filtered = [srv for srv in filtered if srv.id in id_order]
+        eligible: list[tuple[float, int, str, ServerInfo, ProbeLevel]] = []
         skipped_fresh = 0
 
         for srv in filtered:
@@ -1284,12 +1495,13 @@ class HealthMonitorService:
                 skipped_fresh += 1
                 continue
 
-            eligible.append((last_checked or 0.0, (srv.name or srv.id or "").lower(), srv, policy["level"]))
+            tie_idx = id_order[srv.id] if id_order is not None else 0
+            eligible.append((last_checked or 0.0, tie_idx, (srv.id or "").lower(), srv, policy["level"]))
 
         # Prioritize never-polled (0.0) and oldest checked timestamps first
-        eligible.sort(key=lambda item: (item[0], item[1]))
+        eligible.sort(key=lambda item: (item[0], item[1], item[2]))
         chosen = eligible[: max(1, limit)] if limit is not None else eligible
-        targets = [(item[2], item[3]) for item in chosen]
+        targets = [(item[3], item[4]) for item in chosen]
         return targets, skipped_fresh, eff_strategy
 
     async def start_poll_run(
@@ -1300,6 +1512,7 @@ class HealthMonitorService:
         platform: str | None = None,
         country: str | None = None,
         q: str | None = None,
+        server_ids: list[str] | None = None,
         limit: int | None = None,
         stale_only: bool = False,
         respect_cooldown: bool = True,
@@ -1323,6 +1536,7 @@ class HealthMonitorService:
             platform=platform,
             country=country,
             q=q,
+            server_ids=server_ids,
             limit=limit,
             stale_only=stale_only,
             respect_cooldown=respect_cooldown,
@@ -1334,14 +1548,16 @@ class HealthMonitorService:
         )
 
         run_id = uuid.uuid4().hex[:12]
-        filters = {
+        filters: dict[str, Any] = {
             "platform": platform,
             "country": country,
             "q": q,
             "limit": limit,
             "stale_only": stale_only,
         }
-        run_record = self.store.create_poll_run(
+        if server_ids:
+            filters["server_ids"] = server_ids
+        run_record, active = self.store.create_poll_run_if_idle(
             run_id=run_id,
             source=source,
             level=level or "status",
@@ -1351,6 +1567,11 @@ class HealthMonitorService:
             skipped_fresh=skipped_fresh,
             status="running",
         )
+        if active is not None or run_record is None:
+            raise HTTPException(
+                status_code=409,
+                detail={"message": "A poll is already in progress.", "active_run": active},
+            )
 
         if not targets:
             finished = self.store.finish_poll_run(
@@ -1390,27 +1611,98 @@ class HealthMonitorService:
                     run_state["in_progress"].add(srv.id)
                     if source == "scheduled":
                         await asyncio.sleep(random.uniform(0.0, 0.25))
+                    hard_timeout = max(30.0, get_health_timeout_seconds() * 3.0)
                     try:
-                        rep = await self.check_server(
-                            platform=srv.platform or "unknown",
-                            host=srv.host or srv.id,
-                            server_id=srv.id,
-                            level=eff_level,
-                            refresh=True,
-                            force=force,
-                            source=source,
+                        rep = await asyncio.wait_for(
+                            self.check_server(
+                                platform=srv.platform or "unknown",
+                                host=srv.host or srv.id,
+                                server_id=srv.id,
+                                target_url=srv.home,
+                                level=eff_level,
+                                refresh=True,
+                                bypass_min_repoll=True,
+                                force=force,
+                                source=source,
+                            ),
+                            timeout=hard_timeout,
                         )
+                        if rep.status == "unknown":
+                            rep = rep.model_copy(
+                                update={
+                                    "status": "warn" if rep.reachable else "fail",
+                                    "error": rep.error or "Probe returned indeterminate status",
+                                }
+                            )
+                            rep = self.store.record_report(rep)
                         async with progress_lock:
                             counts[rep.status] = counts.get(rep.status, 0) + 1
                             completed += 1
                             self.store.update_poll_run_progress(run_id, completed, counts)
-                    except HTTPException:
+                    except TimeoutError:
+                        msg = f"Probe exceeded {int(hard_timeout)}s wall-clock timeout"
+                        logger.warning("Health poll timed out for %s: %s", srv.id, msg)
+                        err_report = ServerHealthReport(
+                            server_id=srv.id,
+                            platform=srv.platform or "unknown",
+                            host=srv.host or srv.id,
+                            url=srv.home or f"https://{srv.host or srv.id}",
+                            country_code=srv.country_code,
+                            level=eff_level,
+                            source=source,
+                            status="fail",
+                            healthy=False,
+                            reachable=False,
+                            availability="offline",
+                            error_category="timeout",
+                            error=msg,
+                        )
+                        self.store.record_report(err_report)
                         async with progress_lock:
-                            counts["unknown"] = counts.get("unknown", 0) + 1
+                            counts["fail"] = counts.get("fail", 0) + 1
+                            completed += 1
+                            self.store.update_poll_run_progress(run_id, completed, counts)
+                    except HTTPException as exc:
+                        err_msg = f"HTTP {exc.status_code}: {exc.detail}"
+                        logger.warning("Health poll HTTP error for %s: %s", srv.id, err_msg)
+                        err_report = ServerHealthReport(
+                            server_id=srv.id,
+                            platform=srv.platform or "unknown",
+                            host=srv.host or srv.id,
+                            url=srv.home or f"https://{srv.host or srv.id}",
+                            country_code=srv.country_code,
+                            level=eff_level,
+                            source=source,
+                            status="fail",
+                            healthy=False,
+                            reachable=False,
+                            availability="offline",
+                            error_category="unknown",
+                            error=err_msg,
+                        )
+                        self.store.record_report(err_report)
+                        async with progress_lock:
+                            counts["fail"] = counts.get("fail", 0) + 1
                             completed += 1
                             self.store.update_poll_run_progress(run_id, completed, counts)
                     except Exception as exc:
                         logger.warning("Health poll failed for %s: %s", srv.id, exc)
+                        err_report = ServerHealthReport(
+                            server_id=srv.id,
+                            platform=srv.platform or "unknown",
+                            host=srv.host or srv.id,
+                            url=srv.home or f"https://{srv.host or srv.id}",
+                            country_code=srv.country_code,
+                            level=eff_level,
+                            source=source,
+                            status="fail",
+                            healthy=False,
+                            reachable=False,
+                            availability="offline",
+                            error_category="unknown",
+                            error=str(exc),
+                        )
+                        self.store.record_report(err_report)
                         async with progress_lock:
                             counts["fail"] = counts.get("fail", 0) + 1
                             completed += 1
@@ -1462,6 +1754,7 @@ class HealthMonitorService:
         platform: str | None = None,
         country: str | None = None,
         q: str | None = None,
+        server_ids: list[str] | None = None,
         limit: int | None = None,
         stale_only: bool = False,
         max_age_seconds: float | None = None,
@@ -1475,6 +1768,7 @@ class HealthMonitorService:
             platform=platform,
             country=country,
             q=q,
+            server_ids=server_ids,
             limit=limit,
             stale_only=stale_only,
             max_age_seconds=max_age_seconds,
@@ -1491,6 +1785,20 @@ class HealthMonitorService:
             if active is None:
                 raise HTTPException(status_code=404, detail="No active poll run to cancel.")
             target_id = active["run_id"]
+
+        existing = self.store.get_poll_run(target_id)
+        if existing is None:
+            raise HTTPException(status_code=404, detail=f"Poll run '{target_id}' not found.")
+
+        if existing.get("cancel_requested") and target_id not in self._active_run_tasks:
+            finished = self.store.finish_poll_run(
+                target_id,
+                status="cancelled",
+                completed=existing.get("completed", 0),
+                counts=existing.get("counts") or {"pass": 0, "warn": 0, "fail": 0, "unknown": 0},
+                error="Cancelled orphaned poll run",
+            )
+            return finished or existing
 
         updated = self.store.request_cancel_poll_run(target_id)
         if updated is None:
@@ -1565,6 +1873,7 @@ class HealthMonitorService:
             self._stop_event.set()
         for ev in list(self._cancel_events.values()):
             ev.set()
+        self.store.recover_orphaned_runs(status="cancelled", reason="Cancelled on server shutdown")
         if self._poll_task is not None:
             self._poll_task.cancel()
             try:
