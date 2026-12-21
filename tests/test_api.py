@@ -285,3 +285,30 @@ def test_serialize_ddi_lifecycle_output_json_and_xml() -> None:
     with pytest.raises(HTTPException) as exc_info:
         serialize_ddi_lifecycle_output("<DDIInstance/>", "3.3", "json")
     assert exc_info.value.status_code == 406
+
+
+def test_template_scripts_valid_javascript() -> None:
+    import re
+    import shutil
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+
+    templates_dir = Path(__file__).parents[1] / "src" / "dartfx" / "fairproxy_api" / "templates"
+    for name in ("index.html", "monitor.html"):
+        html = (templates_dir / name).read_text(encoding="utf-8")
+        scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
+        for idx, script in enumerate(scripts):
+            if not script.strip():
+                continue
+            with tempfile.NamedTemporaryFile(suffix=".js", mode="w", encoding="utf-8") as tmp:
+                tmp.write(script)
+                tmp.flush()
+                res = subprocess.run([node, "--check", tmp.name], capture_output=True, text=True)
+            assert res.returncode == 0, f"JS syntax error in {name} script #{idx}:\n{res.stderr}"

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.3] - 2026-12-21
+
+### Fixed
+- **Interactive API Playground JS Syntax Error**: Changed `} else {` to `} else if (activeTab === 'catalog') {` (with fallback `return '';`) in `buildCurrentTargetPath()` in `templates/index.html`, resolving the `SyntaxError: Unexpected token 'else'` that prevented the Playground script from initializing.
+- **Template JS Regression Test**: Added `test_template_scripts_valid_javascript()` in `tests/test_api.py` to syntax-check all inline `<script>` blocks in `index.html` and `monitor.html` using `node --check`.
+
 ## [0.8.2] - 2026-12-19
 
 ### Fixed

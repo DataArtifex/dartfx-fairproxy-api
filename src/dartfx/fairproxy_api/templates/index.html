@@ -3306,7 +3306,7 @@
 
                 const qs = params.toString();
                 return 'datasets/' + encodeURIComponent(uri) + '/' + suffix + (qs ? '?' + qs : '');
-            } else {
+            } else if (activeTab === 'catalog') {
                 const plat = catalogPlatformSelect.value || 'socrata';
                 const host = catalogHostSelect.value;
                 const action = catalogActionSelect.value;
@@ -3379,6 +3379,7 @@
                 const qs = params.toString();
                 return scope + (qs ? '?' + qs : '');
             }
+            return '';
         }
 
         function updateHealthControlsVisibility() {
