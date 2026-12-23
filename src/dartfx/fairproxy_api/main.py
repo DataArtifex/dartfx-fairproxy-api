@@ -1,3 +1,4 @@
+import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -13,6 +14,8 @@ from fairproxy_api.cache import setup_cache
 from fairproxy_api.health import get_health_service
 from fairproxy_api.landing import get_landing_page, get_monitor_page
 from fairproxy_api.routers import get_router
+
+logger = logging.getLogger(__name__)
 
 # Load local .env file if present (existing environment variables take precedence)
 load_dotenv()
@@ -45,10 +48,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_cors_origins_env = os.getenv("CORS_ALLOW_ORIGINS", "").strip()
+_cors_origins = [o.strip() for o in _cors_origins_env.split(",") if o.strip()] if _cors_origins_env else ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -76,8 +82,8 @@ async def status() -> dict[str, str]:
     if build_time_file.exists():
         try:
             release_id = build_time_file.read_text(encoding="utf-8").strip()
-        except Exception:
-            pass
+        except OSError as exc:
+            logger.debug("Could not read build_time.txt: %s", exc)
 
     return {
         "status": "pass",
@@ -101,4 +107,9 @@ async def healthz() -> dict[str, str]:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("fairproxy_api.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run(
+        "fairproxy_api.main:app",
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "8000")),
+        reload=True,
+    )

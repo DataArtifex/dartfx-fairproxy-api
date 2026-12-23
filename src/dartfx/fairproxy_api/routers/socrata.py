@@ -550,7 +550,7 @@ async def get_cdif_discovery(
     rdf_format, mimetype = get_rdf_format(request)
     content = await adapter.get_cdif(
         profiles=["discovery"],
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_variables=include_variables,
         include_computed=include_computed,
     )
@@ -572,7 +572,7 @@ async def get_cdif_data_description(
     rdf_format, mimetype = get_rdf_format(request)
     content = await adapter.get_cdif(
         profiles=["data_description"],
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_computed=include_computed,
         include_stats=include_stats,
         include_codes=include_codes,
@@ -598,7 +598,7 @@ async def get_cdif_profile(
     rdf_format, mimetype = get_rdf_format(request)
     content = await adapter.get_cdif(
         profiles=[profile],
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_variables=include_variables,
         include_computed=include_computed,
         include_stats=include_stats,
@@ -634,7 +634,7 @@ async def get_cdif(
     profile_list = [profiles] if profiles else None
     content = await adapter.get_cdif(
         profiles=profile_list,
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_variables=include_variables,
         include_computed=include_computed,
         include_stats=include_stats,
@@ -752,9 +752,12 @@ async def get_ddi_lifecycle(
     ] = "instance",
     include_variables: bool = True,
     max_variables: int | None = None,
-    format: Annotated[
+    output_format: Annotated[
         Literal["json", "xml"] | None,
-        Query(description="Serialization format: 'json' (default for 4.0) or 'xml' (4.0 COGS XML or 3.3 XML)."),
+        Query(
+            alias="format",
+            description="Serialization format: 'json' (default for 4.0) or 'xml' (4.0 COGS XML or 3.3 XML).",
+        ),
     ] = None,
 ) -> Response:
     """DDI-Lifecycle metadata for this dataset (4.0 JSON/XML or 3.3 multi-namespace XML)."""
@@ -764,7 +767,7 @@ async def get_ddi_lifecycle(
         packaging=packaging,
         include_variables=include_variables,
         max_variables=max_variables,
-        format=format,
+        output_format=output_format,
     )
     return Response(content=content, media_type=media_type)
 

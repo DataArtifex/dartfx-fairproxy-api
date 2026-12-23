@@ -43,7 +43,7 @@ def serialize_ddi_lifecycle_output(output: Any, version: str, fmt: str | None = 
 def get_rdf_format(request: Request) -> tuple[str, str]:
     """Get RDF serialization format from an HTTP request (content negotiation)."""
 
-    format = "json-ld"
+    rdf_format = "json-ld"
     mimetype = "application/ld+json"
 
     # In FastAPI, headers are accessed like a dict
@@ -53,25 +53,25 @@ def get_rdf_format(request: Request) -> tuple[str, str]:
     if format_param:
         format_param = format_param.lower()
         if format_param in ["json", "json-ld"]:
-            format = "json-ld"
+            rdf_format = "json-ld"
             mimetype = "application/ld+json"
         elif format_param in ["turtle", "ttl"]:
-            format = "turtle"
+            rdf_format = "turtle"
             mimetype = "text/turtle"
         elif format_param in ["ntriples", "nt"]:
-            format = "ntriples"
+            rdf_format = "ntriples"
             mimetype = "text/plain"
         elif format_param == "pretty-xml":
-            format = "pretty-xml"
+            rdf_format = "pretty-xml"
             mimetype = "application/xml"
         elif format_param == "n3":
-            format = "n3"
+            rdf_format = "n3"
             mimetype = "text/n3"
         elif format_param == "trig":
-            format = "trig"
+            rdf_format = "trig"
             mimetype = "application/trig"
         elif format_param == "xml":
-            format = "xml"
+            rdf_format = "xml"
             mimetype = "application/xml"
         else:
             raise HTTPException(
@@ -84,12 +84,12 @@ def get_rdf_format(request: Request) -> tuple[str, str]:
     elif accept_header:
         accept_header = accept_header.lower()
         if "text/turtle" in accept_header:
-            format = "turtle"
+            rdf_format = "turtle"
             mimetype = "text/turtle"
         elif "application/rdf+xml" in accept_header:
-            format = "xml"
+            rdf_format = "xml"
             mimetype = "application/xml"
-    return format, mimetype
+    return rdf_format, mimetype
 
 
 def resolve_resource(uri: str) -> ResourceInfo:

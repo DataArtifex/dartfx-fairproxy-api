@@ -35,7 +35,7 @@ class DatasetProvider(ABC):
     async def get_cdif(
         self,
         profiles: list[str] | None = None,
-        format: str = "json-ld",
+        rdf_format: str = "json-ld",
         include_variables: bool = True,
         include_computed: bool = False,
         include_stats: bool = True,
@@ -99,7 +99,7 @@ class DatasetProvider(ABC):
         packaging: str = "instance",
         include_variables: bool = True,
         max_variables: int | None = None,
-        format: str | None = None,
+        output_format: str | None = None,
     ) -> tuple[str, str]:
         """Return DDI-Lifecycle metadata (4.0 JSON/XML or 3.3 multi-namespace XML) and its media type."""
         pass

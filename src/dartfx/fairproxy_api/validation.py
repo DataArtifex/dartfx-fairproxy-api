@@ -396,7 +396,7 @@ async def run_adapter_validation(
             from dartfx.cdif.validator import validate_cdif
 
             cdif_kwargs: dict[str, Any] = {
-                "format": "json-ld",
+                "rdf_format": "json-ld",
                 "include_variables": include_variables,
             }
             if profile:

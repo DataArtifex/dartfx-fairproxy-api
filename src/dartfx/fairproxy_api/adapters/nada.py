@@ -229,7 +229,7 @@ class NadaAdapter(DatasetProvider):
     async def get_cdif(
         self,
         profiles: list[str] | None = None,
-        format: str = "json-ld",
+        rdf_format: str = "json-ld",
         include_variables: bool = True,
         include_computed: bool = False,
         include_stats: bool = True,
@@ -284,7 +284,7 @@ class NadaAdapter(DatasetProvider):
                 )
 
             self.last_allocation_stats = dict(generator.last_allocation_stats or {})
-            return cast(str, generator.serialize(model, flavor=format))
+            return cast(str, generator.serialize(model, flavor=rdf_format))
         except HTTPException:
             raise
         except Exception as err:
@@ -430,7 +430,7 @@ class NadaAdapter(DatasetProvider):
         packaging: str = "instance",
         include_variables: bool = True,
         max_variables: int | None = None,
-        format: str | None = None,
+        output_format: str | None = None,
     ) -> tuple[str, str]:
         self.last_allocation_stats = {}
         try:
@@ -468,7 +468,7 @@ class NadaAdapter(DatasetProvider):
                 )
                 output = result.output
 
-            return serialize_ddi_lifecycle_output(output, version, format)
+            return serialize_ddi_lifecycle_output(output, version, output_format)
         except HTTPException:
             raise
         except Exception as err:

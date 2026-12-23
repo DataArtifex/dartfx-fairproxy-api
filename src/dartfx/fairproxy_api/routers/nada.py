@@ -44,7 +44,7 @@ async def search_catalog(
     to_year: int | None = None,
     collection: str | None = None,
     dtype: str | None = None,
-    type: str | None = None,
+    item_type: Annotated[str | None, Query(alias="type")] = None,
     ps: int = 15,
     page: int = 1,
     sort_by: str | None = None,
@@ -65,7 +65,7 @@ async def search_catalog(
         to_year=to_year,
         collection=collection,
         dtype=dtype,
-        resource_type=type,
+        resource_type=item_type,
         ps=ps,
         page=page,
         sort_by=sort_by,
@@ -647,9 +647,12 @@ async def get_ddi_lifecycle(
     ] = "instance",
     include_variables: bool = True,
     max_variables: int | None = None,
-    format: Annotated[
+    output_format: Annotated[
         Literal["json", "xml"] | None,
-        Query(description="Serialization format: 'json' (default for 4.0) or 'xml' (4.0 COGS XML or 3.3 XML)."),
+        Query(
+            alias="format",
+            description="Serialization format: 'json' (default for 4.0) or 'xml' (4.0 COGS XML or 3.3 XML).",
+        ),
     ] = None,
 ) -> Response:
     """DDI-Lifecycle metadata for this NADA study (4.0 JSON/XML or 3.3 multi-namespace XML)."""
@@ -659,7 +662,7 @@ async def get_ddi_lifecycle(
         packaging=packaging,
         include_variables=include_variables,
         max_variables=max_variables,
-        format=format,
+        output_format=output_format,
     )
     return Response(content=content, media_type=media_type)
 
@@ -678,7 +681,7 @@ async def get_cdif_discovery(
     rdf_format, mimetype = get_rdf_format(request)
     content = await adapter.get_cdif(
         profiles=["discovery"],
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_variables=include_variables,
         files=files,
         max_variables=max_variables,
@@ -703,7 +706,7 @@ async def get_cdif_data_description(
     rdf_format, mimetype = get_rdf_format(request)
     content = await adapter.get_cdif(
         profiles=["data_description"],
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_stats=include_stats,
         include_codes=include_codes,
         max_codes=max_codes,
@@ -732,7 +735,7 @@ async def get_cdif_profile(
     rdf_format, mimetype = get_rdf_format(request)
     content = await adapter.get_cdif(
         profiles=[profile],
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_variables=include_variables,
         include_stats=include_stats,
         include_codes=include_codes,
@@ -763,7 +766,7 @@ async def get_cdif(
     profile_list = [profiles] if profiles else None
     content = await adapter.get_cdif(
         profiles=profile_list,
-        format=rdf_format,
+        rdf_format=rdf_format,
         include_variables=include_variables,
         include_stats=include_stats,
         include_codes=include_codes,

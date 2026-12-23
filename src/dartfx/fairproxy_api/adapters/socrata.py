@@ -240,7 +240,7 @@ class SocrataAdapter(DatasetProvider):
     async def get_cdif(
         self,
         profiles: list[str] | None = None,
-        format: str = "json-ld",
+        rdf_format: str = "json-ld",
         include_variables: bool = True,
         include_computed: bool = False,
         include_stats: bool = True,
@@ -291,7 +291,7 @@ class SocrataAdapter(DatasetProvider):
                     model.subject_of.conforms_to = [object_ref_cls(id=uri) for uri in desired_uris]
                 model.validate_conformance(strict=True)
 
-            return _serialize_cdif_models(generator, model, rdf_format=format)
+            return _serialize_cdif_models(generator, model, rdf_format=rdf_format)
         except HTTPException:
             raise
         except ValueError as err:
@@ -443,7 +443,7 @@ class SocrataAdapter(DatasetProvider):
         packaging: str = "instance",
         include_variables: bool = True,
         max_variables: int | None = None,
-        format: str | None = None,
+        output_format: str | None = None,
     ) -> tuple[str, str]:
         try:
             from fairproxy_api.routers.crosswalk import get_crosswalk_engine
@@ -458,7 +458,7 @@ class SocrataAdapter(DatasetProvider):
             if max_variables is not None:
                 convert_kwargs["max_variables"] = max_variables
             result = engine.convert(xml_content, source_spec="ddi-c", target_spec=f"ddi-l@{version}", **convert_kwargs)
-            return serialize_ddi_lifecycle_output(result.output, version, format)
+            return serialize_ddi_lifecycle_output(result.output, version, output_format)
         except HTTPException:
             raise
         except ValueError as err:

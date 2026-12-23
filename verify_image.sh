@@ -96,7 +96,12 @@ IMPORT_CHECKS=(
 
 for stmt in "${IMPORT_CHECKS[@]}"; do
   echo -n "  - ${stmt}... "
-  docker run --rm "${IMAGE_NAME}" python -c "${stmt}" >/dev/null 2>&1 && echo "OK" || { echo "FAILED"; exit 1; }
+  if docker run --rm "${IMAGE_NAME}" python -c "${stmt}" >/dev/null 2>&1; then
+    echo "OK"
+  else
+    echo "FAILED"
+    exit 1
+  fi
 done
 
 echo "Installed package versions:"

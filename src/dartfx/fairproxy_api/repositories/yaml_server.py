@@ -1,3 +1,4 @@
+import logging
 import os
 from importlib import import_module
 from typing import Any
@@ -5,6 +6,8 @@ from typing import Any
 import yaml
 from fairproxy_api.models import Platform, ServerInfo
 from fairproxy_api.repositories.server import ServerRepository
+
+logger = logging.getLogger(__name__)
 
 
 def _load_socrata_known_servers() -> dict[str, dict[str, Any]]:
@@ -14,8 +17,8 @@ def _load_socrata_known_servers() -> dict[str, dict[str, Any]]:
         known = module.get_known_servers()
         if isinstance(known, dict):
             return known
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Optional dartfx.socrata known servers unavailable: %s", exc)
     return {}
 
 
